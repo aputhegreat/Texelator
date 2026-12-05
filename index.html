@@ -6,7 +6,7 @@
   <title>Texelator — Weaving, Spinning & Costing</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Texelator" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
@@ -36,7 +36,7 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-24 md:pb-8">
 
   <!-- Top Header -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md" style="padding-top: env(safe-area-inset-top);">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-xl shrink-0 shadow-md overflow-hidden">
@@ -63,7 +63,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Texelator</h1>
-          <p class="text-[11px] text-slate-400 truncate">Noman Group • Weaving, Spinning &amp; Costing</p>
+          <p class="text-[11px] text-slate-400 truncate">Textile Calculation</p>
         </div>
       </div>
 
@@ -74,6 +74,9 @@
         </button>
         <button data-tab="calculator" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Consumption &amp; Costing
+        </button>
+        <button id="btn-converter" type="button" class="open-converter px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-teal-400"></i> Converter
         </button>
         <button data-tab="excel" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Data Lookup
@@ -95,21 +98,13 @@
             <button data-tab="learning" class="nav-btn w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-teal-50 hover:text-teal-800 flex items-center gap-2">
               <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-600"></i> Learning (EN / বাংলা)
             </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button id="btn-backup" type="button" class="open-backup w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-sky-50 hover:text-sky-800 flex items-center gap-2">
+              <i data-lucide="download" class="w-4 h-4 text-sky-600"></i> Data Backup &amp; Sync
+            </button>
           </div>
         </div>
       </nav>
-
-      <!-- Header Actions -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-converter" title="Unit Converter" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-xs flex items-center gap-1">
-          <i data-lucide="arrow-left-right" class="w-4 h-4 text-teal-400"></i>
-          <span class="hidden lg:inline">Converter</span>
-        </button>
-        <button id="btn-backup" title="Export / Import Data" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-xs flex items-center gap-1">
-          <i data-lucide="download" class="w-4 h-4 text-sky-400"></i>
-          <span class="hidden lg:inline">Backup</span>
-        </button>
-      </div>
     </div>
   </header>
 
@@ -962,23 +957,26 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around py-1.5 px-1 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]" id="mobile-nav">
-    <button data-tab="dashboard" class="nav-btn flex flex-col items-center py-1 px-3 text-[10px] font-bold tab-active">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around py-1.5 px-1 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]" style="padding-bottom: max(0.375rem, env(safe-area-inset-bottom));" id="mobile-nav">
+    <button data-tab="dashboard" class="nav-btn flex flex-col items-center py-1 px-2 text-[10px] font-bold tab-active">
       <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i> Dashboard
     </button>
-    <button data-tab="calculator" class="nav-btn flex flex-col items-center py-1 px-3 text-[10px] font-semibold text-slate-500">
+    <button data-tab="calculator" class="nav-btn flex flex-col items-center py-1 px-2 text-[10px] font-semibold text-slate-500">
       <i data-lucide="calculator" class="w-5 h-5 mb-0.5"></i> Costing
     </button>
-    <button data-tab="excel" class="nav-btn flex flex-col items-center py-1 px-3 text-[10px] font-semibold text-slate-500">
-      <i data-lucide="file-spreadsheet" class="w-5 h-5 mb-0.5"></i> Data Lookup
+    <button type="button" class="open-converter flex flex-col items-center py-1 px-2 text-[10px] font-semibold text-slate-500">
+      <i data-lucide="arrow-left-right" class="w-5 h-5 mb-0.5 text-teal-600"></i> Converter
     </button>
-    <button id="btn-mobile-more" type="button" class="flex flex-col items-center py-1 px-3 text-[10px] font-semibold text-slate-500">
+    <button data-tab="excel" class="nav-btn flex flex-col items-center py-1 px-2 text-[10px] font-semibold text-slate-500">
+      <i data-lucide="file-spreadsheet" class="w-5 h-5 mb-0.5"></i> Lookup
+    </button>
+    <button id="btn-mobile-more" type="button" class="flex flex-col items-center py-1 px-2 text-[10px] font-semibold text-slate-500">
       <i data-lucide="menu" class="w-5 h-5 mb-0.5"></i> More
     </button>
   </nav>
 
   <!-- Mobile More Drawer -->
-  <div id="mobile-more-menu" class="hidden md:hidden fixed bottom-16 right-3 left-3 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-40 grid grid-cols-2 gap-2">
+  <div id="mobile-more-menu" class="hidden md:hidden fixed bottom-20 right-3 left-3 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-40 grid grid-cols-2 gap-2">
     <button data-tab="weaving" class="nav-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-left text-xs font-bold text-slate-800 flex items-center gap-2">
       <i data-lucide="grid" class="w-4 h-4 text-teal-600"></i> Weaving &amp; Looms
     </button>
@@ -990,6 +988,9 @@
     </button>
     <button data-tab="learning" class="nav-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-left text-xs font-bold text-slate-800 flex items-center gap-2">
       <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-600"></i> Learning Hub
+    </button>
+    <button type="button" class="open-backup col-span-2 p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-center text-xs font-bold text-sky-800 flex items-center justify-center gap-2">
+      <i data-lucide="download" class="w-4 h-4 text-sky-600"></i> Data Backup &amp; Sync
     </button>
   </div>
 
@@ -1192,9 +1193,15 @@
       <!-- Tab 4: Quick Loom Production -->
       <div id="cpanel-loom" class="cpanel hidden space-y-3 text-xs">
         <div class="grid grid-cols-3 gap-3">
-          <div><label class="block font-semibold text-slate-600 mb-1">Loom RPM</label><input id="cl-rpm" type="number" value="500" class="cl-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold" /></div>
-          <div><label class="block font-semibold text-slate-600 mb-1">PPI</label><input id="cl-ppi" type="number" value="68" class="cl-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold" /></div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Efficiency (%)</label><input id="cl-eff" type="number" value="85" class="cl-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Loom RPM</label><input id="cl-rpm" type="number" value="500" class="cl-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Efficiency</label>
+            <div class="relative">
+              <input id="cl-eff" type="number" value="85" class="cl-in w-full pl-3 pr-8 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
+            </div>
+          </div>
+          <div><label class="block font-semibold text-slate-600 mb-1">PPI</label><input id="cl-ppi" type="number" value="68" class="cl-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-900 text-white p-3.5 rounded-xl text-center">
           <div><span class="text-[10px] text-slate-400 block">Yds / Hour</span><strong id="cl-hr" class="text-base text-teal-400">10.42</strong></div>
@@ -2480,10 +2487,10 @@
         });
       });
 
-      document.getElementById('btn-converter').addEventListener('click', () => {
+      document.querySelectorAll('.open-converter').forEach(btn => btn.addEventListener('click', () => {
         runConverter();
         document.getElementById('modal-converter').classList.remove('hidden');
-      });
+      }));
       document.querySelectorAll('.ctab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const t = btn.dataset.ctab;
@@ -2565,7 +2572,11 @@
       });
       document.querySelectorAll('.cl-in').forEach(el => el.addEventListener('input', runLoomConv));
 
-      document.getElementById('btn-backup').addEventListener('click', () => document.getElementById('modal-backup').classList.remove('hidden'));
+      document.querySelectorAll('.open-backup').forEach(btn => btn.addEventListener('click', () => {
+        document.getElementById('desktop-more-menu').classList.add('hidden');
+        document.getElementById('mobile-more-menu').classList.add('hidden');
+        document.getElementById('modal-backup').classList.remove('hidden');
+      }));
 
       // Spinning Customize / Edit toggle
       document.getElementById('btn-toggle-spin-edit').addEventListener('click', () => {
