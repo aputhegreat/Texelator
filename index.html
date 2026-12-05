@@ -788,13 +788,18 @@
         </div>
       </div>
 
-      <!-- Construction -> GD & Stock Quick Summary (when multiple GDs match) -->
+      <!-- Construction -> GD & Stock Quick Summary -->
       <div id="excel-const-summary" class="hidden bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden">
-        <div class="px-4 py-2.5 bg-teal-700 text-white flex items-center justify-between">
+        <div class="px-4 py-2.5 bg-teal-700 text-white flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-xs sm:text-sm font-bold flex items-center gap-1.5">
             <i data-lucide="layers" class="w-4 h-4"></i> GD-wise Stock &amp; Status Summary
           </h3>
-          <span id="excel-const-total-stock" class="text-xs font-bold text-teal-100">Total Stock: 0</span>
+          <div class="flex items-center gap-2">
+            <input id="excel-summary-filter" type="text" placeholder="Filter GD, Buyer, Mill, Status..." class="px-2.5 py-1 rounded-lg bg-white text-slate-800 text-[11px] font-semibold w-44 focus:outline-none" />
+            <button id="btn-print-gd-summary" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5 text-teal-400"></i> Print A4
+            </button>
+          </div>
         </div>
         <div id="excel-const-summary-table" class="overflow-x-auto"></div>
       </div>
@@ -2741,10 +2746,9 @@
       function renderGdGroupCardHtml(group, gIdx, isSimilar) {
         const primary = extractGdFields(group.items[0].data);
         const title = group.gdKey && !group.gdKey.startsWith('__ROW_') ? `GD #${group.gdKey}` : (primary.finishConst || 'Record');
-        const multiMill = group.items.length > 1;
-
         let totOrd = 0, totDel = 0, totStock = 0, totBal = 0, totLoom = 0, totProd = 0;
-        const millRowsHtml = group.items.map((item, i) => {
+        const millsSet = new Set();
+        group.items.forEach(item => {
           const r = extractGdFields(item.data);
           totOrd += toNum(r.orderQty);
           totDel += toNum(r.delQty);
@@ -2752,84 +2756,46 @@
           totBal += toNum(r.weaveBalance);
           totLoom += toNum(r.currentLoom);
           totProd += toNum(r.currentProd);
-          return `
-            <tr data-ex-row-ref="${item.flatIdx}" class="hover:bg-teal-50/60 cursor-pointer">
-              <td class="py-2 px-2.5 font-bold text-slate-900 whitespace-nowrap">${r.mill || item.sheet}</td>
-              <td class="py-2 px-2 text-slate-600 whitespace-nowrap">${r.colorDesign || '—'}</td>
-              <td class="py-2 px-2 text-right font-semibold whitespace-nowrap">${r.orderQty ?? '—'}</td>
-              <td class="py-2 px-2 text-right whitespace-nowrap">${r.delQty ?? '—'}</td>
-              <td class="py-2 px-2 text-right font-bold text-teal-700 whitespace-nowrap">${r.stock ?? '—'}</td>
-              <td class="py-2 px-2 text-right font-bold text-amber-700 whitespace-nowrap">${r.weaveBalance ?? '—'}</td>
-              <td class="py-2 px-2 text-right whitespace-nowrap">${r.currentLoom ?? '—'}</td>
-              <td class="py-2 px-2 text-right whitespace-nowrap">${r.currentProd ?? '—'}</td>
-              <td class="py-2 px-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${r.status || '—'}</span></td>
-            </tr>
-          `;
-        }).join('');
-
-        const totalRowHtml = multiMill ? `
-          <tr class="bg-slate-900 text-white font-bold">
-            <td class="py-2 px-2.5">TOTAL (${group.items.length})</td>
-            <td class="py-2 px-2">—</td>
-            <td class="py-2 px-2 text-right">${fmt(totOrd)}</td>
-            <td class="py-2 px-2 text-right">${fmt(totDel)}</td>
-            <td class="py-2 px-2 text-right text-teal-300">${fmt(totStock)}</td>
-            <td class="py-2 px-2 text-right text-amber-300">${fmt(totBal)}</td>
-            <td class="py-2 px-2 text-right">${fmt(totLoom)}</td>
-            <td class="py-2 px-2 text-right">${fmt(totProd)}</td>
-            <td class="py-2 px-2.5"></td>
-          </tr>
-        ` : '';
+          if (r.mill) millsSet.add(r.mill);
+        });
+        const millStr = Array.from(millsSet).join(', ') || group.items[0].sheet;
 
         return `
-          <div class="bg-white rounded-2xl border ${isSimilar ? 'border-amber-300' : 'border-slate-200'} shadow-sm overflow-hidden">
-            <!-- Card Header -->
-            <div class="px-4 py-3 ${isSimilar ? 'bg-amber-900' : 'bg-slate-900'} text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-white rounded-2xl border ${isSimilar ? 'border-amber-300' : 'border-slate-200'} shadow-sm overflow-hidden max-w-2xl">
+            <div class="px-4 py-2.5 ${isSimilar ? 'bg-amber-900' : 'bg-slate-900'} text-white flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm sm:text-base font-extrabold tracking-tight">${title}</span>
-                ${primary.customer ? `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold">${primary.customer}</span>` : ''}
-                ${primary.status ? `<span class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 text-[10px] font-semibold">${primary.status}</span>` : ''}
+                <span class="text-sm font-extrabold">${title}</span>
+                ${primary.customer ? `<span class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-bold">${primary.customer}</span>` : ''}
               </div>
-              <button data-ex-row-ref="${group.items[0].flatIdx}" class="text-[11px] text-teal-300 hover:underline font-semibold">View Full Sheet Columns</button>
+              <div class="flex items-center gap-2">
+                ${primary.status ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">${primary.status}</span>` : ''}
+                <button data-ex-row-ref="${group.items[0].flatIdx}" class="text-[11px] text-sky-300 hover:underline font-semibold">All Columns</button>
+              </div>
             </div>
 
-            <!-- Specs & Dates Grid -->
-            <div class="p-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 text-xs bg-slate-50/70 border-b border-slate-100">
-              <div><span class="text-[10px] text-slate-400 block">Finish Construction</span><strong class="text-slate-900">${primary.finishConst ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Greige Width</span><strong class="text-slate-800">${primary.greigeWidth ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Finish Width</span><strong class="text-slate-800">${primary.finishWidth ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Weave</span><strong class="text-slate-800">${primary.weave ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Composition</span><strong class="text-slate-800">${primary.composition ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Yarn Quality</span><strong class="text-slate-800">${primary.yarnQuality ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Type</span><strong class="text-slate-800">${primary.type ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Color / Design</span><strong class="text-indigo-700">${primary.colorDesign ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Order Receive Date</span><strong class="text-slate-800">${primary.orderRecDate ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Delivery Date</span><strong class="text-slate-800">${primary.deliveryDate ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Orig. Approval Date</span><strong class="text-slate-800">${primary.approvalDate ?? '—'}</strong></div>
-              <div><span class="text-[10px] text-slate-400 block">Sheet</span><strong class="text-slate-600">${group.items.map(x => x.sheet).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}</strong></div>
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 text-xs">
+              <!-- Left Column: Fabric Specs -->
+              <div class="p-3.5 space-y-1.5 bg-slate-50/50">
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Finish Construction</span><strong class="text-slate-900 text-right">${primary.finishConst ?? '—'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Greige Width</span><strong class="text-slate-800">${primary.greigeWidth ?? '—'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Finish Width</span><strong class="text-slate-800">${primary.finishWidth ?? '—'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Weave</span><strong class="text-slate-800">${primary.weave ?? '—'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Composition</span><strong class="text-slate-800">${primary.composition ?? '—'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Yarn Type / Quality</span><strong class="text-slate-800">${primary.yarnQuality ?? primary.type ?? '—'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Rec. / Ready Date</span><strong class="text-slate-800">${primary.orderRecDate ?? primary.deliveryDate ?? '—'}</strong></div>
+              </div>
 
-            <!-- Mill, Quantities, Stock, Balance, Loom & Production Table -->
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-slate-100 text-slate-600 text-[11px]">
-                  <tr>
-                    <th class="py-2 px-2.5 font-bold">Mill</th>
-                    <th class="py-2 px-2 font-bold">Color / Design</th>
-                    <th class="py-2 px-2 font-bold text-right">Order Qty</th>
-                    <th class="py-2 px-2 font-bold text-right">Delivery Qty</th>
-                    <th class="py-2 px-2 font-bold text-right">Stock</th>
-                    <th class="py-2 px-2 font-bold text-right">Weave Bal.</th>
-                    <th class="py-2 px-2 font-bold text-right">Curr. Loom</th>
-                    <th class="py-2 px-2 font-bold text-right">Curr. Prod</th>
-                    <th class="py-2 px-2.5 font-bold">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${millRowsHtml}
-                  ${totalRowHtml}
-                </tbody>
-              </table>
+              <!-- Right Column: Quantities & Mill Status -->
+              <div class="p-3.5 space-y-1.5">
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Order Quantity</span><strong class="text-slate-900">${fmt(totOrd)}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Delivery Quantity</span><strong class="text-slate-800">${fmt(totDel)}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Current Stock</span><strong class="text-teal-700">${fmt(totStock)}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Weaving Balance</span><strong class="text-amber-700">${fmt(totBal)}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Weaving Mill</span><strong class="text-slate-900">${millStr}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Current Loom</span><strong class="text-slate-800">${fmt(totLoom)}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Current Production</span><strong class="text-slate-800">${fmt(totProd)}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Current Status</span><strong class="text-emerald-700">${primary.status ?? '—'}</strong></div>
+              </div>
             </div>
           </div>
         `;
@@ -2882,6 +2848,7 @@
 
         excelData.sheets.forEach(sh => {
           if (sheetFilter !== '__ALL__' && sh.name !== sheetFilter) return;
+          if (sh.headers) sh.headers.forEach(h => allHeadersSet.add(h));
           sh.rows.forEach(rowObj => {
             const rowText = Object.values(rowObj).join(' ').toLowerCase();
             const isMatch = tokens.length === 0 || tokens.every(t => rowText.includes(t));
@@ -2922,19 +2889,31 @@
         const headers = Array.from(allHeadersSet);
         document.getElementById('excel-match-count').textContent = `${fmt(groupedMatches.length)} GD / ${fmt(matches.length)} rows`;
 
-        // Construction -> GD & Stock Summary (when searching and >= 1 GD matches)
+        // Construction -> GD & Stock Summary (with Filter, Total row, and A4 Print)
         const constSumSec = document.getElementById('excel-const-summary');
         const constSumTable = document.getElementById('excel-const-summary-table');
-        if (q.length > 0 && groupedMatches.length > 0) {
-          let grandStock = 0;
-          const sumRows = groupedMatches.slice(0, 30).map(g => {
+        const sumFilter = (document.getElementById('excel-summary-filter')?.value || '').trim().toLowerCase();
+
+        const isSpecificGdSearch = q.length > 0 && groupedMatches.length === 1 && !groupedMatches[0].gdKey.startsWith('__ROW_');
+
+        if (q.length > 0 && groupedMatches.length > 0 && !isSpecificGdSearch) {
+          let grandStock = 0, grandBal = 0;
+          const filteredSummary = groupedMatches.filter(g => {
+            if (!sumFilter) return true;
+            const p = extractGdFields(g.items[0].data);
+            return `${g.gdKey} ${p.customer || ''} ${p.finishConst || ''} ${p.mill || ''} ${p.status || ''}`.toLowerCase().includes(sumFilter);
+          });
+          window._lastGdSummaryRows = filteredSummary;
+
+          const sumRows = filteredSummary.slice(0, 50).map(g => {
             const p = extractGdFields(g.items[0].data);
             const gdStock = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).stock), 0);
             const gdBal = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).weaveBalance), 0);
             const mills = g.items.map(it => extractGdFields(it.data).mill || it.sheet).filter((v, i, a) => a.indexOf(v) === i).join(', ');
             grandStock += gdStock;
+            grandBal += gdBal;
             return `
-              <tr class="hover:bg-teal-50/50">
+              <tr data-pick-gd-card="${g.gdKey}" class="hover:bg-teal-50/70 cursor-pointer transition">
                 <td class="py-2 px-3 font-extrabold text-slate-900">${g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey}</td>
                 <td class="py-2 px-2 text-slate-700">${p.customer || '—'}</td>
                 <td class="py-2 px-2 text-teal-800 font-semibold">${p.finishConst || '—'}</td>
@@ -2945,7 +2924,6 @@
               </tr>
             `;
           }).join('');
-          document.getElementById('excel-const-total-stock').textContent = `Total Stock: ${fmt(grandStock)}`;
           constSumTable.innerHTML = `
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
@@ -2960,6 +2938,14 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">${sumRows}</tbody>
+              <tfoot>
+                <tr class="bg-slate-900 text-white font-extrabold">
+                  <td colspan="4" class="py-2 px-3">TOTAL (${filteredSummary.length} GDs)</td>
+                  <td class="py-2 px-2 text-right text-teal-300">${fmt(grandStock)}</td>
+                  <td class="py-2 px-2 text-right text-amber-300">${fmt(grandBal)}</td>
+                  <td class="py-2 px-3"></td>
+                </tr>
+              </tfoot>
             </table>
           `;
           constSumSec.classList.remove('hidden');
@@ -2967,12 +2953,15 @@
           constSumSec.classList.add('hidden');
         }
 
-        // Render App-style GD Cards
+        // Show Compact GD Profile Card ONLY when searching a specific GD (or when 1 GD is selected)
+        const cardsSec = document.getElementById('excel-cards-section');
         const cardsGrid = document.getElementById('excel-cards-grid');
-        if (!groupedMatches.length) {
-          cardsGrid.innerHTML = '<div class="p-4 rounded-xl bg-white border border-slate-200 text-center text-xs text-slate-500">No exact match found. Check similar constructions below if available.</div>';
+        if (isSpecificGdSearch) {
+          cardsSec.classList.remove('hidden');
+          cardsGrid.innerHTML = renderGdGroupCardHtml(groupedMatches[0], 0, false);
         } else {
-          cardsGrid.innerHTML = groupedMatches.slice(0, 15).map((g, i) => renderGdGroupCardHtml(g, i, false)).join('');
+          cardsSec.classList.add('hidden');
+          cardsGrid.innerHTML = '';
         }
 
         // Render Similar Constructions
@@ -2991,22 +2980,63 @@
           return;
         }
 
+        const UNIFIED_COLS = [
+          { label: 'GD Number', pats: [/rpl.?gd/, /^gd\b/, /gd.?no/, /gd.?num/] },
+          { label: 'Customer', pats: [/customer/, /buyer/, /client/, /party/] },
+          { label: 'Finish Construction', pats: [/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/] },
+          { label: 'Greige Construction', pats: [/greige\s*const/, /grey\s*const/, /g\.?\s*const/, /^const/] },
+          { label: 'Greige Width', pats: [/greige\s*width/, /grey\s*width/, /g\.?\s*width/, /^gw$/] },
+          { label: 'Finish Width', pats: [/finish\s*width/, /fin\.?\s*width/, /f\.?\s*width/, /^fw$/] },
+          { label: 'Weave', pats: [/weave/] },
+          { label: 'Composition', pats: [/comp/, /blend/] },
+          { label: 'Yarn Quality', pats: [/yarn\s*qual/, /yarn\s*type/, /^quality$/] },
+          { label: 'Type', pats: [/^type$/, /fabric\s*type/, /dye\s*type/] },
+          { label: 'Order Receive Date', pats: [/order\s*rec/, /rec\.?\s*date/, /rcv\s*date/] },
+          { label: 'Delivery Date', pats: [/del\.?\s*date/, /delivery\s*date/, /etd/] },
+          { label: 'Order Qty', pats: [/order\s*qty/, /ord\.?\s*qty/, /order\s*quantity/] },
+          { label: 'Delivery Yds', pats: [/del\.?\s*yds/, /delivery\s*yds/, /del\.?\s*qty/, /delivery\s*qty/] },
+          { label: 'Weaving Mill', pats: [/weaving\s*mill/, /mill/, /unit/] },
+          { label: 'Present Status', pats: [/present\s*status/, /^(?!current).*status/] },
+          { label: 'Account Holder', pats: [/account\s*holder/, /holder/, /merchandiser/] },
+          { label: 'Remarks', pats: [/remark/] },
+          { label: 'Certification', pats: [/cert/] },
+          { label: 'Costing Ref.', pats: [/costing\s*ref/, /cost\s*ref/] },
+          { label: 'Greige Cost', pats: [/greige\s*cost/, /grey\s*cost/, /gd\s*cost/] },
+          { label: 'Pick Rate (GD)', pats: [/pick\s*rate.*gd/, /gd.*pick/, /^pick\s*rate$/] },
+          { label: 'Pick Rate (Approval)', pats: [/pick\s*rate.*app/, /app.*pick/] },
+          { label: 'Warp Yarn Price', pats: [/warp.*(price|cost|rate|kg|yarn)/, /warp\s*pick/, /^warp$/] },
+          { label: 'Weft Yarn Price', pats: [/weft.*(price|cost|rate|kg|yarn)/, /wft.*(price|cost|rate)/, /^weft$/] },
+          { label: 'Dyeing / Twisting Price', pats: [/dye.*twist/, /dye.*(price|cost|rate)/, /twist.*(price|cost|rate)/, /^dyeing$/] }
+        ];
+
+        const usedHeaders = new Set();
+        const activeCols = UNIFIED_COLS.map(col => {
+          const matchedHeader = headers.find(h => !usedHeaders.has(h) && col.pats.some(p => p.test(h.toLowerCase())));
+          if (matchedHeader) {
+            usedHeaders.add(matchedHeader);
+            return { label: col.label, key: matchedHeader };
+          }
+          return null;
+        }).filter(Boolean);
+
+        const finalCols = activeCols.length >= 3
+          ? activeCols
+          : headers.filter(h => !/^(sl|s\.?l\.?|#|no\.?)$/i.test(h.trim())).map(h => ({ label: h, key: h }));
+
         const displayMatches = matches.slice(0, 200);
         wrap.innerHTML = `
           <table class="w-full text-left text-xs border-collapse">
             <thead class="bg-slate-50 text-slate-600 sticky top-0 border-b border-slate-200">
               <tr>
-                <th class="py-2 px-3 font-bold whitespace-nowrap">#</th>
-                <th class="py-2 px-2 font-bold whitespace-nowrap">Sheet</th>
-                ${headers.map(h => `<th class="py-2 px-2 font-bold whitespace-nowrap">${h}</th>`).join('')}
+                <th class="py-2 px-2.5 font-bold whitespace-nowrap">#</th>
+                ${finalCols.map(c => `<th class="py-2 px-2.5 font-bold whitespace-nowrap">${c.label}</th>`).join('')}
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${displayMatches.map((m, idx) => `
                 <tr data-ex-row="${idx}" class="hover:bg-teal-50/70 cursor-pointer transition">
-                  <td class="py-2 px-3 text-slate-400 font-semibold">${idx + 1}</td>
-                  <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${m.sheet}</span></td>
-                  ${headers.map(h => `<td class="py-2 px-2 whitespace-nowrap text-slate-700">${m.data[h] !== undefined && m.data[h] !== '' ? m.data[h] : '—'}</td>`).join('')}
+                  <td class="py-2 px-2.5 text-slate-400 font-semibold">${idx + 1}</td>
+                  ${finalCols.map(c => `<td class="py-2 px-2.5 whitespace-nowrap text-slate-700">${m.data[c.key] !== undefined && m.data[c.key] !== '' ? m.data[c.key] : '—'}</td>`).join('')}
                 </tr>
               `).join('')}
             </tbody>
@@ -3030,37 +3060,60 @@
             const parsedSheets = [];
             wb.SheetNames.forEach(name => {
               const ws = wb.Sheets[name];
-              const rawAoA = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+              const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+              const rawCells = [];
+              for (let R = range.s.r; R <= range.e.r; R++) {
+                const rowArr = [];
+                for (let C = range.s.c; C <= range.e.c; C++) {
+                  rowArr.push(ws[XLSX.utils.encode_cell({ r: R, c: C })] || null);
+                }
+                rawCells.push(rowArr);
+              }
+              if (!rawCells.length) return;
               // Find real header row (scan top 15 rows for row with most text headers / textile keywords)
               let hIdx = 0;
               let bestScore = -1;
-              for (let r = 0; r < Math.min(rawAoA.length, 15); r++) {
-                const row = rawAoA[r] || [];
-                const nonEmpty = row.filter(c => String(c).trim() !== '');
-                if (nonEmpty.length < 3) continue;
-                const textCount = nonEmpty.filter(c => isNaN(Number(String(c).replace(/[,%]/g, '')))).length;
-                const kwBoost = nonEmpty.some(c => /^(sl|gd|buyer|customer|const|stock|mill|width|weave|color)/i.test(String(c).trim())) ? 5 : 0;
+              for (let r = 0; r < Math.min(rawCells.length, 15); r++) {
+                const row = rawCells[r] || [];
+                const texts = row.map(c => c ? String(c.w ?? c.v ?? '').trim() : '').filter(Boolean);
+                if (texts.length < 3) continue;
+                const textCount = texts.filter(t => isNaN(Number(t.replace(/[,%]/g, '')))).length;
+                const kwBoost = texts.some(t => /(gd|buyer|customer|const|stock|mill|width|weave|status|date)/i.test(t)) ? 6 : 0;
                 const score = textCount + kwBoost;
-                if (score > bestScore) {
-                  bestScore = score;
-                  hIdx = r;
-                }
+                if (score > bestScore) { bestScore = score; hIdx = r; }
               }
-              if (!rawAoA.length) return;
-              const rawHeaders = rawAoA[hIdx].map((h, i) => String(h).trim() || `Col_${i + 1}`);
+              const rawHeaders = rawCells[hIdx].map((c, i) => (c ? String(c.w ?? c.v ?? '').trim() : '') || `Col_${i + 1}`);
+              const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+              const formatCell = (cell, header) => {
+                if (!cell) return '';
+                const isDateCol = /date|rcv|rec\b|deliv|ship|app\b|etd/i.test(header);
+                const isGdCol = /\bgd\b|order.?no|style|costing.?ref/i.test(header);
+                if (!isGdCol && (isDateCol || (cell.t === 'n' && cell.z && /[mdy]/i.test(cell.z)))) {
+                  if (typeof cell.v === 'number' && cell.v > 25000 && cell.v < 75000) {
+                    const d = XLSX.SSF.parse_date_code(cell.v);
+                    if (d && d.y >= 1990 && d.y <= 2100) {
+                      return `${String(d.d).padStart(2,'0')}-${months[d.m-1] || d.m}-${d.y}`;
+                    }
+                  }
+                  if (cell.v instanceof Date) {
+                    return `${String(cell.v.getDate()).padStart(2,'0')}-${months[cell.v.getMonth()]}-${cell.v.getFullYear()}`;
+                  }
+                }
+                if (isGdCol && cell.t === 'n') return String(cell.v);
+                return cell.w !== undefined ? String(cell.w).trim() : (cell.v !== undefined ? String(cell.v).trim() : '');
+              };
               const rows = [];
-              for (let r = hIdx + 1; r < rawAoA.length; r++) {
-                const rowArr = rawAoA[r];
-                if (!rowArr || rowArr.every(c => String(c).trim() === '')) continue;
+              for (let r = hIdx + 1; r < rawCells.length; r++) {
+                const rowArr = rawCells[r];
+                if (!rowArr) continue;
                 const obj = {};
                 rawHeaders.forEach((h, i) => {
-                  if (rowArr[i] !== undefined && String(rowArr[i]).trim() !== '') {
-                    obj[h] = rowArr[i];
-                  }
+                  const val = formatCell(rowArr[i], h);
+                  if (val !== '') obj[h] = val;
                 });
                 if (Object.keys(obj).length > 0) rows.push(obj);
               }
-              if (rows.length) parsedSheets.push({ name, rows });
+              if (rows.length) parsedSheets.push({ name, headers: rawHeaders, rows });
             });
             excelData = { fileName: file.name, sheets: parsedSheets };
             const stockSheet = parsedSheets.find(sh => /stock/i.test(sh.name));
@@ -3121,6 +3174,58 @@
         }
       });
       document.getElementById('excel-sheet-filter').addEventListener('change', filterAndRenderExcelRows);
+      document.getElementById('excel-summary-filter').addEventListener('input', filterAndRenderExcelRows);
+      document.getElementById('excel-const-summary-table').addEventListener('click', (e) => {
+        const tr = e.target.closest('[data-pick-gd-card]');
+        if (!tr) return;
+        const gdKey = tr.dataset.pickGdCard;
+        if (!gdKey || gdKey.startsWith('__ROW_')) return;
+        document.getElementById('excel-search-input').value = gdKey;
+        filterAndRenderExcelRows();
+      });
+      document.getElementById('btn-print-gd-summary').addEventListener('click', () => {
+        const list = window._lastGdSummaryRows || [];
+        if (!list.length) { showToast('No GD summary rows to print'); return; }
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+          doc.setFillColor(241, 245, 249);
+          doc.rect(40, 28, 515, 34, 'F');
+          doc.setDrawColor(13, 148, 136);
+          doc.line(40, 62, 555, 62);
+          doc.setTextColor(15, 23, 42);
+          doc.setFontSize(13);
+          doc.setFont(undefined, 'bold');
+          doc.text('GD-WISE STOCK & STATUS SUMMARY', 50, 50);
+          let totS = 0, totB = 0;
+          const rows = list.map(g => {
+            const p = extractGdFields(g.items[0].data);
+            const s = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).stock), 0);
+            const b = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).weaveBalance), 0);
+            const m = g.items.map(it => extractGdFields(it.data).mill || it.sheet).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
+            totS += s; totB += b;
+            return [g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey, p.customer || '—', p.finishConst || '—', m, fmt(s), fmt(b), p.status || '—'];
+          });
+          rows.push(['TOTAL', `${list.length} GDs`, '', '', fmt(totS), fmt(totB), '']);
+          doc.autoTable({
+            startY: 76,
+            head: [['GD No', 'Customer', 'Construction', 'Mill(s)', 'Stock', 'Weave Bal.', 'Status']],
+            body: rows,
+            theme: 'grid',
+            styles: { fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+            headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
+          });
+          const sigY = Math.max(doc.lastAutoTable.finalY + 34, 730);
+          doc.setFontSize(10);
+          doc.text('Texelator', 555, sigY, { align: 'right' });
+          doc.setFont(undefined, 'normal');
+          doc.setFontSize(8);
+          doc.text('Date: ' + new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), 555, sigY + 14, { align: 'right' });
+          const win = window.open(doc.output('bloburl'), '_blank');
+          if (!win) doc.save('GD_Stock_Summary_A4.pdf');
+        } else { window.print(); }
+      });
+
       document.getElementById('btn-clear-excel').addEventListener('click', () => {
         excelData = null;
         document.getElementById('excel-file-input').value = '';
