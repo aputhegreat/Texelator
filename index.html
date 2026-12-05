@@ -1131,31 +1131,76 @@
     </div>
   </div>
 
-  <!-- Modal: Textile Unit Converter -->
+  <!-- Modal: Advanced Textile Unit & Production Converter -->
   <div id="modal-converter" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <h3 class="text-sm font-bold text-slate-900">Textile Unit Converter</h3>
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 text-teal-600"></i> Pro Textile Converter
+          </h3>
+          <p class="text-[11px] text-slate-500">Type in any box to convert all related textile units live</p>
+        </div>
         <button data-close="modal-converter" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="space-y-3 text-xs">
-        <div class="flex gap-2">
-          <input id="conv-val" type="number" step="any" value="1" class="w-1/3 px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm" />
-          <select id="conv-type" class="w-2/3 px-3 py-2 rounded-xl border border-slate-200 font-semibold">
-            <option value="yd_mtr">Yards → Meters (÷ 1.09361)</option>
-            <option value="mtr_yd">Meters → Yards (× 1.09361)</option>
-            <option value="kg_lbs">KG → LBS (× 2.2046)</option>
-            <option value="lbs_kg">LBS → KG (÷ 2.2046)</option>
-            <option value="in_cm">Inch → CM (× 2.54)</option>
-            <option value="cm_in">CM → Inch (÷ 2.54)</option>
-            <option value="den_ne">Denier → Cotton Ne (5314.87 / Denier)</option>
-            <option value="lin_ne">Linen → Cotton Ne (× 0.3575)</option>
-            <option value="ne_lin">Cotton Ne → Linen (÷ 0.3575)</option>
-          </select>
+
+      <!-- Category Tabs -->
+      <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl text-xs" id="conv-tabs">
+        <button type="button" data-ctab="yarn" class="ctab-btn flex-1 py-1.5 px-2 rounded-lg font-bold bg-slate-900 text-white transition">Yarn Count</button>
+        <button type="button" data-ctab="length" class="ctab-btn flex-1 py-1.5 px-2 rounded-lg font-semibold text-slate-600 transition">Length</button>
+        <button type="button" data-ctab="weight" class="ctab-btn flex-1 py-1.5 px-2 rounded-lg font-semibold text-slate-600 transition">Weight &amp; GSM</button>
+        <button type="button" data-ctab="loom" class="ctab-btn flex-1 py-1.5 px-2 rounded-lg font-semibold text-slate-600 transition">Loom Prod.</button>
+      </div>
+
+      <!-- Tab 1: Yarn Count -->
+      <div id="cpanel-yarn" class="cpanel grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+        <div><label class="block font-semibold text-slate-600 mb-1">Cotton (Ne)</label><input data-yc="ne" type="number" step="any" placeholder="e.g. 40" class="yc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Tex</label><input data-yc="tex" type="number" step="any" placeholder="g / 1000m" class="yc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Denier (D)</label><input data-yc="den" type="number" step="any" placeholder="g / 9000m" class="yc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Metric (Nm)</label><input data-yc="nm" type="number" step="any" placeholder="km / kg" class="yc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Linen (Lea)</label><input data-yc="lin" type="number" step="any" placeholder="Lea" class="yc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Worsted (Nw)</label><input data-yc="wor" type="number" step="any" placeholder="Worsted" class="yc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+      </div>
+
+      <!-- Tab 2: Length & Textile Hanks -->
+      <div id="cpanel-length" class="cpanel hidden grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div><label class="block font-semibold text-slate-600 mb-1">Yards (yds)</label><input data-lc="yd" type="number" step="any" class="lc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Meters (mtr)</label><input data-lc="mtr" type="number" step="any" class="lc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Inches (in)</label><input data-lc="in" type="number" step="any" class="lc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">CM</label><input data-lc="cm" type="number" step="any" class="lc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Feet (ft)</label><input data-lc="ft" type="number" step="any" class="lc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">MM</label><input data-lc="mm" type="number" step="any" class="lc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Hank (840y)</label><input data-lc="hank" type="number" step="any" class="lc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Lea (120y)</label><input data-lc="lea" type="number" step="any" class="lc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+      </div>
+
+      <!-- Tab 3: Weight & GSM / OZ -->
+      <div id="cpanel-weight" class="cpanel hidden space-y-3 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div><label class="block font-semibold text-slate-600 mb-1">Kilogram (KG)</label><input data-wc="kg" type="number" step="any" class="wc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Pound (LBS)</label><input data-wc="lbs" type="number" step="any" class="wc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Gram (gm)</label><input data-wc="gm" type="number" step="any" class="wc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Ounce (oz)</label><input data-wc="oz" type="number" step="any" class="wc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Grains</label><input data-wc="gr" type="number" step="any" class="wc-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
         </div>
-        <div class="p-4 rounded-xl bg-slate-900 text-white text-center">
-          <span class="text-[11px] text-slate-400">Converted Result</span>
-          <p id="conv-res" class="text-2xl font-extrabold text-teal-400 mt-1">0.9144 mtr</p>
+        <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold text-teal-700 mb-1">Fabric GSM (g/m²)</label><input id="conv-gsm" type="number" step="any" placeholder="e.g. 150" class="w-full px-3 py-2 rounded-xl border border-teal-200 bg-teal-50/50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+          <div><label class="block font-semibold text-teal-700 mb-1">Fabric OZ (oz/yd²)</label><input id="conv-ozyd" type="number" step="any" placeholder="e.g. 4.42" class="w-full px-3 py-2 rounded-xl border border-teal-200 bg-teal-50/50 font-bold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Quick Loom Production -->
+      <div id="cpanel-loom" class="cpanel hidden space-y-3 text-xs">
+        <div class="grid grid-cols-3 gap-3">
+          <div><label class="block font-semibold text-slate-600 mb-1">Loom RPM</label><input id="cl-rpm" type="number" value="500" class="cl-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">PPI</label><input id="cl-ppi" type="number" value="68" class="cl-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold" /></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Efficiency (%)</label><input id="cl-eff" type="number" value="85" class="cl-in w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-bold" /></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-900 text-white p-3.5 rounded-xl text-center">
+          <div><span class="text-[10px] text-slate-400 block">Yds / Hour</span><strong id="cl-hr" class="text-base text-teal-400">10.42</strong></div>
+          <div><span class="text-[10px] text-slate-400 block">Yds / Shift (8h)</span><strong id="cl-sh" class="text-base text-sky-400">83.33</strong></div>
+          <div><span class="text-[10px] text-slate-400 block">Yds / Day (24h)</span><strong id="cl-dy" class="text-base text-emerald-400">250.00</strong></div>
+          <div><span class="text-[10px] text-slate-400 block">Mtr / Day (24h)</span><strong id="cl-dm" class="text-base text-amber-400">228.60</strong></div>
         </div>
       </div>
     </div>
@@ -2246,22 +2291,22 @@
       }
     }
 
-    // ==================== UNIT CONVERTER ====================
-    function runConverter() {
-      const v = Number(document.getElementById('conv-val').value) || 0;
-      const t = document.getElementById('conv-type').value;
-      let res = 0, unit = '';
-      if (t === 'yd_mtr') { res = v / 1.09361; unit = 'mtr'; }
-      else if (t === 'mtr_yd') { res = v * 1.09361; unit = 'yds'; }
-      else if (t === 'kg_lbs') { res = v * 2.2046; unit = 'lbs'; }
-      else if (t === 'lbs_kg') { res = v / 2.2046; unit = 'kg'; }
-      else if (t === 'in_cm') { res = v * 2.54; unit = 'cm'; }
-      else if (t === 'cm_in') { res = v / 2.54; unit = 'inch'; }
-      else if (t === 'den_ne') { res = v > 0 ? 5314.8712 / v : 0; unit = 'Ne'; }
-      else if (t === 'lin_ne') { res = v * 0.3575; unit = 'Ne'; }
-      else if (t === 'ne_lin') { res = v / 0.3575; unit = 'Linen'; }
-      document.getElementById('conv-res').textContent = `${fmt(res, 4)} ${unit}`;
+    // ==================== PRO TEXTILE CONVERTER ====================
+    function runLoomConv() {
+      const rpm = Number(document.getElementById('cl-rpm').value) || 0;
+      const ppi = Number(document.getElementById('cl-ppi').value) || 1;
+      const eff = (Number(document.getElementById('cl-eff').value) || 0) / 100;
+      const yHr = (rpm * 60 * eff) / 36 / ppi;
+      const ySh = yHr * 8;
+      const yDy = yHr * 24;
+      const mDy = yDy * 0.9144;
+      document.getElementById('cl-hr').textContent = fmt(yHr, 2);
+      document.getElementById('cl-sh').textContent = fmt(ySh, 2);
+      document.getElementById('cl-dy').textContent = fmt(yDy, 2);
+      document.getElementById('cl-dm').textContent = fmt(mDy, 2);
     }
+
+    function runConverter() { runLoomConv(); }
 
     // ==================== NAVIGATION & EVENT LISTENERS ====================
     function switchTab(tabName) {
@@ -2439,8 +2484,86 @@
         runConverter();
         document.getElementById('modal-converter').classList.remove('hidden');
       });
-      document.getElementById('conv-val').addEventListener('input', runConverter);
-      document.getElementById('conv-type').addEventListener('change', runConverter);
+      document.querySelectorAll('.ctab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.ctab;
+          document.querySelectorAll('.ctab-btn').forEach(b => {
+            b.className = b.dataset.ctab === t
+              ? 'ctab-btn flex-1 py-1.5 px-2 rounded-lg font-bold bg-slate-900 text-white transition'
+              : 'ctab-btn flex-1 py-1.5 px-2 rounded-lg font-semibold text-slate-600 transition';
+          });
+          document.querySelectorAll('.cpanel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('cpanel-' + t).classList.remove('hidden');
+        });
+      });
+
+      document.querySelectorAll('.yc-in').forEach(inp => inp.addEventListener('input', (e) => {
+        const k = e.target.dataset.yc;
+        const v = Number(e.target.value);
+        if (!v || v <= 0) {
+          document.querySelectorAll('.yc-in').forEach(el => { if (el !== e.target) el.value = ''; });
+          return;
+        }
+        let ne = v;
+        if (k === 'tex') ne = 590.541 / v;
+        else if (k === 'den') ne = 5314.8712 / v;
+        else if (k === 'nm') ne = v / 1.69336;
+        else if (k === 'lin') ne = v * 0.3575;
+        else if (k === 'wor') ne = v / 1.5;
+        const map = { ne, tex: 590.541 / ne, den: 5314.8712 / ne, nm: ne * 1.69336, lin: ne / 0.3575, wor: ne * 1.5 };
+        document.querySelectorAll('.yc-in').forEach(el => {
+          if (el !== e.target) el.value = Number(map[el.dataset.yc].toFixed(3));
+        });
+      }));
+
+      document.querySelectorAll('.lc-in').forEach(inp => inp.addEventListener('input', (e) => {
+        const k = e.target.dataset.lc;
+        const v = Number(e.target.value);
+        if (!e.target.value) {
+          document.querySelectorAll('.lc-in').forEach(el => { if (el !== e.target) el.value = ''; });
+          return;
+        }
+        let yd = v;
+        if (k === 'mtr') yd = v * 1.09361;
+        else if (k === 'in') yd = v / 36;
+        else if (k === 'cm') yd = v / 91.44;
+        else if (k === 'ft') yd = v / 3;
+        else if (k === 'mm') yd = v / 914.4;
+        else if (k === 'hank') yd = v * 840;
+        else if (k === 'lea') yd = v * 120;
+        const map = { yd, mtr: yd / 1.09361, in: yd * 36, cm: yd * 91.44, ft: yd * 3, mm: yd * 914.4, hank: yd / 840, lea: yd / 120 };
+        document.querySelectorAll('.lc-in').forEach(el => {
+          if (el !== e.target) el.value = Number(map[el.dataset.lc].toFixed(4));
+        });
+      }));
+
+      document.querySelectorAll('.wc-in').forEach(inp => inp.addEventListener('input', (e) => {
+        const k = e.target.dataset.wc;
+        const v = Number(e.target.value);
+        if (!e.target.value) {
+          document.querySelectorAll('.wc-in').forEach(el => { if (el !== e.target) el.value = ''; });
+          return;
+        }
+        let kg = v;
+        if (k === 'lbs') kg = v / 2.2046;
+        else if (k === 'gm') kg = v / 1000;
+        else if (k === 'oz') kg = v / 35.274;
+        else if (k === 'gr') kg = v / 15432.358;
+        const map = { kg, lbs: kg * 2.2046, gm: kg * 1000, oz: kg * 35.274, gr: kg * 15432.358 };
+        document.querySelectorAll('.wc-in').forEach(el => {
+          if (el !== e.target) el.value = Number(map[el.dataset.wc].toFixed(4));
+        });
+      }));
+
+      document.getElementById('conv-gsm').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        document.getElementById('conv-ozyd').value = e.target.value ? Number((v / 33.9057).toFixed(3)) : '';
+      });
+      document.getElementById('conv-ozyd').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        document.getElementById('conv-gsm').value = e.target.value ? Number((v * 33.9057).toFixed(2)) : '';
+      });
+      document.querySelectorAll('.cl-in').forEach(el => el.addEventListener('input', runLoomConv));
 
       document.getElementById('btn-backup').addEventListener('click', () => document.getElementById('modal-backup').classList.remove('hidden'));
 
