@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Texelator — Weaving, Spinning & Costing</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Texelator" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%2314b8a6' stroke-opacity='0.45' stroke-width='2'/%3E%3Cpath d='M16 20h32M16 32h22M16 44h18' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M22 14v36M32 14v24M42 14v18' stroke='%2314b8a6' stroke-width='3.5' stroke-linecap='round'/%3E%3Crect x='36' y='34' width='20' height='20' rx='6' fill='%230d9488' stroke='%23f8fafc' stroke-width='2'/%3E%3Cpath d='M42 44h8M46 40v8' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="app-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%2314b8a6' stroke-opacity='0.45' stroke-width='2'/%3E%3Cpath d='M16 20h32M16 32h22M16 44h18' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M22 14v36M32 14v24M42 14v18' stroke='%2314b8a6' stroke-width='3.5' stroke-linecap='round'/%3E%3Crect x='36' y='34' width='20' height='20' rx='6' fill='%230d9488' stroke='%23f8fafc' stroke-width='2'/%3E%3Cpath d='M42 44h8M46 40v8' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .tab-active { color: #0d9488; }
+    .desktop-tab-active { background-color: #0d9488; color: #ffffff; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-20 md:pb-8">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl shrink-0 shadow-md overflow-hidden">
+          <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Texelator Logo">
+            <defs>
+              <linearGradient id="txLogoBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#txLogoBg)"/>
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="2.2"/>
+            <!-- Weft horizontal threads -->
+            <path d="M15 20h34M15 32h22M15 44h18" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- Warp vertical threads -->
+            <path d="M21 14v36M32 14v24M43 14v18" stroke="#14b8a6" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- Interlace highlight dots -->
+            <circle cx="21" cy="20" r="2.2" fill="#f8fafc"/>
+            <circle cx="32" cy="32" r="2.2" fill="#f8fafc"/>
+            <!-- Calculator precision badge -->
+            <rect x="35" y="33" width="21" height="21" rx="6" fill="#0d9488" stroke="#f8fafc" stroke-width="2"/>
+            <path d="M41.5 43.5h8M45.5 39.5v8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Texelator</h1>
+          <p class="text-[11px] text-slate-400 truncate">Noman Group • Weaving, Spinning &amp; Costing</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav Pills -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-800 p-1 rounded-xl" id="desktop-nav">
+        <button data-tab="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 desktop-tab-active">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
+        </button>
+        <button data-tab="calculator" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Consumption &amp; Costing
+        </button>
+        <button data-tab="weaving" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="grid" class="w-3.5 h-3.5"></i> Weaving &amp; Looms
+        </button>
+        <button data-tab="spinning" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="disc" class="w-3.5 h-3.5"></i> Spinning
+        </button>
+        <button data-tab="excel" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel Lookup
+        </button>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-converter" title="Unit Converter" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-xs flex items-center gap-1">
+          <i data-lucide="arrow-left-right" class="w-4 h-4 text-teal-400"></i>
+          <span class="hidden lg:inline">Converter</span>
+        </button>
+        <button id="btn-backup" title="Export / Import Data" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition text-xs flex items-center gap-1">
+          <i data-lucide="download" class="w-4 h-4 text-sky-400"></i>
+          <span class="hidden lg:inline">Backup</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-5">
+      <!-- Top KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
+            <span>CL 1&amp;3 Total Looms</span>
+            <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-semibold">Active</span>
+          </div>
+          <p id="kpi-cl13-looms" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">1,616</p>
+          <p id="kpi-cl13-split" class="text-[11px] text-slate-500 mt-1">Wider: 1,416 • Narrow: 200</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
+            <span>Daily Weaving Cap.</span>
+            <i data-lucide="activity" class="w-4 h-4 text-teal-600"></i>
+          </div>
+          <p id="kpi-daily-yds" class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-1.5">290,068</p>
+          <p id="kpi-monthly-yds" class="text-[11px] text-slate-500 mt-1">8,702,040 yds / month (30d)</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
+            <span>All Cluster Looms</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">CL 1–4</span>
+          </div>
+          <p id="kpi-all-looms" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">3,094</p>
+          <p class="text-[11px] text-slate-500 mt-1">2,905 excl. NMF Water Jet</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
+            <span>Spinning Capacity</span>
+            <i data-lucide="disc" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <p id="kpi-spin-kg" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1.5">280,000 <span class="text-sm font-semibold text-slate-500">kg/d</span></p>
+          <p id="kpi-spin-spindles" class="text-[11px] text-slate-500 mt-1">335,566 Spindles/Rotors (All)</p>
+        </div>
+      </div>
+
+      <!-- Charts & Quick Floor Tools Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Division Production Share (Yds / Day)</h3>
+          <div class="relative h-64">
+            <canvas id="chart-division"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Mill-wise Looms &amp; Daily Output (CL 1&amp;3)</h3>
+          <div class="relative h-64">
+            <canvas id="chart-mills"></canvas>
+          </div>
+        </div>
+        <!-- Quick Navigation Card -->
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-semibold mb-3">Quick Floor Tools</span>
+            <h3 class="text-lg font-bold leading-snug">Texelator Consumption &amp; Costing</h3>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              Calculate Warp/Weft yarn consumption (per yard, per meter &amp; total), Greige/Finish GSM, and Greige Fabric Costing instantly on mobile or web.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 gap-2 mt-5">
+            <button data-goto="calculator" class="w-full py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition">
+              <i data-lucide="calculator" class="w-4 h-4"></i> Open Consumption &amp; Costing
+            </button>
+            <button data-goto="spinning" class="w-full py-2.5 px-4 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-amber-400"></i> Add Spinning Capacity
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supervised Scope Simulator (At Bottom) -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Supervised Capacity Simulator</h2>
+            <p class="text-xs text-slate-500">Adjust Home Export allocated looms to see live supervised share</p>
+          </div>
+          <div class="flex items-center gap-2 bg-teal-50 border border-teal-200 rounded-xl px-3 py-1.5">
+            <label for="sim-home-looms" class="text-xs font-semibold text-teal-800 whitespace-nowrap">Home Looms:</label>
+            <input id="sim-home-looms" type="number" min="0" max="1174" value="300" class="w-16 bg-white border border-teal-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-slate-500 border-b border-slate-100">
+                <th class="py-2 pr-2 font-semibold">Supervised Part</th>
+                <th class="py-2 px-2 font-semibold text-right">Looms</th>
+                <th class="py-2 px-2 font-semibold text-right">Share</th>
+                <th class="py-2 px-2 font-semibold text-right">Avg RPM</th>
+                <th class="py-2 px-2 font-semibold text-right">Prod / Day (Yds)</th>
+                <th class="py-2 pl-2 font-semibold text-right">Monthly (Yds)</th>
+              </tr>
+            </thead>
+            <tbody id="supervised-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WEAVING & LOOMS ==================== -->
+    <section id="tab-weaving" class="tab-panel hidden space-y-4">
+      <!-- Sub-tabs & Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="weaving-subtabs">
+          <button data-wtab="capacity" class="wtab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white whitespace-nowrap transition">Capacity &amp; Production</button>
+          <button data-wtab="cl13" class="wtab-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">CL 1&amp;3 Loom Details (1,616)</button>
+          <button data-wtab="allclusters" class="wtab-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">All Clusters (3,094)</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 sm:w-48">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input id="weaving-search" type="text" placeholder="Filter mill, loom, RS..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <button data-fav-tab="weaving" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition" title="Set Weaving & Looms as Start Page">
+            <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
+          </button>
+          <button id="btn-add-loom" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Loom
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-view 2A: Capacity & Production (Mill Summary First, then 3 Parts) -->
+      <div id="wpanel-capacity" class="wpanel space-y-4">
+        <!-- Mill-wise Consolidated Summary -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold">MILL-WISE WEAVING SUMMARY (CL 1&amp;3)</h3>
+              <p class="text-[11px] text-slate-300">Click any mill row to view its full loom-by-loom details</p>
+            </div>
+            <span id="badge-all-mills-total" class="text-xs font-semibold text-teal-300">1,616 Looms • 290,068 yds/day</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3 font-semibold">Mill</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Total Looms</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Avg RPM</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Avg Eff %</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Prod / Day (Yds)</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Details</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-mill-summary" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Clickable Mill Details Drawer -->
+        <div id="mill-detail-drawer" class="hidden bg-indigo-50/60 rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 bg-indigo-900 text-white flex items-center justify-between">
+            <h4 id="mill-detail-title" class="text-xs sm:text-sm font-bold">Mill Loom Details</h4>
+            <button id="btn-close-mill-detail" class="text-xs text-indigo-200 hover:text-white font-semibold flex items-center gap-1">
+              <i data-lucide="x" class="w-4 h-4"></i> Close
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs bg-white">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3 font-semibold">Division</th>
+                  <th class="py-2 px-2 font-semibold">Loom Type</th>
+                  <th class="py-2 px-2 font-semibold">RS</th>
+                  <th class="py-2 px-2 font-semibold text-right">Looms</th>
+                  <th class="py-2 px-2 font-semibold text-right">RPM</th>
+                  <th class="py-2 px-2 font-semibold text-right">Pick</th>
+                  <th class="py-2 px-2 font-semibold text-right">Eff %</th>
+                  <th class="py-2 px-3 font-semibold text-right">Prod / Day (Yds)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-mill-detail" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3 text-xs text-teal-900 flex items-start gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i>
+          <span><strong>Live Editable Capacity:</strong> Change <strong>Looms</strong>, <strong>RPM</strong>, <strong>Pick</strong>, or <strong>Eff %</strong> directly in any row to recalculate daily &amp; monthly production across Home Export, NFPL Export, and Local (SSTML).</span>
+        </div>
+
+        <!-- Part 1: Home Export -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold">PART 1: HOME EXPORT (Wider Width)</h3>
+            <span id="badge-home-total" class="text-xs font-semibold text-teal-300">1,174 Looms • 197,858 yds/day</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3 font-semibold">Mill</th>
+                  <th class="py-2.5 px-2 font-semibold">Loom Type</th>
+                  <th class="py-2.5 px-2 font-semibold">RS</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Looms</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">RPM</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Pick</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Eff %</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Mtr/Day</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Yds/Day</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-home-export" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Part 2A: NFPL Export -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-800 text-white flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold">PART 2A: NFPL EXPORT (Narrow Width)</h3>
+            <span id="badge-nfpl-total" class="text-xs font-semibold text-teal-300">200 Looms • 62,045 yds/day</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3 font-semibold">Mill</th>
+                  <th class="py-2.5 px-2 font-semibold">Loom Type</th>
+                  <th class="py-2.5 px-2 font-semibold">RS</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Looms</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">RPM</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Pick</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Eff %</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Avg/Loom</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Yds/Day</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-nfpl-export" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Part 2B: Local SSTML -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-800 text-white flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold">PART 2B: LOCAL (SSTML — Wider Width)</h3>
+            <span id="badge-local-total" class="text-xs font-semibold text-teal-300">242 Looms • 30,165 yds/day</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3 font-semibold">Mill</th>
+                  <th class="py-2.5 px-2 font-semibold">Loom Type</th>
+                  <th class="py-2.5 px-2 font-semibold">RS</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Looms</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">RPM</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Pick</th>
+                  <th class="py-2.5 px-2 font-semibold text-center">Eff %</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Avg/Loom</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Yds/Day</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-local-sstml" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view 2B: CL 1&3 Loom Details -->
+      <div id="wpanel-cl13" class="wpanel hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-bold">NOMAN GROUP CL 1&amp;3 LOOM DETAILS</h3>
+          <span id="badge-cl13-summary" class="text-xs text-teal-300 font-semibold">Air Jet: 784 • Projectile: 792 • Rapier: 40</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3 font-semibold">CL</th>
+                <th class="py-2.5 px-2 font-semibold">Mill</th>
+                <th class="py-2.5 px-2 font-semibold">Loom Name</th>
+                <th class="py-2.5 px-2 font-semibold">Type</th>
+                <th class="py-2.5 px-2 font-semibold">Origin</th>
+                <th class="py-2.5 px-2 font-semibold">CM / RS</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Wider</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Narrow</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Total</th>
+                <th class="py-2.5 px-2 font-semibold">Selvedge</th>
+                <th class="py-2.5 px-3 font-semibold">RPM / Quality</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-cl13-details" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-view 2C: All Cluster Loom Details -->
+      <div id="wpanel-allclusters" class="wpanel hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-bold">ALL CLUSTER LOOM DETAILS (CL 1–4)</h3>
+          <span id="badge-allclusters-summary" class="text-xs text-teal-300 font-semibold">Total: 3,094 Looms (2,905 excl. NMF)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3 font-semibold">CL</th>
+                <th class="py-2.5 px-2 font-semibold">Mill</th>
+                <th class="py-2.5 px-2 font-semibold">Loom Name</th>
+                <th class="py-2.5 px-2 font-semibold">Type</th>
+                <th class="py-2.5 px-2 font-semibold">RS Breakdown</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Total</th>
+                <th class="py-2.5 px-3 font-semibold">RPM</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-all-clusters" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SPINNING ==================== -->
+    <section id="tab-spinning" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Spinning Mills &amp; Machine Capacity</h2>
+          <p class="text-xs text-slate-500">Pre-loaded CL 1&amp;3 + Cluster 2 data. Add new spinning mills or update machine capacities anytime.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button data-fav-tab="spinning" class="fav-tab-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition" title="Set Spinning as Start Page">
+            <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
+          </button>
+          <button id="btn-add-spinning" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Spinning Mill / Machine
+          </button>
+        </div>
+      </div>
+
+      <!-- Spinning KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <span class="text-[11px] font-medium text-slate-500">CL 1&amp;3 Spindles</span>
+          <p id="spin-kpi-cl13-sp" class="text-xl font-extrabold text-slate-900 mt-1">248,528</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <span class="text-[11px] font-medium text-slate-500">CL 1&amp;3 Prod (kg/day)</span>
+          <p id="spin-kpi-cl13-kg" class="text-xl font-extrabold text-teal-700 mt-1">190,000</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <span class="text-[11px] font-medium text-slate-500">All Spindles / Rotors</span>
+          <p id="spin-kpi-all-sp" class="text-xl font-extrabold text-slate-900 mt-1">335,566</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <span class="text-[11px] font-medium text-slate-500">All Prod (kg/day)</span>
+          <p id="spin-kpi-all-kg" class="text-xl font-extrabold text-amber-600 mt-1">280,000</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold">SPINNING MILL DIRECTORY</h3>
+            <span id="spin-count-badge" class="text-xs text-teal-300 font-semibold">8 Units</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3 font-semibold">CL</th>
+                  <th class="py-2.5 px-2 font-semibold">Mill Name</th>
+                  <th class="py-2.5 px-2 font-semibold">Type</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Spindle / Rotor</th>
+                  <th class="py-2.5 px-2 font-semibold text-right">Capacity (kg/day)</th>
+                  <th class="py-2.5 px-2 font-semibold">Quality / Remarks</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-spinning" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Capacity by Mill (kg/day)</h3>
+          <div class="relative h-64">
+            <canvas id="chart-spinning"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CONSUMPTION & COSTING CALCULATOR ==================== -->
+    <section id="tab-calculator" class="tab-panel hidden space-y-4">
+      <!-- Mode & Presets Bar -->
+      <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Unit Toggle -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl" id="calc-unit-toggle">
+            <button data-unit="yds" class="unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition">Yards (YDS)</button>
+            <button data-unit="mtr" class="unit-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">Meters (MTR)</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-fav-tab="calculator" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition" title="Set Consumption & Costing as Start Page">
+            <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
+          </button>
+          <button id="btn-allowance-guide" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Allowance Table
+          </button>
+          <button id="btn-save-calc" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i> Save Log
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Top Row: Fabric Construction (Left) & Costing Parameters (Right) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <!-- Construction Inputs (Ordered Vertically) -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-1">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-4 h-4 text-teal-600"></i> Fabric Construction
+              </h3>
+              <span class="text-[11px] font-medium text-slate-400">TEXELATOR-APUV3</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-warp" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Warp Count (Ne)</label>
+              <input id="c-warp" type="number" step="0.1" value="" placeholder="Enter warp count" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <!-- Dynamic Weft Rows -->
+            <div id="weft-rows-container" class="space-y-2"></div>
+            <div class="flex justify-end">
+              <button type="button" id="btn-add-weft" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Weft
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-epi" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Greige EPI</label>
+              <input id="c-epi" type="number" step="0.5" value="" placeholder="Enter EPI" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-ppi" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Greige PPI</label>
+              <input id="c-ppi" type="number" step="0.5" value="" placeholder="Enter PPI" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-width" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Greige Width (Inch)</label>
+              <input id="c-width" type="number" step="0.1" value="" placeholder="Enter width" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-qty" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Quantity (<span id="lbl-qty-unit">YDS</span>)</label>
+              <input id="c-qty" type="number" step="1" value="1" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-warp-pct" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Warp Allowance</label>
+              <div class="relative w-full">
+                <input id="c-warp-pct" type="number" step="0.5" value="13" class="calc-in w-full pl-3 pr-8 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-weft-pct" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Weft Allowance</label>
+              <div class="relative w-full">
+                <input id="c-weft-pct" type="number" step="0.5" value="2" class="calc-in w-full pl-3 pr-8 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Costing Inputs (Right Side, Blank by Default) -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-1">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i> Costing Parameters
+              </h3>
+              <select id="c-currency" class="calc-in text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none">
+                <option value="BDT">BDT (৳)</option>
+                <option value="USD">USD ($)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-warp-price" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Warp Yarn Price / kg</label>
+              <input id="c-warp-price" type="number" step="0.01" value="" placeholder="Enter price" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div id="costing-weft-prices-container" class="space-y-2.5"></div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-pick-rate" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Pick Rate (per Pick)</label>
+              <input id="c-pick-rate" type="number" step="0.001" value="" placeholder="Enter pick rate" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <label for="c-gd-cost" class="text-xs font-semibold text-slate-700 w-40 shrink-0">GD Target Cost / <span class="lbl-per-unit">yd</span></label>
+              <input id="c-gd-cost" type="number" step="0.01" value="" placeholder="Optional" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: Live Results -->
+        <div class="space-y-4">
+          <!-- Primary Consumption Highlight Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+              <span class="text-[11px] text-slate-400 font-medium">Warp Consumption</span>
+              <p id="res-warp-total" class="text-xl sm:text-2xl font-extrabold text-teal-400 mt-1">116.15 kg</p>
+              <p id="res-warp-per" class="text-xs text-slate-300 mt-1">0.1162 kg / yd</p>
+            </div>
+
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+              <span class="text-[11px] text-slate-400 font-medium">Weft Consumption</span>
+              <p id="res-weft-total" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-1">0.00 kg</p>
+              <p id="res-weft-split" class="hidden text-[11px] font-semibold text-sky-200 mt-1 leading-snug"></p>
+              <p id="res-weft-per" class="text-xs text-slate-300 mt-1">0.0000 kg / yd</p>
+            </div>
+
+            <div class="col-span-2 sm:col-span-1 bg-teal-600 text-white rounded-2xl p-4 shadow-sm">
+              <span class="text-[11px] text-teal-100 font-medium">Total Yarn Req.</span>
+              <p id="res-total-cons" class="text-xl sm:text-2xl font-extrabold mt-1">182.20 kg</p>
+              <p id="res-total-per" class="text-xs text-teal-100 mt-1">0.1822 kg / yd</p>
+            </div>
+          </div>
+
+          <!-- Technical Specs & GSM Grid -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Technical Specifications &amp; GSM</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-[11px] text-slate-500">Greige GSM</span>
+                <p id="res-greige-gsm" class="text-lg font-extrabold text-slate-900 mt-0.5">125.13</p>
+                <span id="res-finish-gsm" class="text-[10px] text-slate-500">Finish: 133.89</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-[11px] text-slate-500">Total Ends</span>
+                <p id="res-total-ends" class="text-lg font-extrabold text-slate-900 mt-0.5">7,564</p>
+                <span class="text-[10px] text-slate-500">+50 Selvedge in Warp</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-[11px] text-slate-500">Reed Space (RS)</span>
+                <p id="res-rs" class="text-lg font-extrabold text-slate-900 mt-0.5">66.53"</p>
+                <span id="res-reed-count" class="text-[10px] text-slate-500">Reed: 44.36</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-[11px] text-slate-500">Yds / kg (Cons.)</span>
+                <p id="res-yds-kg" class="text-lg font-extrabold text-slate-900 mt-0.5">5.49</p>
+                <span id="res-cover-factor" class="text-[10px] text-slate-500">CF: 23.02</span>
+              </div>
+            </div>
+
+            <!-- Per Yard & Per Meter Side-by-Side Box -->
+            <div class="mt-3 p-3 rounded-xl bg-teal-50/60 border border-teal-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-semibold text-teal-900">Per Yard Breakdown:</span>
+                <span id="res-per-yard-line" class="text-teal-800 ml-1">Warp 0.1162 + Weft 0.0661 = <strong>0.1822 kg/yd</strong></span>
+              </div>
+              <div>
+                <span class="font-semibold text-teal-900">Per Meter:</span>
+                <span id="res-per-mtr-line" class="text-teal-800 ml-1"><strong>0.1993 kg/mtr</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Costing Breakdown Card -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Greige Fabric Costing Summary</h3>
+              <span id="res-cost-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">BDT / yd</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-[11px] text-slate-500">Yarn Cost / <span class="lbl-per-unit">yd</span></span>
+                <p id="res-yarn-cost-per" class="text-lg font-extrabold text-slate-900 mt-0.5">৳ 63.77</p>
+                <p id="res-yarn-cost-total" class="text-[11px] text-slate-500 mt-0.5">Total: ৳ 63,770</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-[11px] text-slate-500">Weaving Charge / <span class="lbl-per-unit">yd</span></span>
+                <p id="res-weave-cost-per" class="text-lg font-extrabold text-slate-900 mt-0.5">৳ 28.80</p>
+                <p id="res-weave-cost-total" class="text-[11px] text-slate-500 mt-0.5">Total: ৳ 28,800</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-600 text-white shadow-sm">
+                <span class="text-[11px] text-emerald-100">Greige Cost / <span class="lbl-per-unit">yd</span></span>
+                <p id="res-greige-cost-per" class="text-xl font-extrabold mt-0.5">৳ 92.57</p>
+                <p id="res-greige-cost-total" class="text-[11px] text-emerald-100 mt-0.5">Total: ৳ 92,570</p>
+              </div>
+            </div>
+
+            <!-- GD Reverse Pick Rate Box -->
+            <div id="gd-reverse-box" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+              <span><strong>GD Reverse Analysis:</strong> Actual Weaving Charge: <strong id="res-actual-weave">৳ 0.00</strong></span>
+              <span>Actual Pick Rate: <strong id="res-actual-pick">৳ 0.0000</strong></span>
+            </div>
+          </div>
+
+          <!-- Saved Calculation History -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Saved Calculation Logs</h3>
+              <div class="flex items-center gap-2">
+                <button id="btn-download-logs-pdf" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold flex items-center gap-1 transition">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5 text-teal-400"></i> Download PDF
+                </button>
+                <button id="btn-clear-logs" class="text-[11px] text-rose-600 hover:underline font-semibold">Clear Logs</button>
+              </div>
+            </div>
+            <div id="calc-logs-list" class="overflow-x-auto max-h-64 overflow-y-auto text-xs text-slate-500">
+              No saved logs yet. Click "Save Log" above to store a construction.
+            </div>
+          </div>
+
+          <!-- Customize Formula Footer Button -->
+          <div class="flex justify-end">
+            <button id="btn-customize-formula" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-teal-400"></i> Customize Formula
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: EXCEL UPLOAD & SMART LOOKUP ==================== -->
+    <section id="tab-excel" class="tab-panel hidden space-y-4">
+      <!-- Header & Upload Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-teal-600"></i> Excel File Upload &amp; Smart Search
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Upload any Excel (.xlsx / .xls / .csv) file and search by GD Number, Construction, Buyer, or any detail to view all matching info in one sheet.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button data-fav-tab="excel" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition" title="Set Excel Lookup as Start Page">
+              <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
+            </button>
+            <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition shadow-sm">
+              <i data-lucide="upload" class="w-4 h-4"></i> Upload Excel
+              <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- File Status & Search Controls -->
+        <div id="excel-controls" class="hidden space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/70 border border-teal-200 rounded-xl px-3 py-2 text-xs">
+            <div class="flex items-center gap-2 text-teal-900 font-semibold min-w-0">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 shrink-0"></i>
+              <span id="excel-file-meta" class="truncate">File loaded</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-export-excel-matches" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold flex items-center gap-1 transition">
+                <i data-lucide="download" class="w-3 h-3 text-teal-400"></i> Export Matched (.xlsx)
+              </button>
+              <button id="btn-clear-excel" class="text-[11px] text-rose-600 hover:underline font-semibold">Clear</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2 relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="excel-search-input" type="text" placeholder="Search GD Number, Construction (e.g. 40x40), Buyer, Mill..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <select id="excel-sheet-filter" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="__ALL__">All Sheets</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- App-Style GD & Construction Cards -->
+      <div id="excel-cards-section" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">GD &amp; Construction Details (App View)</h3>
+          <span id="excel-match-count" class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">0 matches</span>
+        </div>
+        <div id="excel-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Similar / Nearby Constructions -->
+      <div id="excel-similar-section" class="hidden space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Similar / Nearby Constructions Found
+        </h3>
+        <div id="excel-similar-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Unified Result Sheet -->
+      <div id="excel-results-card" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+          <h3 class="text-xs sm:text-sm font-bold">UNIFIED EXCEL SHEET VIEW</h3>
+          <span class="text-[11px] text-slate-300">Tap any row for full columns</span>
+        </div>
+        <div id="excel-results-table-wrap" class="overflow-x-auto max-h-[400px] overflow-y-auto"></div>
+      </div>
+
+      <!-- Selected Row Full Detail Card (Easy to read on Mobile) -->
+      <div id="excel-row-detail" class="hidden bg-indigo-50/60 rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-indigo-900 text-white flex items-center justify-between">
+          <h4 id="excel-detail-title" class="text-xs sm:text-sm font-bold">Row Details</h4>
+          <button id="btn-close-excel-detail" class="text-xs text-indigo-200 hover:text-white font-semibold flex items-center gap-1">
+            <i data-lucide="x" class="w-4 h-4"></i> Close
+          </button>
+        </div>
+        <div id="excel-detail-grid" class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs bg-white"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around py-1.5 px-1 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]" id="mobile-nav">
+    <button data-tab="dashboard" class="nav-btn flex flex-col items-center py-1 px-3 text-[10px] font-bold tab-active">
+      <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i> Dashboard
+    </button>
+    <button data-tab="calculator" class="nav-btn flex flex-col items-center py-1 px-3 text-[10px] font-semibold text-slate-500">
+      <i data-lucide="calculator" class="w-5 h-5 mb-0.5"></i> Consumption
+    </button>
+    <button data-tab="weaving" class="nav-btn flex flex-col items-center py-1 px-3 text-[10px] font-semibold text-slate-500">
+      <i data-lucide="grid" class="w-5 h-5 mb-0.5"></i> Weaving
+    </button>
+    <button data-tab="spinning" class="nav-btn flex flex-col items-center py-1 px-2 text-[10px] font-semibold text-slate-500">
+      <i data-lucide="disc" class="w-5 h-5 mb-0.5"></i> Spinning
+    </button>
+    <button data-tab="excel" class="nav-btn flex flex-col items-center py-1 px-2 text-[10px] font-semibold text-slate-500">
+      <i data-lucide="file-spreadsheet" class="w-5 h-5 mb-0.5"></i> Excel
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Modal: Add / Edit Spinning Mill -->
+  <div id="modal-spinning" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="spin-modal-title" class="text-base font-bold text-slate-900">Add Spinning Mill / Machine</h3>
+        <button data-close="modal-spinning" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-spinning" class="space-y-3 text-xs">
+        <input type="hidden" id="sm-id" />
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Cluster</label>
+            <input id="sm-cl" type="text" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div class="col-span-2">
+            <label class="block font-semibold text-slate-600 mb-1">Mill Name</label>
+            <input id="sm-mill" type="text" placeholder="e.g. Zaber Spinning Mills Ltd" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Type</label>
+            <select id="sm-type" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+              <option value="RING">RING</option>
+              <option value="ROTOR">ROTOR</option>
+              <option value="VORTEX">VORTEX</option>
+              <option value="COMPACT">COMPACT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Spindle / Rotor</label>
+            <input id="sm-spindle" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Cap. (kg/day)</label>
+            <input id="sm-cap" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Quality / Remarks</label>
+          <input id="sm-remarks" type="text" placeholder="e.g. Carded (KW) / Combed (CW)" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modal-spinning" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">Save Mill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Loom Row -->
+  <div id="modal-loom" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">Add Loom Group to Capacity</h3>
+        <button data-close="modal-loom" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-loom" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Division</label>
+            <select id="lm-div" class="w-full px-2.5 py-2 rounded-xl border border-slate-200">
+              <option value="home">Home Export</option>
+              <option value="nfpl">NFPL Export</option>
+              <option value="local">Local (SSTML)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Mill Name</label>
+            <input id="lm-mill" type="text" placeholder="e.g. NWML" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Loom Type</label>
+            <input id="lm-type" type="text" placeholder="e.g. Picanol OmniPlus" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">RS (Reed Space)</label>
+            <input id="lm-rs" type="text" placeholder='e.g. 134"' required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Looms</label>
+            <input id="lm-count" type="number" min="1" value="10" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">RPM</label>
+            <input id="lm-rpm" type="number" min="100" value="500" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Pick</label>
+            <input id="lm-pick" type="number" min="10" value="68" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Eff %</label>
+            <input id="lm-eff" type="number" min="10" max="100" value="85" required class="w-full px-2.5 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modal-loom" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">Add Looms</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Warp Allowance Table -->
+  <div id="modal-allowance" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-sm font-bold text-slate-900">Warp Allowance % Guide (Click row to apply)</h3>
+        <button data-close="modal-allowance" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 text-slate-600">
+          <tr>
+            <th class="p-2">Weft Yarn Count</th>
+            <th class="p-2 text-center">2/2 Twill, 3/1, 4/1 Satin, Dobby</th>
+            <th class="p-2 text-center">2/1 Twill &amp; Plain</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="p-2 font-semibold">Upto 12 Ne</td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold" data-val="15">15%</button></td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold" data-val="17">17%</button></td></tr>
+          <tr><td class="p-2 font-semibold">Upto 20 Ne</td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold" data-val="15">15%</button></td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold" data-val="17">17%</button></td></tr>
+          <tr><td class="p-2 font-semibold">Upto 30 Ne</td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold" data-val="14">14%</button></td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold" data-val="16">16%</button></td></tr>
+          <tr><td class="p-2 font-semibold">Upto 40 Ne</td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold" data-val="13">13%</button></td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold" data-val="15">15%</button></td></tr>
+          <tr><td class="p-2 font-semibold">Upto 50 Ne</td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold" data-val="13">13%</button></td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold" data-val="14">14%</button></td></tr>
+          <tr><td class="p-2 font-semibold">Upto 60 Ne</td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold" data-val="12">12%</button></td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold" data-val="13">13%</button></td></tr>
+          <tr><td class="p-2 font-semibold">Upto 80 Ne</td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold" data-val="11">11%</button></td><td class="p-2 text-center"><button class="apply-allow px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold" data-val="12">12%</button></td></tr>
+        </tbody>
+      </table>
+      <p class="text-[11px] text-amber-700 bg-amber-50 p-2 rounded-lg">Note: For <strong>Yarn Dyed (YD)</strong>, add an additional <strong>+4%</strong> to warp allowance.</p>
+    </div>
+  </div>
+
+  <!-- Modal: Textile Unit Converter -->
+  <div id="modal-converter" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-sm font-bold text-slate-900">Textile Unit Converter</h3>
+        <button data-close="modal-converter" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="flex gap-2">
+          <input id="conv-val" type="number" step="any" value="1" class="w-1/3 px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm" />
+          <select id="conv-type" class="w-2/3 px-3 py-2 rounded-xl border border-slate-200 font-semibold">
+            <option value="yd_mtr">Yards → Meters (÷ 1.09361)</option>
+            <option value="mtr_yd">Meters → Yards (× 1.09361)</option>
+            <option value="kg_lbs">KG → LBS (× 2.2046)</option>
+            <option value="lbs_kg">LBS → KG (÷ 2.2046)</option>
+            <option value="in_cm">Inch → CM (× 2.54)</option>
+            <option value="cm_in">CM → Inch (÷ 2.54)</option>
+            <option value="den_ne">Denier → Cotton Ne (5314.87 / Denier)</option>
+            <option value="lin_ne">Linen → Cotton Ne (× 0.3575)</option>
+            <option value="ne_lin">Cotton Ne → Linen (÷ 0.3575)</option>
+          </select>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900 text-white text-center">
+          <span class="text-[11px] text-slate-400">Converted Result</span>
+          <p id="conv-res" class="text-2xl font-extrabold text-teal-400 mt-1">0.9144 mtr</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Backup Export/Import -->
+  <div id="modal-backup" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-sm font-bold text-slate-900">Data Backup &amp; Sync</h3>
+        <button data-close="modal-backup" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">All your edits (Loom RPM/Eff%, added Spinning mills, and Calculation logs) are saved automatically in your browser. Export a JSON backup to transfer between mobile and desktop.</p>
+      <div class="grid grid-cols-1 gap-2 text-xs">
+        <button id="btn-export-json" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold">Download JSON Backup</button>
+        <label class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-center cursor-pointer">
+          Import JSON Backup
+          <input id="input-import-json" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="btn-reset-default" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Reset to Original Excel Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Customize Formula -->
+  <div id="modal-formula" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-sm font-bold text-slate-900">Customize Calculation Formulas</h3>
+        <button data-close="modal-formula" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-formula" class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Extra Selvedge Ends</label>
+            <input id="f-warp-ends" type="number" step="1" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">RS Extra Allowance</label>
+            <input id="f-rs-extra" type="number" step="0.1" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">RS EPI Offset (EPI - X)</label>
+            <input id="f-rs-epi-off" type="number" step="0.5" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">LBS to KG Divisor</label>
+            <input id="f-lbs-kg" type="number" step="0.0001" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Yards Divisor</label>
+            <input id="f-yds-div" type="number" step="0.01" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Meters Divisor</label>
+            <input id="f-mtr-div" type="number" step="0.01" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">GSM Constant</label>
+            <input id="f-gsm-const" type="number" step="0.001" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Finish GSM Multiplier</label>
+            <input id="f-finish-mult" type="number" step="0.01" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold" />
+          </div>
+        </div>
+        <div class="flex justify-between gap-2 pt-2">
+          <button type="button" id="btn-reset-formula" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Reset Defaults</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold">Apply Formulas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    // ==================== INITIAL DATA FROM EXCEL ====================
+    const DEFAULT_DATA = {
+      homeExport: [
+        { id: 'h1', mill: 'NWML', type: 'Toyota Airjet', cm: '340', rs: '134"', looms: 116, rpm: 500, pick: 72, eff: 85, remarks: 'Wider' },
+        { id: 'h2', mill: 'NWML', type: 'Toyota Airjet', cm: '340', rs: '134"', looms: 12, rpm: 350, pick: 72, eff: 85, remarks: 'Wider Width Dobby' },
+        { id: 'h3', mill: 'NWML', type: 'Tsudakoma Airjet', cm: '280', rs: '110"', looms: 12, rpm: 500, pick: 72, eff: 85, remarks: 'Wider' },
+        { id: 'h4', mill: 'NWML', type: 'Haijia Airjet', cm: '340', rs: '134"', looms: 8, rpm: 600, pick: 66, eff: 85, remarks: 'Wider' },
+        { id: 'h5', mill: 'SSTML', type: 'Sulzer Projectile', cm: '216–389', rs: '85–153"', looms: 478, rpm: 200, pick: 65, eff: 80, remarks: 'Wider', fixedMtr: 99.4519 },
+        { id: 'h6', mill: 'SSTML', type: 'Sulzer Projectile', cm: '216–389', rs: '85–153"', looms: 72, rpm: 200, pick: 85, eff: 80, remarks: 'Wider Width Dobby', fixedMtr: 116.6667 },
+        { id: 'h7', mill: 'ITML', type: 'Tsudakoma Airjet', cm: '330', rs: '130"', looms: 111, rpm: 440, pick: 68, eff: 80, remarks: 'Wider' },
+        { id: 'h8', mill: 'ITML', type: 'Tsudakoma Airjet', cm: '284', rs: '112"', looms: 73, rpm: 440, pick: 68, eff: 80, remarks: 'Wider' },
+        { id: 'h9', mill: 'ZTML', type: 'Dornier Airjet', cm: '340', rs: '134"', looms: 72, rpm: 460, pick: 70, eff: 85, remarks: 'Wider' },
+        { id: 'h10', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '340', rs: '134"', looms: 100, rpm: 460, pick: 70, eff: 85, remarks: 'Wider' },
+        { id: 'h11', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '330', rs: '130"', looms: 104, rpm: 460, pick: 70, eff: 85, remarks: 'Wider' },
+        { id: 'h12', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '330', rs: '130"', looms: 4, rpm: 350, pick: 85, eff: 85, remarks: 'Wider Width Dobby' },
+        { id: 'h13', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '279', rs: '110"', looms: 12, rpm: 350, pick: 85, eff: 85, remarks: 'Wider Width Dobby' }
+      ],
+      nfplExport: [
+        { id: 'n1', mill: 'NWML', type: 'Picanol Omni Plus 800', cm: '191', rs: '75"', looms: 64, rpm: 620, pick: 64, eff: 85, remarks: 'Narrow (NFPL Export)' },
+        { id: 'n2', mill: 'NWML', type: 'Tsudakoma Zax-i', cm: '191', rs: '75"', looms: 24, rpm: 600, pick: 66, eff: 85, remarks: 'Narrow (NFPL Export)' },
+        { id: 'n3', mill: 'NWML', type: 'Picanol OptiMax', cm: '191', rs: '75"', looms: 17, rpm: 600, pick: 66, eff: 85, remarks: 'Narrow (NFPL Export)' },
+        { id: 'n4', mill: 'NWML', type: 'Picanol GamMax', cm: '191', rs: '75"', looms: 23, rpm: 300, pick: 72, eff: 80, remarks: 'Narrow Width Dobby' },
+        { id: 'n5', mill: 'ITML', type: 'Picanol Omni Plus 800', cm: '191', rs: '75"', looms: 48, rpm: 700, pick: 60, eff: 85, remarks: 'Narrow (NFPL Export)' },
+        { id: 'n6', mill: 'ITML', type: 'Tsudakoma Zax', cm: '191', rs: '75"', looms: 16, rpm: 500, pick: 65, eff: 85, remarks: 'Narrow (NFPL Export)' },
+        { id: 'n7', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '191', rs: '75"', looms: 8, rpm: 500, pick: 68, eff: 85, remarks: 'Narrow (NFPL Export)' }
+      ],
+      localSstml: [
+        { id: 'l1', mill: 'SSTML', type: 'Sulzer Projectile', cm: '216–389', rs: '85–153"', looms: 142, rpm: 200, pick: 45, eff: 80, remarks: 'Wider — Local Orders' },
+        { id: 'l2', mill: 'SSTML', type: 'Sulzer Projectile', cm: '216–389', rs: '85–153"', looms: 100, rpm: 180, pick: 65, eff: 90, remarks: 'Wider — Local Orders' }
+      ],
+      cl13Details: [
+        { cl: 1, mill: 'NWML', name: 'TOYOTA', type: 'AIR JET', origin: 'JAPAN', cm: 340, rs: '134"', wider: 128, narrow: 0, selvedge: 'TUCK IN', rpm: '510', quality: 'HOME: 32,200 YDS/DAY' },
+        { cl: 1, mill: 'NWML', name: 'TSUDAKOMA', type: 'AIR JET', origin: 'JAPAN', cm: 280, rs: '110"', wider: 12, narrow: 0, selvedge: 'LENO', rpm: '500', quality: '' },
+        { cl: 1, mill: 'NWML', name: 'HAIJIA', type: 'AIR JET', origin: 'CHINA', cm: 340, rs: '134"', wider: 8, narrow: 0, selvedge: 'TUCK IN', rpm: '600', quality: '' },
+        { cl: 1, mill: 'NWML', name: 'PICANOL GAMEX', type: 'RAPIER', origin: 'GERMANY', cm: 191, rs: '75"', wider: 0, narrow: 23, selvedge: 'LENO', rpm: '350', quality: 'Dobby, 6 M/C 16 Frame, 17 M/C 14 Frame' },
+        { cl: 1, mill: 'NWML', name: 'PICANOL OPTIMAX', type: 'RAPIER', origin: 'BELGIUM', cm: 191, rs: '75"', wider: 0, narrow: 17, selvedge: 'LENO', rpm: '500', quality: 'Solid/Yarn Dyed: 8 M/C 5-8 Color, 9 M/C 2-4 Color' },
+        { cl: 1, mill: 'NWML', name: 'TSUDAKOMA ZAX I', type: 'AIR JET', origin: 'JAPAN', cm: 191, rs: '75"', wider: 0, narrow: 24, selvedge: 'LENO', rpm: '500', quality: '50% Home Export, Spun Poly / 2 Color YD' },
+        { cl: 1, mill: 'NWML', name: 'PICANOL OMNI 800+', type: 'AIR JET', origin: 'BELGIUM', cm: 191, rs: '75"', wider: 0, narrow: 64, selvedge: 'LENO', rpm: '800', quality: 'CAM/Tappet, Solid Dyed, Count 7-40' },
+        { cl: 3, mill: 'ITML', name: 'TSUDAKOMA', type: 'AIR JET', origin: 'JAPAN', cm: 330, rs: '130"', wider: 111, narrow: 0, selvedge: 'TUCK IN', rpm: '460', quality: 'HOME: 38,000 YDS/DAY' },
+        { cl: 3, mill: 'ITML', name: 'TSUDAKOMA', type: 'AIR JET', origin: 'JAPAN', cm: 284, rs: '112"', wider: 73, narrow: 0, selvedge: 'TUCK IN', rpm: '460', quality: '' },
+        { cl: 3, mill: 'ITML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 191, rs: '75"', wider: 0, narrow: 16, selvedge: 'LENO', rpm: '500', quality: 'Solid Dyed, Upto 20 Count' },
+        { cl: 3, mill: 'ITML', name: 'PICANOL OMNI 800+', type: 'AIR JET', origin: 'BELGIUM', cm: 191, rs: '75"', wider: 0, narrow: 48, selvedge: 'LENO', rpm: '800', quality: 'CAM/Tappet, Count 7-30' },
+        { cl: 3, mill: 'SSTML', name: 'SULZER', type: 'PROJECTILE', origin: 'SWITZERLAND', cm: 389, rs: '153"', wider: 328, narrow: 0, selvedge: 'TUCK IN', rpm: '185', quality: 'HOME: 91,000 YDS/DAY' },
+        { cl: 3, mill: 'SSTML', name: 'SULZER', type: 'PROJECTILE', origin: 'SWITZ+JAPAN', cm: 363, rs: '143"', wider: 36, narrow: 0, selvedge: 'TUCK IN', rpm: '220', quality: '' },
+        { cl: 3, mill: 'SSTML', name: 'SULZER', type: 'PROJECTILE', origin: 'SWITZERLAND', cm: 330, rs: '130"', wider: 271, narrow: 0, selvedge: 'TUCK IN', rpm: '205', quality: '100 Loom Double Part for Local' },
+        { cl: 3, mill: 'SSTML', name: 'SULZER', type: 'PROJECTILE', origin: 'SWITZERLAND', cm: 279, rs: '110"', wider: 115, narrow: 0, selvedge: 'TUCK IN', rpm: '210', quality: '' },
+        { cl: 3, mill: 'SSTML', name: 'SULZER', type: 'PROJECTILE', origin: 'SWITZERLAND', cm: 216, rs: '85"', wider: 42, narrow: 0, selvedge: 'TUCK IN', rpm: '210', quality: '' },
+        { cl: 3, mill: 'ZTML', name: 'DORNIER', type: 'AIR JET', origin: 'GERMANY', cm: 340, rs: '134"', wider: 72, narrow: 0, selvedge: 'TUCK IN', rpm: '570', quality: 'HOME: 66,000 YDS/DAY' },
+        { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 340, rs: '134"', wider: 100, narrow: 0, selvedge: 'TUCK IN', rpm: '460', quality: '400-12pcs' },
+        { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 330, rs: '130"', wider: 108, narrow: 0, selvedge: 'TUCK IN', rpm: '465', quality: '' },
+        { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 279, rs: '110"', wider: 12, narrow: 0, selvedge: 'TUCK IN', rpm: '400', quality: '' },
+        { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 191, rs: '75"', wider: 0, narrow: 8, selvedge: 'LENO', rpm: '550', quality: '' }
+      ],
+      allClusters: [
+        { cl: 1, mill: 'NW', name: 'TOYOTA', type: 'AIR JET', rs: '134": 128', total: 128, rpm: '500-600' },
+        { cl: 1, mill: 'NW', name: 'PICANOL GAMEX', type: 'RAPIER', rs: '75": 23', total: 23, rpm: '350-450' },
+        { cl: 1, mill: 'NW', name: 'PICANOL OPTIMAX', type: 'RAPIER', rs: '75": 17', total: 17, rpm: '450-600' },
+        { cl: 1, mill: 'NW', name: 'TSUDAKAMA ZAX I', type: 'AIR JET', rs: '75": 24', total: 24, rpm: '400-500' },
+        { cl: 1, mill: 'NW', name: 'VAMATEX', type: 'RAPIER', rs: '75": 24', total: 24, rpm: '300-400' },
+        { cl: 1, mill: 'NW', name: 'PICANOL OMNI 800+', type: 'AIR JET', rs: '75": 64', total: 64, rpm: '600-800' },
+        { cl: 1, mill: 'NMF', name: 'RED FLAG', type: 'WATER JET', rs: '102":2, 87":4, 82":59, 75":42', total: 107, rpm: '450-480' },
+        { cl: 1, mill: 'NMF', name: 'TSUDAKAMA (DOBBY)', type: 'WATER JET', rs: '82": 78', total: 78, rpm: '450-480' },
+        { cl: 2, mill: 'NC', name: 'PICANOL OPTIMAX', type: 'RAPIER', rs: '75": 220', total: 220, rpm: '450-600' },
+        { cl: 2, mill: 'NC', name: 'DORNIER', type: 'RAPIER', rs: '138":14, 87":10, 82":15', total: 39, rpm: '300-400' },
+        { cl: 2, mill: 'NC', name: 'PICANOL OMNI+', type: 'AIR JET', rs: '134":48, 110":15', total: 63, rpm: '600-800' },
+        { cl: 2, mill: 'NC', name: 'PICANOL SUMMUM', type: 'AIR JET', rs: '134": 54', total: 54, rpm: '500-600' },
+        { cl: 2, mill: 'NC', name: 'TSUDAKAMA ZAX', type: 'AIR JET', rs: '134":13, 130":132, 110":12, 75":24', total: 181, rpm: '400-500' },
+        { cl: 2, mill: 'NT', name: 'TSUDAKAMA ZA205i', type: 'AIR JET', rs: '130":30, 110":36, 75":26', total: 92, rpm: '400-500' },
+        { cl: 2, mill: 'NT', name: 'TSUDAKAMA ZAX', type: 'AIR JET', rs: '110":32, 75":18', total: 50, rpm: '400-500' },
+        { cl: 2, mill: 'NT', name: 'PICANOL OPTIMAX', type: 'RAPIER', rs: '75": 47', total: 47, rpm: '450-600' },
+        { cl: 2, mill: 'NT', name: 'PICANOL OPTIMAX i', type: 'RAPIER', rs: '75": 82', total: 82, rpm: '450-600' },
+        { cl: 2, mill: 'NT', name: 'DORNIER', type: 'AIR JET', rs: '82":49, 75":1', total: 50, rpm: '250-350' },
+        { cl: 2, mill: 'NT', name: 'DORNIER', type: 'RAPIER', rs: '82":16, 75":18', total: 34, rpm: '300-400' },
+        { cl: 2, mill: 'NT', name: 'SULZER', type: 'RAPIER', rs: '75": 19', total: 19, rpm: '250-350' },
+        { cl: 3, mill: 'IT', name: 'TSUDAKAMA', type: 'AIR JET', rs: '130":111, 112":73', total: 184, rpm: '400-500' },
+        { cl: 3, mill: 'IT', name: 'TSUDAKAMA ZAX', type: 'AIR JET', rs: '75": 16', total: 16, rpm: '400-500' },
+        { cl: 3, mill: 'IT', name: 'PICANOL OMNI 800+', type: 'AIR JET', rs: '75": 48', total: 48, rpm: '600-800' },
+        { cl: 3, mill: 'SS', name: 'SULZER', type: 'PROJECTILE', rs: '153":328, 143":36, 130":271, 110":115, 85":42', total: 792, rpm: '180-220' },
+        { cl: 3, mill: 'ZT', name: 'DORNIER', type: 'AIR JET', rs: '134": 72', total: 72, rpm: '250-350' },
+        { cl: 3, mill: 'ZT', name: 'TSUDAKAMA ZAX', type: 'AIR JET', rs: '75": 8', total: 8, rpm: '400-500' },
+        { cl: 3, mill: 'ZT', name: 'TSUDAKAMA ZAX', type: 'AIR JET', rs: '134":100, 130":108, 110":12', total: 220, rpm: '400-500' },
+        { cl: 4, mill: 'TF', name: 'PICANOL OMNI+', type: 'AIR JET', rs: '110": 48', total: 48, rpm: '600-800' },
+        { cl: 4, mill: 'TF', name: 'PICANOL OPTIMAX i', type: 'RAPIER', rs: '75": 200', total: 200, rpm: '450-600' },
+        { cl: 4, mill: 'TF', name: 'TSUDAKAMA ZAX', type: 'AIR JET', rs: '134":20, 130":44, 75":38', total: 102, rpm: '400-500' },
+        { cl: 4, mill: 'TF', name: 'JACQUARD DORNIER', type: 'AIR JET', rs: '134": 8', total: 8, rpm: '300-400' }
+      ],
+      spinning: [
+        { id: 's1', cl: '1', mill: 'NICE SPUN SPINNING MILLS LTD', type: 'RING', spindle: 65664, cap: 40000, remarks: 'Carded (KW) / Combed (CW)' },
+        { id: 's2', cl: '1', mill: 'YEASMIN SPINNING MILLS LTD', type: 'RING', spindle: 75552, cap: 60000, remarks: 'Carded (KW) / Combed (CW) [43296+32256]' },
+        { id: 's3', cl: '3', mill: 'TALHA SPINNING MILLS LTD', type: 'RING', spindle: 52880, cap: 30000, remarks: 'Carded (KW) / Combed (CW)' },
+        { id: 's4', cl: '3', mill: 'ZUBAIR SPINNING MILLS LTD', type: 'RING', spindle: 52880, cap: 30000, remarks: 'Carded (KW) / Combed (CW)' },
+        { id: 's5', cl: '3', mill: 'ZUBAIR SPINNING MILLS LTD', type: 'ROTOR', spindle: 1552, cap: 30000, remarks: 'Open Ended (OE) / Auto Core (AC)' },
+        { id: 's6', cl: '2', mill: 'ZABER SPINNING MILLS LTD', type: 'RING', spindle: 78846, cap: 35000, remarks: 'Carded (KW) / Combed (CW)' },
+        { id: 's7', cl: '2', mill: 'ZABER SPINNING MILLS LTD', type: 'ROTOR', spindle: 1728, cap: 15000, remarks: 'Open Ended (OE) / Auto Core (AC)' },
+        { id: 's8', cl: '2', mill: 'NOMAN SPINNING MILLS LTD', type: 'ROTOR', spindle: 6464, cap: 40000, remarks: 'Open Ended (OE) / Auto Core (AC)' }
+      ],
+      favoriteTab: 'dashboard',
+      formulaConfig: { warpEnds: 50, rsExtra: 3.5, rsEpiOff: 4, lbsKg: 2.2046, ydsDiv: 840, mtrDiv: 768.09, gsmConst: 25.537, finishMult: 1.07 },
+      calcLogs: []
+    };
+
+    const STORAGE_KEY = 'noman_weaving_app_v1';
+    let state = loadState();
+    let calcUnit = 'yds';
+    let wefts = [{ count: '', ratio: '1', price: '' }];
+    let chartDivision = null;
+    let chartMills = null;
+    let chartSpinning = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    const fmt = (n, d = 0) => isNaN(n) ? '0' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+    // ==================== CAPACITY COMPUTATIONS ====================
+    function calcRowProd(row, isHome) {
+      const rpm = Number(row.rpm) || 0;
+      const pick = Number(row.pick) || 1;
+      const eff = (Number(row.eff) || 0) / 100;
+      const looms = Number(row.looms) || 0;
+      if (isHome) {
+        const mtrPerLoom = row.fixedMtr !== undefined ? row.fixedMtr : (rpm * 1440 * eff / pick / 36 * 0.9144);
+        const totalMtr = Math.round(looms * mtrPerLoom);
+        const totalYds = Math.round(totalMtr / 0.9144);
+        return { perLoom: mtrPerLoom, totalMtr, totalYds };
+      } else {
+        const ydsPerLoom = (rpm * 1440 * eff) / pick / 36;
+        const totalYds = Math.round(looms * ydsPerLoom);
+        return { perLoom: ydsPerLoom, totalYds };
+      }
+    }
+
+    function getDivisionTotals() {
+      const sumPart = (arr, isHome) => {
+        let looms = 0, yds = 0, mtr = 0, wRpm = 0, wPick = 0, wEff = 0;
+        arr.forEach(r => {
+          const l = Number(r.looms) || 0;
+          const p = calcRowProd(r, isHome);
+          looms += l;
+          yds += p.totalYds;
+          mtr += (p.totalMtr || 0);
+          wRpm += l * (Number(r.rpm) || 0);
+          wPick += l * (Number(r.pick) || 0);
+          wEff += l * (Number(r.eff) || 0);
+        });
+        const denom = looms || 1;
+        return { looms, yds, mtr, avgRpm: wRpm / denom, avgPick: wPick / denom, avgEff: wEff / denom, avgProd: yds / denom };
+      };
+      return {
+        home: sumPart(state.homeExport, true),
+        nfpl: sumPart(state.nfplExport, false),
+        local: sumPart(state.localSstml, false)
+      };
+    }
+
+    // ==================== RENDER DASHBOARD ====================
+    function renderDashboard() {
+      const totals = getDivisionTotals();
+      const grandLooms = totals.home.looms + totals.nfpl.looms + totals.local.looms;
+      const grandYds = totals.home.yds + totals.nfpl.yds + totals.local.yds;
+
+      document.getElementById('kpi-cl13-looms').textContent = fmt(grandLooms);
+      document.getElementById('kpi-daily-yds').textContent = fmt(grandYds);
+      document.getElementById('kpi-monthly-yds').textContent = `${fmt(grandYds * 30)} yds / month (30d)`;
+
+      const allLooms = state.allClusters.reduce((s, r) => s + (Number(r.total) || 0), 0);
+      document.getElementById('kpi-all-looms').textContent = fmt(allLooms);
+
+      const spinSp = state.spinning.reduce((s, r) => s + (Number(r.spindle) || 0), 0);
+      const spinKg = state.spinning.reduce((s, r) => s + (Number(r.cap) || 0), 0);
+      document.getElementById('kpi-spin-kg').innerHTML = `${fmt(spinKg)} <span class="text-sm font-semibold text-slate-500">kg/d</span>`;
+      document.getElementById('kpi-spin-spindles').textContent = `${fmt(spinSp)} Spindles/Rotors (All)`;
+
+      // Supervised Scope
+      const simInput = document.getElementById('sim-home-looms');
+      const homeAlloc = Math.max(0, Math.min(totals.home.looms, Number(simInput.value) || 0));
+      const homeSimYds = Math.round(homeAlloc * totals.home.avgProd);
+      const supLooms = homeAlloc + totals.nfpl.looms + totals.local.looms;
+      const supYds = homeSimYds + totals.nfpl.yds + totals.local.yds;
+
+      const supRows = [
+        { name: `Part 1: Home Export (${homeAlloc} Looms)`, looms: homeAlloc, share: totals.home.looms ? (homeAlloc / totals.home.looms * 100) : 0, rpm: totals.home.avgRpm, yds: homeSimYds },
+        { name: 'Part 2A: NFPL Export (Full)', looms: totals.nfpl.looms, share: 100, rpm: totals.nfpl.avgRpm, yds: totals.nfpl.yds },
+        { name: 'Part 2B: Local — SSTML (Full)', looms: totals.local.looms, share: 100, rpm: totals.local.avgRpm, yds: totals.local.yds }
+      ];
+
+      const tbody = document.getElementById('supervised-tbody');
+      tbody.innerHTML = supRows.map(r => `
+        <tr>
+          <td class="py-2.5 pr-2 font-semibold text-slate-800">${r.name}</td>
+          <td class="py-2.5 px-2 text-right font-bold">${fmt(r.looms)}</td>
+          <td class="py-2.5 px-2 text-right text-slate-500">${fmt(r.share, 1)}%</td>
+          <td class="py-2.5 px-2 text-right text-slate-600">${fmt(r.rpm, 0)}</td>
+          <td class="py-2.5 px-2 text-right font-bold text-teal-700">${fmt(r.yds)}</td>
+          <td class="py-2.5 pl-2 text-right text-slate-600">${fmt(r.yds * 30)}</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-slate-900 text-white font-bold">
+          <td class="py-2.5 px-2 rounded-l-lg">TOTAL SUPERVISED (${grandLooms ? fmt(supLooms / grandLooms * 100, 1) : 0}% Looms)</td>
+          <td class="py-2.5 px-2 text-right">${fmt(supLooms)}</td>
+          <td class="py-2.5 px-2 text-right text-teal-300">${grandYds ? fmt(supYds / grandYds * 100, 1) : 0}% Prod</td>
+          <td class="py-2.5 px-2 text-right">—</td>
+          <td class="py-2.5 px-2 text-right text-teal-300">${fmt(supYds)}</td>
+          <td class="py-2.5 px-2 text-right rounded-r-lg">${fmt(supYds * 30)}</td>
+        </tr>
+      `;
+
+      renderDashboardCharts(totals);
+    }
+
+    function renderDashboardCharts(totals) {
+      const ctx1 = document.getElementById('chart-division').getContext('2d');
+      if (chartDivision) chartDivision.destroy();
+      chartDivision = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: ['Home Export', 'NFPL Export', 'Local (SSTML)'],
+          datasets: [{
+            data: [totals.home.yds, totals.nfpl.yds, totals.local.yds],
+            backgroundColor: ['#0d9488', '#0284c7', '#f59e0b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+
+      const millMap = {};
+      state.homeExport.forEach(r => { millMap[r.mill] = (millMap[r.mill] || 0) + calcRowProd(r, true).totalYds; });
+      state.nfplExport.forEach(r => { millMap[r.mill] = (millMap[r.mill] || 0) + calcRowProd(r, false).totalYds; });
+      state.localSstml.forEach(r => { millMap[r.mill] = (millMap[r.mill] || 0) + calcRowProd(r, false).totalYds; });
+
+      const ctx2 = document.getElementById('chart-mills').getContext('2d');
+      if (chartMills) chartMills.destroy();
+      chartMills = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(millMap),
+          datasets: [{
+            label: 'Daily Production (Yds)',
+            data: Object.values(millMap),
+            backgroundColor: '#0f172a',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // ==================== RENDER WEAVING TABLES ====================
+    function renderWeaving() {
+      const q = (document.getElementById('weaving-search').value || '').toLowerCase();
+      const totals = getDivisionTotals();
+
+      document.getElementById('badge-home-total').textContent = `${fmt(totals.home.looms)} Looms • ${fmt(totals.home.yds)} yds/day`;
+      document.getElementById('badge-nfpl-total').textContent = `${fmt(totals.nfpl.looms)} Looms • ${fmt(totals.nfpl.yds)} yds/day`;
+      document.getElementById('badge-local-total').textContent = `${fmt(totals.local.looms)} Looms • ${fmt(totals.local.yds)} yds/day`;
+
+      // Mill-wise Consolidated Summary
+      const mills = {};
+      const addMillRows = (arr, isHome, divLabel) => {
+        arr.forEach(r => {
+          const m = r.mill || 'OTHER';
+          if (!mills[m]) mills[m] = { mill: m, looms: 0, yds: 0, wRpm: 0, wEff: 0, rows: [] };
+          const p = calcRowProd(r, isHome);
+          const l = Number(r.looms) || 0;
+          mills[m].looms += l;
+          mills[m].yds += p.totalYds;
+          mills[m].wRpm += l * (Number(r.rpm) || 0);
+          mills[m].wEff += l * (Number(r.eff) || 0);
+          mills[m].rows.push({ ...r, divLabel, prodYds: p.totalYds });
+        });
+      };
+      addMillRows(state.homeExport, true, 'Home Export');
+      addMillRows(state.nfplExport, false, 'NFPL Export');
+      addMillRows(state.localSstml, false, 'Local (SSTML)');
+
+      let totalAllLooms = 0, totalAllYds = 0;
+      const millRowsHtml = Object.values(mills).map(m => {
+        totalAllLooms += m.looms;
+        totalAllYds += m.yds;
+        const avgRpm = m.looms ? m.wRpm / m.looms : 0;
+        const avgEff = m.looms ? m.wEff / m.looms : 0;
+        return `
+          <tr data-mill-click="${m.mill}" class="hover:bg-teal-50/60 cursor-pointer transition">
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">${m.mill}</td>
+            <td class="py-2.5 px-2 text-right font-bold">${fmt(m.looms)}</td>
+            <td class="py-2.5 px-2 text-right">${fmt(avgRpm, 0)}</td>
+            <td class="py-2.5 px-2 text-right">${fmt(avgEff, 1)}%</td>
+            <td class="py-2.5 px-2 text-right font-extrabold text-teal-700">${fmt(m.yds)}</td>
+            <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">View Details</span></td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('tbody-mill-summary').innerHTML = millRowsHtml;
+      document.getElementById('badge-all-mills-total').textContent = `${fmt(totalAllLooms)} Looms • ${fmt(totalAllYds)} yds/day`;
+      window._millMapCache = mills;
+
+      const renderEditableTable = (arr, tbodyId, isHome, groupKey) => {
+        const filtered = arr.filter(r => `${r.mill} ${r.type} ${r.rs} ${r.remarks}`.toLowerCase().includes(q));
+        document.getElementById(tbodyId).innerHTML = filtered.map(r => {
+          const p = calcRowProd(r, isHome);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-bold text-slate-900">${r.mill}</td>
+              <td class="py-2 px-2 text-slate-700">${r.type}<div class="text-[10px] text-slate-400">${r.remarks}</div></td>
+              <td class="py-2 px-2 text-slate-600">${r.rs}</td>
+              <td class="py-2 px-1 text-center"><input type="number" data-grp="${groupKey}" data-id="${r.id}" data-field="looms" value="${r.looms}" class="loom-edit w-14 text-center px-1.5 py-1 rounded-lg border border-sky-200 bg-sky-50 font-bold text-xs" /></td>
+              <td class="py-2 px-1 text-center"><input type="number" data-grp="${groupKey}" data-id="${r.id}" data-field="rpm" value="${r.rpm}" class="loom-edit w-14 text-center px-1.5 py-1 rounded-lg border border-sky-200 bg-sky-50 font-bold text-xs" /></td>
+              <td class="py-2 px-1 text-center"><input type="number" data-grp="${groupKey}" data-id="${r.id}" data-field="pick" value="${r.pick}" class="loom-edit w-12 text-center px-1.5 py-1 rounded-lg border border-sky-200 bg-sky-50 font-bold text-xs" /></td>
+              <td class="py-2 px-1 text-center"><input type="number" data-grp="${groupKey}" data-id="${r.id}" data-field="eff" value="${r.eff}" class="loom-edit w-12 text-center px-1.5 py-1 rounded-lg border border-sky-200 bg-sky-50 font-bold text-xs" /></td>
+              <td class="py-2 px-2 text-right text-slate-600">${isHome ? fmt(p.totalMtr) : fmt(p.perLoom, 1)}</td>
+              <td class="py-2 px-3 text-right font-extrabold text-teal-700">${fmt(p.totalYds)}</td>
+            </tr>
+          `;
+        }).join('');
+      };
+
+      renderEditableTable(state.homeExport, 'tbody-home-export', true, 'homeExport');
+      renderEditableTable(state.nfplExport, 'tbody-nfpl-export', false, 'nfplExport');
+      renderEditableTable(state.localSstml, 'tbody-local-sstml', false, 'localSstml');
+
+      // CL 1&3 Details
+      const cl13 = state.cl13Details.filter(r => `${r.mill} ${r.name} ${r.type} ${r.rs} ${r.quality}`.toLowerCase().includes(q));
+      document.getElementById('tbody-cl13-details').innerHTML = cl13.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-semibold">${r.cl}</td>
+          <td class="py-2 px-2 font-bold text-slate-900">${r.mill}</td>
+          <td class="py-2 px-2">${r.name}</td>
+          <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.type === 'AIR JET' ? 'bg-teal-50 text-teal-700' : r.type === 'RAPIER' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">${r.type}</span></td>
+          <td class="py-2 px-2 text-slate-500">${r.origin}</td>
+          <td class="py-2 px-2 text-slate-600">${r.cm} / ${r.rs}</td>
+          <td class="py-2 px-2 text-right">${r.wider || '—'}</td>
+          <td class="py-2 px-2 text-right">${r.narrow || '—'}</td>
+          <td class="py-2 px-2 text-right font-bold text-slate-900">${r.wider + r.narrow}</td>
+          <td class="py-2 px-2 text-slate-500">${r.selvedge}</td>
+          <td class="py-2 px-3 text-slate-600">${r.rpm} ${r.quality ? '• ' + r.quality : ''}</td>
+        </tr>
+      `).join('');
+
+      // All Clusters
+      const allC = state.allClusters.filter(r => `${r.mill} ${r.name} ${r.type} ${r.rs}`.toLowerCase().includes(q));
+      document.getElementById('tbody-all-clusters').innerHTML = allC.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-semibold">CL ${r.cl}</td>
+          <td class="py-2 px-2 font-bold text-slate-900">${r.mill}</td>
+          <td class="py-2 px-2">${r.name}</td>
+          <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">${r.type}</span></td>
+          <td class="py-2 px-2 text-slate-600">${r.rs}</td>
+          <td class="py-2 px-2 text-right font-extrabold text-teal-700">${fmt(r.total)}</td>
+          <td class="py-2 px-3 text-slate-500">${r.rpm}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== RENDER SPINNING ====================
+    function renderSpinning() {
+      let cl13Sp = 0, cl13Kg = 0, allSp = 0, allKg = 0;
+      state.spinning.forEach(r => {
+        const sp = Number(r.spindle) || 0;
+        const kg = Number(r.cap) || 0;
+        allSp += sp;
+        allKg += kg;
+        if (String(r.cl) === '1' || String(r.cl) === '3') {
+          cl13Sp += sp;
+          cl13Kg += kg;
+        }
+      });
+
+      document.getElementById('spin-kpi-cl13-sp').textContent = fmt(cl13Sp);
+      document.getElementById('spin-kpi-cl13-kg').textContent = fmt(cl13Kg);
+      document.getElementById('spin-kpi-all-sp').textContent = fmt(allSp);
+      document.getElementById('spin-kpi-all-kg').textContent = fmt(allKg);
+      document.getElementById('spin-count-badge').textContent = `${state.spinning.length} Units`;
+
+      document.getElementById('tbody-spinning').innerHTML = state.spinning.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-semibold">CL ${r.cl}</td>
+          <td class="py-2.5 px-2 font-bold text-slate-900">${r.mill}</td>
+          <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.type === 'RING' ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-700'}">${r.type}</span></td>
+          <td class="py-2.5 px-2 text-right font-semibold">${fmt(r.spindle)}</td>
+          <td class="py-2.5 px-2 text-right font-extrabold text-teal-700">${fmt(r.cap)}</td>
+          <td class="py-2.5 px-2 text-slate-500">${r.remarks || '—'}</td>
+          <td class="py-2.5 px-3 text-right">
+            <button data-edit-spin="${r.id}" class="text-sky-600 hover:underline font-semibold mr-2">Edit</button>
+            <button data-del-spin="${r.id}" class="text-rose-600 hover:underline font-semibold">Del</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const ctx = document.getElementById('chart-spinning').getContext('2d');
+      if (chartSpinning) chartSpinning.destroy();
+      const millKg = {};
+      state.spinning.forEach(r => {
+        const shortName = r.mill.replace(/ SPINNING MILLS LTD/i, '').trim();
+        millKg[shortName] = (millKg[shortName] || 0) + (Number(r.cap) || 0);
+      });
+      chartSpinning = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(millKg),
+          datasets: [{ label: 'kg/day', data: Object.values(millKg), backgroundColor: '#d97706', borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
+        }
+      });
+    }
+
+    // ==================== DYNAMIC WEFT & CALCULATOR ====================
+    function renderWeftInputs() {
+      const multi = wefts.length > 1;
+      const wContainer = document.getElementById('weft-rows-container');
+      let rowsHtml = wefts.map((w, idx) => `
+        <div class="flex items-center justify-between gap-3">
+          <label for="c-weft-${idx}" class="text-xs font-semibold text-slate-700 w-40 shrink-0">
+            ${multi ? `Weft ${idx + 1} Count (Ne)` : 'Weft Count (Ne)'}
+          </label>
+          <div class="flex items-center gap-1.5 w-full">
+            <input id="c-weft-${idx}" data-weft-idx="${idx}" data-weft-field="count" type="number" step="0.1" value="${w.count}" placeholder="Enter weft ${multi ? idx + 1 : 'count'}" class="calc-in weft-dyn-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            ${idx > 0 ? `<button type="button" data-rem-weft="${idx}" title="Remove Weft ${idx + 1}" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      if (multi) {
+        rowsHtml += `
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <label class="text-xs font-semibold text-indigo-700 w-40 shrink-0">Weft Ratio (${wefts.map((_, i) => 'W' + (i + 1)).join(' : ')})</label>
+            <div class="flex items-center gap-1.5 w-full">
+              ${wefts.map((w, idx) => `
+                ${idx > 0 ? '<span class="text-xs font-bold text-indigo-400">:</span>' : ''}
+                <input id="c-ratio-${idx}" data-weft-idx="${idx}" data-weft-field="ratio" type="number" step="1" min="1" value="${w.ratio}" placeholder="W${idx + 1}" class="calc-in weft-dyn-in w-full px-2 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/60 text-sm font-bold text-center focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      wContainer.innerHTML = rowsHtml;
+
+      const pContainer = document.getElementById('costing-weft-prices-container');
+      pContainer.innerHTML = wefts.map((w, idx) => `
+        <div class="flex items-center justify-between gap-3">
+          <label for="c-weft-price-${idx}" class="text-xs font-semibold ${idx > 0 ? 'text-indigo-700' : 'text-slate-700'} w-40 shrink-0">
+            ${multi ? `Weft ${idx + 1} Price / kg` : 'Weft Yarn Price / kg'}
+          </label>
+          <input id="c-weft-price-${idx}" data-weft-idx="${idx}" data-weft-field="price" type="number" step="0.01" value="${w.price}" placeholder="Optional price" class="calc-in weft-dyn-in w-full px-3 py-1.5 rounded-xl border ${idx > 0 ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-slate-50'} text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function runCalculator() {
+      const warp = Number(document.getElementById('c-warp').value) || 0;
+      const epi = Number(document.getElementById('c-epi').value) || 0;
+      const ppi = Number(document.getElementById('c-ppi').value) || 0;
+      const width = Number(document.getElementById('c-width').value) || 0;
+      const qty = Math.max(0, Number(document.getElementById('c-qty').value) || 0);
+      const warpPct = (Number(document.getElementById('c-warp-pct').value) || 0) / 100;
+      const weftPct = (Number(document.getElementById('c-weft-pct').value) || 0) / 100;
+
+      const curr = document.getElementById('c-currency').value;
+      const sym = curr === 'USD' ? '$' : '৳';
+      const warpPrice = Number(document.getElementById('c-warp-price').value) || 0;
+      const pickRate = Number(document.getElementById('c-pick-rate').value) || 0;
+      const gdCost = Number(document.getElementById('c-gd-cost').value) || 0;
+
+      const weftCounts = wefts.map(w => Number(w.count) || 0);
+      const weftRatios = wefts.map(w => Math.max(0, Number(w.ratio) || 0));
+      const weftPrices = wefts.map(w => Number(w.price) || 0);
+      const allWeftsValid = weftCounts.length > 0 && weftCounts.every(c => c > 0);
+      const isReady = warp > 0 && allWeftsValid && epi > 0 && ppi > 0 && width > 0;
+
+      const fc = state.formulaConfig || DEFAULT_DATA.formulaConfig;
+      const fWarpEnds = Number(fc.warpEnds) || 0;
+      const fRsExtra = Number(fc.rsExtra) || 0;
+      const fRsEpiOff = Number(fc.rsEpiOff) || 0;
+      const fLbsKg = Number(fc.lbsKg) || 2.2046;
+      const fYdsDiv = Number(fc.ydsDiv) || 840;
+      const fMtrDiv = Number(fc.mtrDiv) || 768.09;
+      const fGsmConst = Number(fc.gsmConst) || 25.537;
+      const fFinishMult = Number(fc.finishMult) || 1.07;
+
+      // Exact TEXELATOR-APUV3 formulas (with customizable constants)
+      const totalEnds = isReady ? (epi * width) : 0;
+      const rs = isReady ? (epi > fRsEpiOff ? ((epi * width) / (epi - fRsEpiOff)) + fRsExtra : (width + fRsExtra)) : 0;
+      const reedCount = (rs * 2) / 3;
+
+      const divConst = calcUnit === 'mtr' ? fMtrDiv : fYdsDiv;
+      const warpPerUnit = isReady ? ((totalEnds + fWarpEnds) / divConst / warp * (1 + warpPct) / fLbsKg) : 0;
+
+      const totalRatio = weftRatios.reduce((a, b) => a + b, 0);
+      let weftPerUnit = 0;
+      let weftEachPerUnit = weftCounts.map(() => 0);
+      let weftYarnCostPerUnit = 0;
+      let ppiOverWeftSum = 0;
+      let weightedWeftCount = 0;
+
+      if (isReady) {
+        weftCounts.forEach((wc, idx) => {
+          const share = totalRatio > 0 ? (weftRatios[idx] / totalRatio) : (1 / weftCounts.length);
+          const wCons = ((rs * ppi) / divConst / wc * (1 + weftPct) / fLbsKg) * share;
+          weftEachPerUnit[idx] = wCons;
+          weftPerUnit += wCons;
+          weftYarnCostPerUnit += wCons * (weftPrices[idx] || 0);
+          ppiOverWeftSum += (ppi * share) / wc;
+          weightedWeftCount += wc * share;
+        });
+      }
+
+      const totalPerUnit = warpPerUnit + weftPerUnit;
+      const warpTotal = warpPerUnit * qty;
+      const weftTotal = weftPerUnit * qty;
+      const totalCons = totalPerUnit * qty;
+
+      const totalPerYd = calcUnit === 'yds' ? totalPerUnit : (totalPerUnit / 1.09361);
+      const warpPerYd = calcUnit === 'yds' ? warpPerUnit : (warpPerUnit / 1.09361);
+      const weftPerYd = calcUnit === 'yds' ? weftPerUnit : (weftPerUnit / 1.09361);
+      const totalPerMtr = totalPerYd * 1.09361;
+
+      const greigeGsm = isReady ? (fGsmConst * (((epi / warp) * (1 + warpPct / 100)) + (ppiOverWeftSum * (1 + weftPct / 100)))) : 0;
+      const finishGsm = greigeGsm * fFinishMult;
+
+      const ydsPerKg = totalPerYd > 0 ? (1 / totalPerYd) : 0;
+      const cw = isReady ? (epi / Math.sqrt(warp)) : 0;
+      const cf = isReady && weightedWeftCount > 0 ? (ppi / Math.sqrt(weightedWeftCount)) : 0;
+      const coverFactor = isReady ? (cw + cf - ((cw * cf) / 28)) : 0;
+
+      // Costing
+      const yarnCostPerUnit = (warpPerUnit * warpPrice) + weftYarnCostPerUnit;
+      const weaveCostPerUnit = pickRate * ppi;
+      const greigeCostPerUnit = yarnCostPerUnit + weaveCostPerUnit;
+
+      // Update UI
+      const uLbl = calcUnit === 'mtr' ? 'mtr' : 'yd';
+      document.getElementById('lbl-qty-unit').textContent = calcUnit.toUpperCase();
+      document.querySelectorAll('.lbl-per-unit').forEach(el => el.textContent = uLbl);
+      document.getElementById('res-cost-badge').textContent = `${curr} / ${uLbl}`;
+
+      document.getElementById('res-warp-total').textContent = `${fmt(warpTotal, 2)} kg`;
+      document.getElementById('res-warp-per').textContent = `${fmt(warpPerUnit, 4)} kg / ${uLbl}`;
+      document.getElementById('res-weft-total').textContent = `${fmt(weftTotal, 2)} kg`;
+      const splitEl = document.getElementById('res-weft-split');
+      if (wefts.length > 1) {
+        splitEl.classList.remove('hidden');
+        splitEl.textContent = weftEachPerUnit.map((v, i) => `W${i + 1}: ${fmt(v * qty, 2)}`).join(' + ') + ' kg';
+      } else {
+        splitEl.classList.add('hidden');
+      }
+      document.getElementById('res-weft-per').textContent = wefts.length > 1
+        ? weftEachPerUnit.map((v, i) => fmt(v, 4)).join(' + ') + ` kg / ${uLbl}`
+        : `${fmt(weftPerUnit, 4)} kg / ${uLbl}`;
+      document.getElementById('res-total-cons').textContent = `${fmt(totalCons, 2)} kg`;
+      document.getElementById('res-total-per').textContent = `${fmt(totalPerUnit, 4)} kg / ${uLbl}`;
+
+      document.getElementById('res-greige-gsm').textContent = fmt(greigeGsm, 2);
+      document.getElementById('res-finish-gsm').textContent = `Finish: ${fmt(finishGsm, 2)}`;
+      document.getElementById('res-total-ends').textContent = fmt(totalEnds, 0);
+      document.getElementById('res-rs').textContent = `${fmt(rs, 2)}"`;
+      document.getElementById('res-reed-count').textContent = `Reed: ${fmt(reedCount, 2)}`;
+      document.getElementById('res-yds-kg').textContent = fmt(ydsPerKg, 2);
+      document.getElementById('res-cover-factor').textContent = `CF: ${fmt(coverFactor, 2)}`;
+
+      document.getElementById('res-per-yard-line').innerHTML = `Warp ${fmt(warpPerYd, 4)} + Weft ${fmt(weftPerYd, 4)} = <strong>${fmt(totalPerYd, 4)} kg/yd</strong>`;
+      document.getElementById('res-per-mtr-line').innerHTML = `<strong>${fmt(totalPerMtr, 4)} kg/mtr</strong>`;
+
+      document.getElementById('res-yarn-cost-per').textContent = `${sym} ${fmt(yarnCostPerUnit, 2)}`;
+      document.getElementById('res-yarn-cost-total').textContent = `Total: ${sym} ${fmt(yarnCostPerUnit * qty, 0)}`;
+      document.getElementById('res-weave-cost-per').textContent = `${sym} ${fmt(weaveCostPerUnit, 2)}`;
+      document.getElementById('res-weave-cost-total').textContent = `Total: ${sym} ${fmt(weaveCostPerUnit * qty, 0)}`;
+      document.getElementById('res-greige-cost-per').textContent = `${sym} ${fmt(greigeCostPerUnit, 2)}`;
+      document.getElementById('res-greige-cost-total').textContent = `Total: ${sym} ${fmt(greigeCostPerUnit * qty, 0)}`;
+
+      const gdBox = document.getElementById('gd-reverse-box');
+      if (gdCost > 0 && ppi > 0) {
+        gdBox.classList.remove('hidden');
+        const actualWeave = gdCost - yarnCostPerUnit;
+        const actualPick = actualWeave / ppi;
+        document.getElementById('res-actual-weave').textContent = `${sym} ${fmt(actualWeave, 2)}/${uLbl}`;
+        document.getElementById('res-actual-pick').textContent = `${sym} ${fmt(actualPick, 4)}`;
+      } else {
+        gdBox.classList.add('hidden');
+      }
+
+      return {
+        valid: isReady,
+        label: `${warp}x${weftCounts.join('+')} / ${epi}x${ppi} (${width}")`,
+        qty: `${fmt(qty)} ${uLbl}`,
+        warpCons: `${fmt(warpTotal, 2)} kg`,
+        weftCons: `${fmt(weftTotal, 2)} kg`,
+        yarnCost: `${sym} ${fmt(yarnCostPerUnit * qty, 2)}`,
+        weaveCost: `${sym} ${fmt(weaveCostPerUnit * qty, 2)}`,
+        cost: `${sym} ${fmt(greigeCostPerUnit * qty, 2)}`
+      };
+    }
+
+    function renderCalcLogs() {
+      const el = document.getElementById('calc-logs-list');
+      if (!state.calcLogs.length) {
+        el.innerHTML = 'No saved logs yet. Click "Save Log" above to store a construction.';
+        return;
+      }
+      el.innerHTML = `
+        <table class="w-full text-left text-[11px] border-collapse">
+          <thead class="bg-slate-100 text-slate-600 sticky top-0">
+            <tr>
+              <th class="py-2 px-2 font-bold">#</th>
+              <th class="py-2 px-2 font-bold">Construction</th>
+              <th class="py-2 px-2 font-bold text-right">Qty</th>
+              <th class="py-2 px-2 font-bold text-right">Warp Cons.</th>
+              <th class="py-2 px-2 font-bold text-right">Weft Cons.</th>
+              <th class="py-2 px-2 font-bold text-right">Yarn Cost</th>
+              <th class="py-2 px-2 font-bold text-right">Weaving Cost</th>
+              <th class="py-2 px-2 font-bold text-right">Greige Cost</th>
+              <th class="py-2 px-1"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${state.calcLogs.map((log, i) => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2 px-2 font-semibold text-slate-500">${i + 1}</td>
+                <td class="py-2 px-2 font-bold text-slate-800 whitespace-nowrap">${log.label}</td>
+                <td class="py-2 px-2 text-right whitespace-nowrap">${log.qty}</td>
+                <td class="py-2 px-2 text-right whitespace-nowrap">${log.warpCons || '—'}</td>
+                <td class="py-2 px-2 text-right whitespace-nowrap">${log.weftCons || '—'}</td>
+                <td class="py-2 px-2 text-right whitespace-nowrap">${log.yarnCost || '—'}</td>
+                <td class="py-2 px-2 text-right whitespace-nowrap">${log.weaveCost || '—'}</td>
+                <td class="py-2 px-2 text-right font-extrabold text-emerald-700 whitespace-nowrap">${log.cost}</td>
+                <td class="py-2 px-1 text-right"><button data-del-log="${i}" class="text-rose-500 hover:text-rose-700 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      lucide.createIcons();
+    }
+
+    function downloadLogsPDF() {
+      if (!state.calcLogs.length) {
+        showToast('No saved logs to export');
+        return;
+      }
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+        doc.setFontSize(14);
+        doc.text('Noman Group — Weaving Consumption & Costing Logs', 40, 40);
+
+        const rows = state.calcLogs.map((l, idx) => [
+          idx + 1,
+          l.label,
+          l.qty,
+          l.warpCons || '—',
+          l.weftCons || '—',
+          l.yarnCost || '—',
+          l.weaveCost || '—',
+          l.cost
+        ]);
+
+        if (typeof doc.autoTable === 'function') {
+          doc.autoTable({
+            startY: 58,
+            head: [['#', 'Construction', 'Quantity', 'Warp Cons.', 'Weft Cons.', 'Yarn Cost', 'Weaving Cost', 'Greige Cost']],
+            body: rows,
+            styles: { fontSize: 9, cellPadding: 5 },
+            headStyles: { fillColor: [15, 23, 42], textColor: 255 }
+          });
+        }
+        doc.save('Noman_Group_Calculation_Logs.pdf');
+        showToast('PDF downloaded');
+      } else {
+        window.print();
+      }
+    }
+
+    // ==================== UNIT CONVERTER ====================
+    function runConverter() {
+      const v = Number(document.getElementById('conv-val').value) || 0;
+      const t = document.getElementById('conv-type').value;
+      let res = 0, unit = '';
+      if (t === 'yd_mtr') { res = v / 1.09361; unit = 'mtr'; }
+      else if (t === 'mtr_yd') { res = v * 1.09361; unit = 'yds'; }
+      else if (t === 'kg_lbs') { res = v * 2.2046; unit = 'lbs'; }
+      else if (t === 'lbs_kg') { res = v / 2.2046; unit = 'kg'; }
+      else if (t === 'in_cm') { res = v * 2.54; unit = 'cm'; }
+      else if (t === 'cm_in') { res = v / 2.54; unit = 'inch'; }
+      else if (t === 'den_ne') { res = v > 0 ? 5314.8712 / v : 0; unit = 'Ne'; }
+      else if (t === 'lin_ne') { res = v * 0.3575; unit = 'Ne'; }
+      else if (t === 'ne_lin') { res = v / 0.3575; unit = 'Linen'; }
+      document.getElementById('conv-res').textContent = `${fmt(res, 4)} ${unit}`;
+    }
+
+    // ==================== NAVIGATION & EVENT LISTENERS ====================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('#desktop-nav .nav-btn').forEach(b => {
+        if (b.dataset.tab === tabName) {
+          b.classList.add('desktop-tab-active');
+          b.classList.remove('text-slate-300');
+        } else {
+          b.classList.remove('desktop-tab-active');
+          b.classList.add('text-slate-300');
+        }
+      });
+
+      document.querySelectorAll('#mobile-nav .nav-btn').forEach(b => {
+        if (b.dataset.tab === tabName) {
+          b.classList.add('tab-active');
+          b.classList.remove('text-slate-500');
+        } else {
+          b.classList.remove('tab-active');
+          b.classList.add('text-slate-500');
+        }
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'weaving') renderWeaving();
+      if (tabName === 'spinning') renderSpinning();
+      if (tabName === 'calculator') { runCalculator(); renderCalcLogs(); }
+      if (tabName === 'excel') renderExcelLookup();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      // Nav clicks
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+      });
+
+      // Weaving subtabs
+      document.querySelectorAll('.wtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.wtab-btn').forEach(b => {
+            b.className = 'wtab-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition';
+          });
+          btn.className = 'wtab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white whitespace-nowrap transition';
+          document.querySelectorAll('.wpanel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('wpanel-' + btn.dataset.wtab).classList.remove('hidden');
+        });
+      });
+
+      // Weaving search & inline edit
+      document.getElementById('weaving-search').addEventListener('input', renderWeaving);
+      document.getElementById('tab-weaving').addEventListener('input', (e) => {
+        if (e.target.classList.contains('loom-edit')) {
+          const { grp, id, field } = e.target.dataset;
+          const row = state[grp].find(r => r.id === id);
+          if (row) {
+            row[field] = Number(e.target.value) || 0;
+            if (field === 'rpm' || field === 'pick' || field === 'eff') delete row.fixedMtr;
+            saveState();
+            renderWeaving();
+          }
+        }
+      });
+
+      // Supervised Loom simulator
+      document.getElementById('sim-home-looms').addEventListener('input', renderDashboard);
+
+      // Initial render of dynamic weft inputs
+      renderWeftInputs();
+
+      // Delegated input & click handling inside Calculator
+      const calcTab = document.getElementById('tab-calculator');
+      calcTab.addEventListener('input', (e) => {
+        if (e.target.classList.contains('weft-dyn-in')) {
+          const idx = Number(e.target.dataset.weftIdx);
+          const field = e.target.dataset.weftField;
+          if (wefts[idx]) wefts[idx][field] = e.target.value;
+        }
+        if (e.target.classList.contains('calc-in')) runCalculator();
+      });
+
+      calcTab.addEventListener('click', (e) => {
+        const remBtn = e.target.closest('[data-rem-weft]');
+        if (remBtn) {
+          const idx = Number(remBtn.dataset.remWeft);
+          wefts.splice(idx, 1);
+          renderWeftInputs();
+          runCalculator();
+        }
+      });
+
+      document.getElementById('btn-add-weft').addEventListener('click', () => {
+        wefts.push({ count: '', ratio: '1', price: '' });
+        renderWeftInputs();
+        runCalculator();
+        const lastInput = document.getElementById(`c-weft-${wefts.length - 1}`);
+        if (lastInput) lastInput.focus();
+      });
+
+      // Enter key moves focus to the next calculator input field
+      calcTab.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+          e.preventDefault();
+          const inputs = Array.from(calcTab.querySelectorAll('input.calc-in')).filter(el => el.offsetParent !== null);
+          const idx = inputs.indexOf(e.target);
+          if (idx > -1 && idx + 1 < inputs.length) {
+            inputs[idx + 1].focus();
+            if (typeof inputs[idx + 1].select === 'function') inputs[idx + 1].select();
+          }
+        }
+      });
+
+      document.querySelectorAll('.unit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          calcUnit = btn.dataset.unit;
+          document.querySelectorAll('.unit-btn').forEach(b => {
+            b.className = b.dataset.unit === calcUnit
+              ? 'unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition'
+              : 'unit-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
+          });
+          runCalculator();
+        });
+      });
+
+      // Save / Delete / PDF Calc Logs
+      document.getElementById('btn-save-calc').addEventListener('click', () => {
+        const summary = runCalculator();
+        if (!summary.valid) {
+          showToast('Please enter Warp, Weft, EPI, PPI & Width first');
+          return;
+        }
+        state.calcLogs.unshift(summary);
+        saveState();
+        renderCalcLogs();
+        showToast('Saved calculation to log');
+      });
+      document.getElementById('btn-download-logs-pdf').addEventListener('click', downloadLogsPDF);
+      document.getElementById('btn-clear-logs').addEventListener('click', () => {
+        state.calcLogs = [];
+        saveState();
+        renderCalcLogs();
+      });
+      document.getElementById('calc-logs-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-log]');
+        if (btn) {
+          state.calcLogs.splice(Number(btn.dataset.delLog), 1);
+          saveState();
+          renderCalcLogs();
+        }
+      });
+
+      // Modals open/close
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.add('hidden'));
+      });
+      document.getElementById('btn-allowance-guide').addEventListener('click', () => document.getElementById('modal-allowance').classList.remove('hidden'));
+      document.querySelectorAll('.apply-allow').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('c-warp-pct').value = btn.dataset.val;
+          document.getElementById('modal-allowance').classList.add('hidden');
+          runCalculator();
+          showToast(`Applied ${btn.dataset.val}% Warp Allowance`);
+        });
+      });
+
+      document.getElementById('btn-converter').addEventListener('click', () => {
+        runConverter();
+        document.getElementById('modal-converter').classList.remove('hidden');
+      });
+      document.getElementById('conv-val').addEventListener('input', runConverter);
+      document.getElementById('conv-type').addEventListener('change', runConverter);
+
+      document.getElementById('btn-backup').addEventListener('click', () => document.getElementById('modal-backup').classList.remove('hidden'));
+
+      // Spinning Add / Edit / Delete
+      document.getElementById('btn-add-spinning').addEventListener('click', () => {
+        document.getElementById('spin-modal-title').textContent = 'Add Spinning Mill / Machine';
+        document.getElementById('sm-id').value = '';
+        document.getElementById('form-spinning').reset();
+        document.getElementById('modal-spinning').classList.remove('hidden');
+      });
+
+      document.getElementById('tbody-spinning').addEventListener('click', (e) => {
+        const editId = e.target.dataset.editSpin;
+        const delId = e.target.dataset.delSpin;
+        if (editId) {
+          const item = state.spinning.find(s => s.id === editId);
+          if (item) {
+            document.getElementById('spin-modal-title').textContent = 'Edit Spinning Mill';
+            document.getElementById('sm-id').value = item.id;
+            document.getElementById('sm-cl').value = item.cl;
+            document.getElementById('sm-mill').value = item.mill;
+            document.getElementById('sm-type').value = item.type;
+            document.getElementById('sm-spindle').value = item.spindle;
+            document.getElementById('sm-cap').value = item.cap;
+            document.getElementById('sm-remarks').value = item.remarks || '';
+            document.getElementById('modal-spinning').classList.remove('hidden');
+          }
+        } else if (delId) {
+          state.spinning = state.spinning.filter(s => s.id !== delId);
+          saveState();
+          renderSpinning();
+          showToast('Spinning entry removed');
+        }
+      });
+
+      document.getElementById('form-spinning').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('sm-id').value;
+        const entry = {
+          id: id || 's_' + Date.now(),
+          cl: document.getElementById('sm-cl').value.trim(),
+          mill: document.getElementById('sm-mill').value.trim().toUpperCase(),
+          type: document.getElementById('sm-type').value,
+          spindle: Number(document.getElementById('sm-spindle').value) || 0,
+          cap: Number(document.getElementById('sm-cap').value) || 0,
+          remarks: document.getElementById('sm-remarks').value.trim()
+        };
+        if (id) {
+          const idx = state.spinning.findIndex(s => s.id === id);
+          if (idx > -1) state.spinning[idx] = entry;
+        } else {
+          state.spinning.push(entry);
+        }
+        saveState();
+        document.getElementById('modal-spinning').classList.add('hidden');
+        renderSpinning();
+        showToast('Spinning capacity saved');
+      });
+
+      // Add Loom Group
+      document.getElementById('btn-add-loom').addEventListener('click', () => {
+        document.getElementById('form-loom').reset();
+        document.getElementById('modal-loom').classList.remove('hidden');
+      });
+      document.getElementById('form-loom').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const div = document.getElementById('lm-div').value;
+        const entry = {
+          id: 'l_' + Date.now(),
+          mill: document.getElementById('lm-mill').value.trim().toUpperCase(),
+          type: document.getElementById('lm-type').value.trim(),
+          cm: '—',
+          rs: document.getElementById('lm-rs').value.trim(),
+          looms: Number(document.getElementById('lm-count').value) || 0,
+          rpm: Number(document.getElementById('lm-rpm').value) || 0,
+          pick: Number(document.getElementById('lm-pick').value) || 1,
+          eff: Number(document.getElementById('lm-eff').value) || 85,
+          remarks: 'Added'
+        };
+        if (div === 'home') state.homeExport.push(entry);
+        else if (div === 'nfpl') state.nfplExport.push(entry);
+        else state.localSstml.push(entry);
+        saveState();
+        document.getElementById('modal-loom').classList.add('hidden');
+        renderWeaving();
+        showToast('Loom group added');
+      });
+
+      // Export / Import / Reset
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'noman_weaving_backup.json';
+        a.click();
+        showToast('Backup downloaded');
+      });
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed.homeExport && parsed.spinning) {
+              state = parsed;
+              saveState();
+              renderDashboard();
+              document.getElementById('modal-backup').classList.add('hidden');
+              showToast('Backup imported successfully');
+            }
+          } catch (err) {
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('btn-reset-default').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveState();
+        renderDashboard();
+        document.getElementById('modal-backup').classList.add('hidden');
+        showToast('Reset to original Excel data');
+      });
+
+      // Mill Summary click -> open details drawer
+      document.getElementById('tbody-mill-summary').addEventListener('click', (e) => {
+        const tr = e.target.closest('[data-mill-click]');
+        if (!tr || !window._millMapCache) return;
+        const m = window._millMapCache[tr.dataset.millClick];
+        if (!m) return;
+        document.getElementById('mill-detail-title').textContent = `${m.mill} — Full Loom Breakdown (${fmt(m.looms)} Looms • ${fmt(m.yds)} yds/day)`;
+        document.getElementById('tbody-mill-detail').innerHTML = m.rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-semibold text-slate-700">${r.divLabel}</td>
+            <td class="py-2 px-2">${r.type}</td>
+            <td class="py-2 px-2 text-slate-600">${r.rs}</td>
+            <td class="py-2 px-2 text-right font-bold">${fmt(r.looms)}</td>
+            <td class="py-2 px-2 text-right">${r.rpm}</td>
+            <td class="py-2 px-2 text-right">${r.pick}</td>
+            <td class="py-2 px-2 text-right">${r.eff}%</td>
+            <td class="py-2 px-3 text-right font-bold text-teal-700">${fmt(r.prodYds)}</td>
+          </tr>
+        `).join('');
+        document.getElementById('mill-detail-drawer').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-mill-detail').addEventListener('click', () => {
+        document.getElementById('mill-detail-drawer').classList.add('hidden');
+      });
+
+      // Customize Formula modal
+      document.getElementById('btn-customize-formula').addEventListener('click', () => {
+        const fc = state.formulaConfig || DEFAULT_DATA.formulaConfig;
+        document.getElementById('f-warp-ends').value = fc.warpEnds;
+        document.getElementById('f-rs-extra').value = fc.rsExtra;
+        document.getElementById('f-rs-epi-off').value = fc.rsEpiOff;
+        document.getElementById('f-lbs-kg').value = fc.lbsKg;
+        document.getElementById('f-yds-div').value = fc.ydsDiv;
+        document.getElementById('f-mtr-div').value = fc.mtrDiv;
+        document.getElementById('f-gsm-const').value = fc.gsmConst;
+        document.getElementById('f-finish-mult').value = fc.finishMult;
+        document.getElementById('modal-formula').classList.remove('hidden');
+      });
+      document.getElementById('form-formula').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.formulaConfig = {
+          warpEnds: Number(document.getElementById('f-warp-ends').value) || 0,
+          rsExtra: Number(document.getElementById('f-rs-extra').value) || 0,
+          rsEpiOff: Number(document.getElementById('f-rs-epi-off').value) || 0,
+          lbsKg: Number(document.getElementById('f-lbs-kg').value) || 2.2046,
+          ydsDiv: Number(document.getElementById('f-yds-div').value) || 840,
+          mtrDiv: Number(document.getElementById('f-mtr-div').value) || 768.09,
+          gsmConst: Number(document.getElementById('f-gsm-const').value) || 25.537,
+          finishMult: Number(document.getElementById('f-finish-mult').value) || 1.07
+        };
+        saveState();
+        document.getElementById('modal-formula').classList.add('hidden');
+        runCalculator();
+        showToast('Custom formulas applied');
+      });
+      document.getElementById('btn-reset-formula').addEventListener('click', () => {
+        state.formulaConfig = { ...DEFAULT_DATA.formulaConfig };
+        saveState();
+        document.getElementById('modal-formula').classList.add('hidden');
+        runCalculator();
+        showToast('Formulas reset to defaults');
+      });
+
+      // Generate crisp 180x180 PNG touch icon for iOS/Android home screen install
+      try {
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 180; iconCanvas.height = 180;
+        const ictx = iconCanvas.getContext('2d');
+        const img = new Image();
+        img.onload = () => {
+          ictx.drawImage(img, 0, 0, 180, 180);
+          const pngUrl = iconCanvas.toDataURL('image/png');
+          const touchEl = document.getElementById('app-touch-icon');
+          if (touchEl) touchEl.href = pngUrl;
+        };
+        img.src = document.getElementById('app-favicon').href;
+      } catch (e) {}
+
+      // Favorite Start Page toggle
+      function updateFavoriteButtons() {
+        const fav = state.favoriteTab || 'dashboard';
+        document.querySelectorAll('.fav-tab-btn').forEach(btn => {
+          const isFav = btn.dataset.favTab === fav;
+          const lbl = btn.querySelector('.fav-lbl');
+          if (isFav) {
+            btn.className = 'fav-tab-btn px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-1 whitespace-nowrap transition';
+            if (lbl) lbl.textContent = 'Start Page ★';
+          } else {
+            btn.className = 'fav-tab-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition';
+            if (lbl) lbl.textContent = 'Set Start';
+          }
+        });
+      }
+
+      document.querySelectorAll('.fav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.favTab;
+          if (state.favoriteTab === target) {
+            state.favoriteTab = 'dashboard';
+            showToast('Default start page reset to Dashboard');
+          } else {
+            state.favoriteTab = target;
+            const names = { calculator: 'Consumption & Costing', weaving: 'Weaving & Looms', spinning: 'Spinning', excel: 'Excel Lookup' };
+            showToast(`${names[target] || target} set as default Start Page`);
+          }
+          saveState();
+          updateFavoriteButtons();
+        });
+      });
+
+      // ==================== EXCEL UPLOAD & SMART LOOKUP ====================
+      let excelData = null; // { fileName, sheets: [{ name, headers, rows }] }
+      try {
+        const savedEx = localStorage.getItem('texelator_excel_cache_v1');
+        if (savedEx) excelData = JSON.parse(savedEx);
+      } catch (e) {}
+
+      function saveExcelCache() {
+        try {
+          if (excelData) localStorage.setItem('texelator_excel_cache_v1', JSON.stringify(excelData));
+          else localStorage.removeItem('texelator_excel_cache_v1');
+        } catch (e) {}
+      }
+
+      function extractGdFields(rowObj) {
+        const entries = Object.entries(rowObj);
+        const pick = (patterns) => {
+          for (const pat of patterns) {
+            const found = entries.find(([k, v]) => pat.test(k.toLowerCase()) && String(v).trim() !== '');
+            if (found) return found[1];
+          }
+          return null;
+        };
+        return {
+          gd: pick([/^gd\b/, /gd.?no/, /gd.?num/, /order.?no/, /style/, /job.?no/]),
+          construction: pick([/const/, /quality/, /fabric.?spec/, /spec/]),
+          greigeWidth: pick([/g\.?\s*width/, /greige\s*width/, /grey\s*width/, /^gw$/]),
+          finishWidth: pick([/f\.?\s*width/, /finish\s*width/, /^fw$/]),
+          weave: pick([/weave/, /design/, /structure/]),
+          color: pick([/colou?r/, /shade/]),
+          stock: pick([/stock/, /bal/, /qty/, /quantity/, /avail/, /yds/, /mtr/]),
+          mill: pick([/mill/, /unit/, /factory/, /project/]),
+          holder: pick([/holder/, /account/, /merchandiser/, /buyer/, /customer/, /party/, /client/]),
+          greigePrice: pick([/greige\s*(price|cost|rate)/, /grey\s*(price|cost)/, /gd\s*cost/, /fabric\s*price/, /^price$/, /^rate$/]),
+          pickRate: pick([/pick\s*rate/, /p\.?r\.?/, /^pick$/]),
+          warpPrice: pick([/warp\s*(yarn)?\s*(price|rate|cost)/]),
+          weftPrice: pick([/weft\s*(yarn)?\s*(price|rate|cost)/])
+        };
+      }
+
+      function renderGdCardHtml(m, idx, isSimilar) {
+        const f = extractGdFields(m.data);
+        const firstVal = Object.values(m.data)[0] || 'Record';
+        const title = f.gd ? `GD: ${f.gd}` : (f.construction || firstVal);
+        return `
+          <div data-ex-card="${isSimilar ? 'sim_' + idx : idx}" class="bg-white rounded-2xl p-4 border ${isSimilar ? 'border-amber-200 bg-amber-50/20' : 'border-slate-200'} shadow-sm hover:border-teal-400 cursor-pointer transition space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-extrabold text-slate-900">${title}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">${m.sheet}</span>
+                </div>
+                ${f.construction ? `<p class="text-xs font-bold text-teal-700 mt-0.5">${f.construction}</p>` : ''}
+              </div>
+              <div class="text-right text-[11px] text-slate-500 shrink-0">
+                ${f.mill ? `<span class="block font-bold text-slate-800">${f.mill}</span>` : ''}
+                ${f.holder ? `<span class="block">${f.holder}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-slate-50 p-2.5 rounded-xl">
+              <div><span class="text-slate-400 block">Greige Width</span><strong class="text-slate-800">${f.greigeWidth ?? '—'}</strong></div>
+              <div><span class="text-slate-400 block">Finish Width</span><strong class="text-slate-800">${f.finishWidth ?? '—'}</strong></div>
+              <div><span class="text-slate-400 block">Weave</span><strong class="text-slate-800">${f.weave ?? '—'}</strong></div>
+              <div><span class="text-slate-400 block">Color</span><strong class="text-slate-800">${f.color ?? '—'}</strong></div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] pt-0.5">
+              <div class="p-2 rounded-lg bg-teal-50/70"><span class="text-teal-700 block text-[10px]">Stock / Qty</span><strong class="text-teal-900">${f.stock ?? '—'}</strong></div>
+              <div class="p-2 rounded-lg bg-emerald-50/70"><span class="text-emerald-700 block text-[10px]">Greige Price</span><strong class="text-emerald-900">${f.greigePrice ?? '—'}</strong></div>
+              <div class="p-2 rounded-lg bg-slate-50"><span class="text-slate-500 block text-[10px]">Pick Rate</span><strong class="text-slate-800">${f.pickRate ?? '—'}</strong></div>
+              <div class="p-2 rounded-lg bg-slate-50"><span class="text-slate-500 block text-[10px]">Warp Price</span><strong class="text-slate-800">${f.warpPrice ?? '—'}</strong></div>
+              <div class="p-2 rounded-lg bg-slate-50"><span class="text-slate-500 block text-[10px]">Weft Price</span><strong class="text-slate-800">${f.weftPrice ?? '—'}</strong></div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderExcelLookup() {
+        const ctrl = document.getElementById('excel-controls');
+        const resCard = document.getElementById('excel-results-card');
+        const cardsSec = document.getElementById('excel-cards-section');
+        const simSec = document.getElementById('excel-similar-section');
+        if (!excelData || !excelData.sheets.length) {
+          ctrl.classList.add('hidden');
+          resCard.classList.add('hidden');
+          cardsSec.classList.add('hidden');
+          simSec.classList.add('hidden');
+          document.getElementById('excel-row-detail').classList.add('hidden');
+          return;
+        }
+        ctrl.classList.remove('hidden');
+        resCard.classList.remove('hidden');
+        cardsSec.classList.remove('hidden');
+
+        const totalRows = excelData.sheets.reduce((s, sh) => s + sh.rows.length, 0);
+        document.getElementById('excel-file-meta').textContent = `${excelData.fileName} (${excelData.sheets.length} sheets • ${fmt(totalRows)} rows)`;
+
+        const sel = document.getElementById('excel-sheet-filter');
+        const prevVal = sel.value || '__ALL__';
+        sel.innerHTML = '<option value="__ALL__">All Sheets</option>' + excelData.sheets.map(sh => `<option value="${sh.name}">${sh.name} (${sh.rows.length})</option>`).join('');
+        if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+
+        filterAndRenderExcelRows();
+      }
+
+      function filterAndRenderExcelRows() {
+        if (!excelData) return;
+        const q = (document.getElementById('excel-search-input').value || '').trim().toLowerCase();
+        const sheetFilter = document.getElementById('excel-sheet-filter').value;
+        const tokens = q ? q.split(/[\s,]+/).filter(Boolean) : [];
+        const numTokens = (q.match(/\d+(\.\d+)?/g) || []).map(Number);
+
+        const matches = [];
+        const similar = [];
+        const allHeadersSet = new Set();
+
+        excelData.sheets.forEach(sh => {
+          if (sheetFilter !== '__ALL__' && sh.name !== sheetFilter) return;
+          sh.rows.forEach(rowObj => {
+            const rowText = Object.values(rowObj).join(' ').toLowerCase();
+            const isMatch = tokens.length === 0 || tokens.every(t => rowText.includes(t));
+            if (isMatch) {
+              matches.push({ sheet: sh.name, data: rowObj });
+              Object.keys(rowObj).forEach(k => allHeadersSet.add(k));
+            } else if (numTokens.length >= 2) {
+              const rowNums = (rowText.match(/\d+(\.\d+)?/g) || []).map(Number);
+              let score = 0;
+              numTokens.forEach(nt => {
+                if (rowNums.some(rn => Math.abs(rn - nt) <= Math.max(2, nt * 0.08))) score++;
+              });
+              if (score >= Math.max(2, Math.ceil(numTokens.length * 0.6))) {
+                similar.push({ sheet: sh.name, data: rowObj, score });
+              }
+            }
+          });
+        });
+
+        similar.sort((a, b) => b.score - a.score);
+        window._lastExcelMatches = matches;
+        window._lastExcelSimilar = similar;
+
+        const headers = Array.from(allHeadersSet);
+        document.getElementById('excel-match-count').textContent = `${fmt(matches.length)} exact match${matches.length === 1 ? '' : 'es'}`;
+
+        // Render App-style GD Cards
+        const cardsGrid = document.getElementById('excel-cards-grid');
+        if (!matches.length) {
+          cardsGrid.innerHTML = '<div class="col-span-full p-4 rounded-xl bg-white border border-slate-200 text-center text-xs text-slate-500">No exact match found. Check similar constructions below if available.</div>';
+        } else {
+          cardsGrid.innerHTML = matches.slice(0, 20).map((m, i) => renderGdCardHtml(m, i, false)).join('');
+        }
+
+        // Render Similar Constructions
+        const simSec = document.getElementById('excel-similar-section');
+        const simGrid = document.getElementById('excel-similar-grid');
+        if (similar.length > 0 && q.length > 0) {
+          simSec.classList.remove('hidden');
+          simGrid.innerHTML = similar.slice(0, 8).map((m, i) => renderGdCardHtml(m, i, true)).join('');
+        } else {
+          simSec.classList.add('hidden');
+        }
+
+        const wrap = document.getElementById('excel-results-table-wrap');
+        if (!matches.length) {
+          wrap.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">No exact rows in table view.</div>';
+          return;
+        }
+
+        const displayMatches = matches.slice(0, 200);
+        wrap.innerHTML = `
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-slate-50 text-slate-600 sticky top-0 border-b border-slate-200">
+              <tr>
+                <th class="py-2 px-3 font-bold whitespace-nowrap">#</th>
+                <th class="py-2 px-2 font-bold whitespace-nowrap">Sheet</th>
+                ${headers.map(h => `<th class="py-2 px-2 font-bold whitespace-nowrap">${h}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${displayMatches.map((m, idx) => `
+                <tr data-ex-row="${idx}" class="hover:bg-teal-50/70 cursor-pointer transition">
+                  <td class="py-2 px-3 text-slate-400 font-semibold">${idx + 1}</td>
+                  <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${m.sheet}</span></td>
+                  ${headers.map(h => `<td class="py-2 px-2 whitespace-nowrap text-slate-700">${m.data[h] !== undefined && m.data[h] !== '' ? m.data[h] : '—'}</td>`).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          ${matches.length > 200 ? `<div class="p-2 text-center text-[11px] text-amber-700 bg-amber-50">Showing first 200 of ${fmt(matches.length)} rows. Refine your search to narrow results.</div>` : ''}
+        `;
+      }
+
+      document.getElementById('excel-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (typeof XLSX === 'undefined') {
+          showToast('Excel parser library is loading, please try again');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = new Uint8Array(ev.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            const parsedSheets = [];
+            wb.SheetNames.forEach(name => {
+              const ws = wb.Sheets[name];
+              const rawAoA = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+              // Find best header row (first row with >= 2 non-empty cells)
+              let hIdx = rawAoA.findIndex(r => r.filter(c => String(c).trim() !== '').length >= 2);
+              if (hIdx === -1) hIdx = 0;
+              if (!rawAoA.length) return;
+              const rawHeaders = rawAoA[hIdx].map((h, i) => String(h).trim() || `Col_${i + 1}`);
+              const rows = [];
+              for (let r = hIdx + 1; r < rawAoA.length; r++) {
+                const rowArr = rawAoA[r];
+                if (!rowArr || rowArr.every(c => String(c).trim() === '')) continue;
+                const obj = {};
+                rawHeaders.forEach((h, i) => {
+                  if (rowArr[i] !== undefined && String(rowArr[i]).trim() !== '') {
+                    obj[h] = rowArr[i];
+                  }
+                });
+                if (Object.keys(obj).length > 0) rows.push(obj);
+              }
+              if (rows.length) parsedSheets.push({ name, rows });
+            });
+            excelData = { fileName: file.name, sheets: parsedSheets };
+            saveExcelCache();
+            renderExcelLookup();
+            showToast(`Loaded ${file.name}`);
+          } catch (err) {
+            showToast('Could not read Excel file');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      document.getElementById('excel-search-input').addEventListener('input', filterAndRenderExcelRows);
+      document.getElementById('excel-sheet-filter').addEventListener('change', filterAndRenderExcelRows);
+      document.getElementById('btn-clear-excel').addEventListener('click', () => {
+        excelData = null;
+        document.getElementById('excel-file-input').value = '';
+        saveExcelCache();
+        renderExcelLookup();
+        showToast('Excel data cleared');
+      });
+
+      function openExcelDetailModal(item) {
+        if (!item) return;
+        document.getElementById('excel-detail-title').textContent = `${item.sheet} — Complete Row Details`;
+        document.getElementById('excel-detail-grid').innerHTML = Object.entries(item.data).map(([k, v]) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="block text-[10px] font-semibold text-slate-400 uppercase">${k}</span>
+            <span class="block font-bold text-slate-800 mt-0.5 break-words">${v}</span>
+          </div>
+        `).join('');
+        const detailEl = document.getElementById('excel-row-detail');
+        detailEl.classList.remove('hidden');
+        detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      document.getElementById('tab-excel').addEventListener('click', (e) => {
+        const tr = e.target.closest('[data-ex-row]');
+        if (tr && window._lastExcelMatches) {
+          openExcelDetailModal(window._lastExcelMatches[Number(tr.dataset.exRow)]);
+          return;
+        }
+        const card = e.target.closest('[data-ex-card]');
+        if (card) {
+          const key = card.dataset.exCard;
+          if (key.startsWith('sim_') && window._lastExcelSimilar) {
+            openExcelDetailModal(window._lastExcelSimilar[Number(key.slice(4))]);
+          } else if (window._lastExcelMatches) {
+            openExcelDetailModal(window._lastExcelMatches[Number(key)]);
+          }
+        }
+      });
+
+      document.getElementById('btn-close-excel-detail').addEventListener('click', () => {
+        document.getElementById('excel-row-detail').classList.add('hidden');
+      });
+
+      document.getElementById('btn-export-excel-matches').addEventListener('click', () => {
+        if (!window._lastExcelMatches || !window._lastExcelMatches.length || typeof XLSX === 'undefined') {
+          showToast('No matching rows to export');
+          return;
+        }
+        const exportRows = window._lastExcelMatches.map(m => ({ Sheet: m.sheet, ...m.data }));
+        const ws = XLSX.utils.json_to_sheet(exportRows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Matched_Info');
+        XLSX.writeFile(wb, 'Texelator_Matched_Excel.xlsx');
+        showToast('Exported matched rows');
+      });
+
+      // Initial render (open favorite page if set)
+      updateFavoriteButtons();
+      const startTab = ['calculator', 'weaving', 'spinning', 'excel'].includes(state.favoriteTab) ? state.favoriteTab : 'dashboard';
+      switchTab(startTab);
+    });
+  </script>
+</body>
+</html>
