@@ -16,6 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -65,23 +66,36 @@
         </div>
       </div>
 
-      <!-- Desktop Nav Pills -->
-      <nav class="hidden md:flex items-center gap-1 bg-slate-800 p-1 rounded-xl" id="desktop-nav">
+      <!-- Desktop Nav Pills + Dropdown -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-800 p-1 rounded-xl relative" id="desktop-nav">
         <button data-tab="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 desktop-tab-active">
           <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
         </button>
         <button data-tab="calculator" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
           <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Consumption &amp; Costing
         </button>
-        <button data-tab="weaving" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
-          <i data-lucide="grid" class="w-3.5 h-3.5"></i> Weaving &amp; Looms
-        </button>
-        <button data-tab="spinning" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
-          <i data-lucide="disc" class="w-3.5 h-3.5"></i> Spinning
-        </button>
         <button data-tab="excel" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
-          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel Lookup
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Data Lookup
         </button>
+        <div class="relative">
+          <button id="btn-desktop-more" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-700 transition flex items-center gap-1.5">
+            <i data-lucide="menu" class="w-3.5 h-3.5"></i> Sections <i data-lucide="chevron-down" class="w-3 h-3"></i>
+          </button>
+          <div id="desktop-more-menu" class="hidden absolute right-0 top-full mt-2 w-56 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
+            <button data-tab="weaving" class="nav-btn w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-teal-50 hover:text-teal-800 flex items-center gap-2">
+              <i data-lucide="grid" class="w-4 h-4 text-teal-600"></i> Weaving &amp; Looms
+            </button>
+            <button data-tab="spinning" class="nav-btn w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-teal-50 hover:text-teal-800 flex items-center gap-2">
+              <i data-lucide="disc" class="w-4 h-4 text-amber-600"></i> Spinning
+            </button>
+            <button data-tab="outside" class="nav-btn w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-teal-50 hover:text-teal-800 flex items-center gap-2">
+              <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i> Outside Mill
+            </button>
+            <button data-tab="learning" class="nav-btn w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-teal-50 hover:text-teal-800 flex items-center gap-2">
+              <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-600"></i> Learning (EN / বাংলা)
+            </button>
+          </div>
+        </div>
       </nav>
 
       <!-- Header Actions -->
@@ -103,6 +117,21 @@
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-panel space-y-5">
+      <!-- Dashboard Section Quick Jump Dropdown -->
+      <div class="bg-white rounded-2xl px-4 py-2.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+          <i data-lucide="compass" class="w-4 h-4 text-teal-600"></i> Quick Section Menu
+        </span>
+        <select id="dash-section-select" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <option value="dashboard">Dashboard (Overview)</option>
+          <option value="weaving">Weaving &amp; Looms</option>
+          <option value="spinning">Spinning</option>
+          <option value="outside">Outside Mill</option>
+          <option value="learning">Learning Hub (EN / বাংলা)</option>
+          <option value="calculator">Consumption &amp; Costing</option>
+          <option value="excel">Data Lookup</option>
+        </select>
+      </div>
       <!-- Top KPI Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -142,8 +171,8 @@
         </div>
       </div>
 
-      <!-- Charts & Quick Floor Tools Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Charts Row (Side by Side) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
           <h3 class="text-sm font-bold text-slate-900 mb-3">Division Production Share (Yds / Day)</h3>
           <div class="relative h-64">
@@ -154,24 +183,6 @@
           <h3 class="text-sm font-bold text-slate-900 mb-3">Mill-wise Looms &amp; Daily Output (CL 1&amp;3)</h3>
           <div class="relative h-64">
             <canvas id="chart-mills"></canvas>
-          </div>
-        </div>
-        <!-- Quick Navigation Card -->
-        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-          <div>
-            <span class="inline-block px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-semibold mb-3">Quick Floor Tools</span>
-            <h3 class="text-lg font-bold leading-snug">Texelator Consumption &amp; Costing</h3>
-            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
-              Calculate Warp/Weft yarn consumption (per yard, per meter &amp; total), Greige/Finish GSM, and Greige Fabric Costing instantly on mobile or web.
-            </p>
-          </div>
-          <div class="grid grid-cols-1 gap-2 mt-5">
-            <button data-goto="calculator" class="w-full py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition">
-              <i data-lucide="calculator" class="w-4 h-4"></i> Open Consumption &amp; Costing
-            </button>
-            <button data-goto="spinning" class="w-full py-2.5 px-4 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
-              <i data-lucide="plus-circle" class="w-4 h-4 text-amber-400"></i> Add Spinning Capacity
-            </button>
           </div>
         </div>
       </div>
@@ -197,6 +208,7 @@
                 <th class="py-2 px-2 font-semibold text-right">Looms</th>
                 <th class="py-2 px-2 font-semibold text-right">Share</th>
                 <th class="py-2 px-2 font-semibold text-right">Avg RPM</th>
+                <th class="py-2 px-2 font-semibold text-right">Avg Eff %</th>
                 <th class="py-2 px-2 font-semibold text-right">Prod / Day (Yds)</th>
                 <th class="py-2 pl-2 font-semibold text-right">Monthly (Yds)</th>
               </tr>
@@ -233,30 +245,17 @@
 
       <!-- Sub-view 2A: Capacity & Production (Mill Summary First, then 3 Parts) -->
       <div id="wpanel-capacity" class="wpanel space-y-4">
-        <!-- Mill-wise Consolidated Summary -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+        <!-- Mill-wise Weaving Boxes (Loom Category, RS, RPM & Subtotal per Mill) -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
             <div>
-              <h3 class="text-xs sm:text-sm font-bold">MILL-WISE WEAVING SUMMARY (CL 1&amp;3)</h3>
-              <p class="text-[11px] text-slate-300">Click any mill row to view its full loom-by-loom details</p>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-900">MILL-WISE WEAVING CAPACITY REPORT (CL 1&amp;3)</h3>
+              <p class="text-[11px] text-slate-500">Each mill box shows loom categories, RS, RPM, efficiency, and mill subtotal</p>
             </div>
-            <span id="badge-all-mills-total" class="text-xs font-semibold text-teal-300">1,616 Looms • 290,068 yds/day</span>
+            <span id="badge-all-mills-total" class="px-3 py-1 rounded-full bg-slate-900 text-teal-300 text-xs font-bold">1,616 Looms • 290,068 yds/day</span>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
-                <tr>
-                  <th class="py-2.5 px-3 font-semibold">Mill</th>
-                  <th class="py-2.5 px-2 font-semibold text-right">Total Looms</th>
-                  <th class="py-2.5 px-2 font-semibold text-right">Avg RPM</th>
-                  <th class="py-2.5 px-2 font-semibold text-right">Avg Eff %</th>
-                  <th class="py-2.5 px-2 font-semibold text-right">Prod / Day (Yds)</th>
-                  <th class="py-2.5 px-3 font-semibold text-right">Details</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-mill-summary" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+          <div id="mill-boxes-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+          <div id="mill-grand-total-bar" class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm"></div>
         </div>
 
         <!-- Clickable Mill Details Drawer -->
@@ -313,6 +312,7 @@
                 </tr>
               </thead>
               <tbody id="tbody-home-export" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="tfoot-home-export"></tfoot>
             </table>
           </div>
         </div>
@@ -339,6 +339,7 @@
                 </tr>
               </thead>
               <tbody id="tbody-nfpl-export" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="tfoot-nfpl-export"></tfoot>
             </table>
           </div>
         </div>
@@ -365,6 +366,7 @@
                 </tr>
               </thead>
               <tbody id="tbody-local-sstml" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="tfoot-local-sstml"></tfoot>
             </table>
           </div>
         </div>
@@ -476,11 +478,17 @@
                   <th class="py-2.5 px-2 font-semibold text-right">Spindle / Rotor</th>
                   <th class="py-2.5 px-2 font-semibold text-right">Capacity (kg/day)</th>
                   <th class="py-2.5 px-2 font-semibold">Quality / Remarks</th>
-                  <th class="py-2.5 px-3 font-semibold text-right">Action</th>
+                  <th id="th-spin-action" class="hidden py-2.5 px-3 font-semibold text-right">Action</th>
                 </tr>
               </thead>
               <tbody id="tbody-spinning" class="divide-y divide-slate-100"></tbody>
             </table>
+          </div>
+          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex justify-end">
+            <button id="btn-toggle-spin-edit" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-teal-400"></i>
+              <span id="lbl-spin-edit-btn">Customize / Edit</span>
+            </button>
           </div>
         </div>
 
@@ -498,10 +506,16 @@
       <!-- Mode & Presets Bar -->
       <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Unit Toggle -->
-          <div class="inline-flex bg-slate-100 p-1 rounded-xl" id="calc-unit-toggle">
-            <button data-unit="yds" class="unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition">Yards (YDS)</button>
-            <button data-unit="mtr" class="unit-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">Meters (MTR)</button>
+          <!-- Unit Dropdown + Formula Info Icon -->
+          <div class="flex items-center gap-2">
+            <select id="c-unit" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="yds" selected>Yards (YDS)</option>
+              <option value="mtr">Meters (MTR)</option>
+            </select>
+            <button id="btn-formula-info" type="button" title="View Calculation Formulas" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition flex items-center gap-1 text-xs font-semibold">
+              <i data-lucide="info" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Formulas</span>
+            </button>
           </div>
         </div>
 
@@ -527,7 +541,6 @@
               <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                 <i data-lucide="sliders" class="w-4 h-4 text-teal-600"></i> Fabric Construction
               </h3>
-              <span class="text-[11px] font-medium text-slate-400">TEXELATOR-APUV3</span>
             </div>
 
             <div class="flex items-center justify-between gap-3">
@@ -587,8 +600,8 @@
                 <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i> Costing Parameters
               </h3>
               <select id="c-currency" class="calc-in text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none">
+                <option value="USD" selected>USD ($)</option>
                 <option value="BDT">BDT (৳)</option>
-                <option value="USD">USD ($)</option>
               </select>
             </div>
 
@@ -706,6 +719,24 @@
             </div>
           </div>
 
+          <!-- Print / PDF Report Options -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class="font-bold text-slate-700">Print Option:</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                <input type="radio" name="print-calc-mode" value="only_consumption" class="accent-teal-600" />
+                Only Consumption
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                <input type="radio" name="print-calc-mode" value="both" checked class="accent-teal-600" />
+                Both Consumption &amp; Costing
+              </label>
+            </div>
+            <button id="btn-print-calc-pdf" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm shrink-0">
+              <i data-lucide="printer" class="w-4 h-4 text-teal-400"></i> Print / Open PDF
+            </button>
+          </div>
+
           <!-- Saved Calculation History -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -739,12 +770,12 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-teal-600"></i> Excel File Upload &amp; Smart Search
+              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-teal-600"></i> Data Lookup &amp; Smart Search
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">Upload any Excel (.xlsx / .xls / .csv) file and search by GD Number, Construction, Buyer, or any detail to view all matching info in one sheet.</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button data-fav-tab="excel" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition" title="Set Excel Lookup as Start Page">
+            <button data-fav-tab="excel" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition" title="Set Data Lookup as Start Page">
               <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
             </button>
             <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition shadow-sm">
@@ -772,7 +803,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="sm:col-span-2 relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="excel-search-input" type="text" placeholder="Search GD Number, Construction (e.g. 40x40), Buyer, Mill..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <input id="excel-search-input" type="text" autocomplete="off" placeholder="Search GD Number, Construction (e.g. 40x40), Buyer, Mill..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <div id="excel-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-20 max-h-56 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
             </div>
             <select id="excel-sheet-filter" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
               <option value="__ALL__">All Sheets</option>
@@ -781,13 +813,24 @@
         </div>
       </div>
 
+      <!-- Construction -> GD & Stock Quick Summary (when multiple GDs match) -->
+      <div id="excel-const-summary" class="hidden bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-teal-700 text-white flex items-center justify-between">
+          <h3 class="text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4"></i> GD-wise Stock &amp; Status Summary
+          </h3>
+          <span id="excel-const-total-stock" class="text-xs font-bold text-teal-100">Total Stock: 0</span>
+        </div>
+        <div id="excel-const-summary-table" class="overflow-x-auto"></div>
+      </div>
+
       <!-- App-Style GD & Construction Cards -->
       <div id="excel-cards-section" class="hidden space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">GD &amp; Construction Details (App View)</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">GD Profile Cards (App View)</h3>
           <span id="excel-match-count" class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">0 matches</span>
         </div>
-        <div id="excel-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="excel-cards-grid" class="grid grid-cols-1 gap-4"></div>
       </div>
 
       <!-- Similar / Nearby Constructions -->
@@ -818,6 +861,124 @@
         <div id="excel-detail-grid" class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs bg-white"></div>
       </div>
     </section>
+
+    <!-- ==================== TAB 6: OUTSIDE MILL ==================== -->
+    <section id="tab-outside" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="building-2" class="w-5 h-5 text-indigo-600"></i> Outside Mill — Machine &amp; Capacity
+            </h2>
+            <p class="text-xs text-slate-500">Add outside mills one by one (Manual, Excel, CSV, PDF, or Word/Text paste). Click any mill card to view its full machine box.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-fav-tab="outside" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
+            </button>
+            <label class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer flex items-center gap-1.5 transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Excel / PDF
+              <input id="out-file-input" type="file" accept=".xlsx,.xls,.csv,.pdf,.txt" class="hidden" />
+            </label>
+            <button id="btn-out-pdf" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5 text-teal-400"></i> Print
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual Input Form (Mill-wise) -->
+        <form id="form-outside" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-xs">
+          <input id="ow-mill" type="text" placeholder="Mill Name *" required class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold" />
+          <input id="ow-machine" type="text" placeholder="Loom / Machine *" required class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold" />
+          <input id="ow-rs" type="text" placeholder='RS / Width (e.g. 134")' class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold" />
+          <input id="ow-looms" type="number" placeholder="Looms" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold" />
+          <input id="ow-rpm" type="number" placeholder="RPM" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold" />
+          <input id="ow-cap" type="number" placeholder="Cap (Yds/Day)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold" />
+          <input id="ow-remarks" type="text" placeholder="Remarks / Contact" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold" />
+          <button type="submit" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold flex items-center justify-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Mill Row
+          </button>
+        </form>
+
+        <!-- Paste from Word / Excel / PDF -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <textarea id="ow-paste-box" rows="2" placeholder="Or paste machine list from Word / Excel / PDF (Mill, Machine Type, RS, Looms, RPM, Capacity, Remarks)..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:outline-none"></textarea>
+          <button id="btn-ow-parse" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0">Import Pasted Data</button>
+        </div>
+      </div>
+
+      <!-- Mill-Wise Summary Cards (Click any card to open Mill Box) -->
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Outside Mills Directory (Click a Mill to View Details)</h3>
+        <button id="btn-ow-clear" class="text-xs text-rose-600 hover:underline font-semibold">Clear All Mills</button>
+      </div>
+      <div id="outside-mill-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+      <!-- Selected Mill Detail Box -->
+      <div id="outside-mill-detail-box" class="hidden bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-indigo-900 text-white flex items-center justify-between">
+          <h4 id="outside-detail-title" class="text-xs sm:text-sm font-bold">Mill Details</h4>
+          <button id="btn-close-outside-detail" class="text-xs text-indigo-200 hover:text-white font-semibold flex items-center gap-1">
+            <i data-lucide="x" class="w-4 h-4"></i> Close
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-2 px-3 font-bold">#</th>
+                <th class="py-2 px-2 font-bold">Loom / Machine</th>
+                <th class="py-2 px-2 font-bold">RS / Width</th>
+                <th class="py-2 px-2 font-bold text-right">Looms</th>
+                <th class="py-2 px-2 font-bold text-right">RPM</th>
+                <th class="py-2 px-2 font-bold text-right">Cap (Yds/Day)</th>
+                <th class="py-2 px-2 font-bold">Remarks</th>
+                <th class="py-2 px-2"></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-outside-detail" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: LEARNING HUB (EN / বাংলা) ==================== -->
+    <section id="tab-learning" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="graduation-cap" class="w-5 h-5 text-sky-600"></i> Textile Learning &amp; Free Resources
+            </h2>
+            <p class="text-xs text-slate-500">Weaving, Looms, Spinning &amp; Yarn Dyeing guides + your saved free online resources.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-fav-tab="learning" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
+            </button>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl" id="learn-lang-toggle">
+              <button data-lang="en" class="lang-btn px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white">English</button>
+              <button data-lang="bn" class="lang-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">বাংলা</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5" id="learn-cat-pills">
+            <button data-cat="all" class="lcat-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white">All</button>
+            <button data-cat="Weaving" class="lcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Weaving</button>
+            <button data-cat="Looms" class="lcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Looms</button>
+            <button data-cat="Spinning" class="lcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Spinning</button>
+            <button data-cat="Yarn Dyeing" class="lcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Yarn Dyeing</button>
+          </div>
+          <button id="btn-add-learn" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Resource
+          </button>
+        </div>
+      </div>
+
+      <div id="learning-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
   </main>
 
   <!-- Mobile Bottom Navigation -->
@@ -826,18 +987,31 @@
       <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i> Dashboard
     </button>
     <button data-tab="calculator" class="nav-btn flex flex-col items-center py-1 px-3 text-[10px] font-semibold text-slate-500">
-      <i data-lucide="calculator" class="w-5 h-5 mb-0.5"></i> Consumption
+      <i data-lucide="calculator" class="w-5 h-5 mb-0.5"></i> Costing
     </button>
-    <button data-tab="weaving" class="nav-btn flex flex-col items-center py-1 px-3 text-[10px] font-semibold text-slate-500">
-      <i data-lucide="grid" class="w-5 h-5 mb-0.5"></i> Weaving
+    <button data-tab="excel" class="nav-btn flex flex-col items-center py-1 px-3 text-[10px] font-semibold text-slate-500">
+      <i data-lucide="file-spreadsheet" class="w-5 h-5 mb-0.5"></i> Data Lookup
     </button>
-    <button data-tab="spinning" class="nav-btn flex flex-col items-center py-1 px-2 text-[10px] font-semibold text-slate-500">
-      <i data-lucide="disc" class="w-5 h-5 mb-0.5"></i> Spinning
-    </button>
-    <button data-tab="excel" class="nav-btn flex flex-col items-center py-1 px-2 text-[10px] font-semibold text-slate-500">
-      <i data-lucide="file-spreadsheet" class="w-5 h-5 mb-0.5"></i> Excel
+    <button id="btn-mobile-more" type="button" class="flex flex-col items-center py-1 px-3 text-[10px] font-semibold text-slate-500">
+      <i data-lucide="menu" class="w-5 h-5 mb-0.5"></i> More
     </button>
   </nav>
+
+  <!-- Mobile More Drawer -->
+  <div id="mobile-more-menu" class="hidden md:hidden fixed bottom-16 right-3 left-3 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 z-40 grid grid-cols-2 gap-2">
+    <button data-tab="weaving" class="nav-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-left text-xs font-bold text-slate-800 flex items-center gap-2">
+      <i data-lucide="grid" class="w-4 h-4 text-teal-600"></i> Weaving &amp; Looms
+    </button>
+    <button data-tab="spinning" class="nav-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-left text-xs font-bold text-slate-800 flex items-center gap-2">
+      <i data-lucide="disc" class="w-4 h-4 text-amber-600"></i> Spinning
+    </button>
+    <button data-tab="outside" class="nav-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-left text-xs font-bold text-slate-800 flex items-center gap-2">
+      <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i> Outside Mill
+    </button>
+    <button data-tab="learning" class="nav-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-left text-xs font-bold text-slate-800 flex items-center gap-2">
+      <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-600"></i> Learning Hub
+    </button>
+  </div>
 
   <!-- ==================== MODALS ==================== -->
   <!-- Modal: Add / Edit Spinning Mill -->
@@ -1076,6 +1250,55 @@
     </div>
   </div>
 
+  <!-- Modal: Calculation Formulas Reference -->
+  <div id="modal-formula-info" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="info" class="w-4 h-4 text-sky-600"></i> Calculation Formulas (Texelator)
+        </h3>
+        <button data-close="modal-formula-info" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-2 text-xs text-slate-700">
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-900">Total Ends:</strong> EPI &times; Greige Width</div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-900">Reed Space (RS):</strong> ((EPI &times; Greige Width) / (EPI - 4)) + 3.5</div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-900">Reed Count:</strong> (Reed Space &times; 2) / 3</div>
+        <div class="p-2.5 rounded-xl bg-teal-50/70 border border-teal-100"><strong class="text-teal-900">Warp Consumption (kg):</strong> ((Total Ends + 50) / 840 / Warp Ne &times; (1 + Warp%) / 2.2046) &times; Qty <span class="text-[10px] text-slate-500 block mt-0.5">(Uses 768.09 instead of 840 when unit is Meters)</span></div>
+        <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100"><strong class="text-sky-900">Weft Consumption (kg):</strong> ((RS &times; PPI) / 840 / Weft Ne &times; (1 + Weft%) / 2.2046) &times; Qty</div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-900">Greige GSM:</strong> 25.537 &times; ((EPI / Warp &times; (1 + Warp%/100)) + (PPI / Weft &times; (1 + Weft%/100)))</div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-900">Finish GSM:</strong> Greige GSM &times; 1.07</div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-900">Yards / KG:</strong> 1 / (Warp Cons per yd + Weft Cons per yd)</div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong class="text-slate-900">Cover Factor:</strong> (EPI / &radic;Warp) + (PPI / &radic;Weft) - ((EPI / &radic;Warp) &times; (PPI / &radic;Weft)) / 28</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Learning Resource -->
+  <div id="modal-learn" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-sm font-bold text-slate-900">Add Textile Resource / Note</h3>
+        <button data-close="modal-learn" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-learn" class="space-y-2.5 text-xs">
+        <input id="lr-title" type="text" placeholder="Topic / Resource Title" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold" />
+        <select id="lr-cat" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold">
+          <option value="Weaving">Weaving</option>
+          <option value="Looms">Looms</option>
+          <option value="Spinning">Spinning</option>
+          <option value="Yarn Dyeing">Yarn Dyeing</option>
+        </select>
+        <input id="lr-url" type="url" placeholder="Free Resource URL (optional, https://...)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        <textarea id="lr-note-en" rows="2" placeholder="Summary / Notes (English)" class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+        <textarea id="lr-note-bn" rows="2" placeholder="বাংলায় নোট (ঐচ্ছিক)" class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close="modal-learn" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">Save Resource</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
@@ -1178,12 +1401,24 @@
       ],
       favoriteTab: 'dashboard',
       formulaConfig: { warpEnds: 50, rsExtra: 3.5, rsEpiOff: 4, lbsKg: 2.2046, ydsDiv: 840, mtrDiv: 768.09, gsmConst: 25.537, finishMult: 1.07 },
+      outsideWeaving: [],
+      learningItems: [
+        { id: 'lr1', cat: 'Weaving', titleEn: 'Direct & Sectional Warping Calculations', titleBn: 'ডাইরেক্ট ও সেকশনাল ওয়ার্পিং ক্যালকুলেশন', noteEn: 'Warping transfers parallel warp ends from cones to a beam before sizing. Total Ends = EPI × Width; No. of Beams = Total Ends / Creel Capacity (typically 500–656 ends).', noteBn: 'সাইজিংয়ের আগে কোন থেকে সমান্তরাল সুতা বিমে নেওয়াই ওয়ার্পিং। Total Ends = EPI × Width এবং বিম সংখ্যা = Total Ends / ক্রিল ক্যাপাসিটি।', source: 'Textile Learner', url: 'https://textilelearner.net/warping-calculation/' },
+        { id: 'lr2', cat: 'Weaving', titleEn: 'Techniques of Warp Yarn Sizing', titleBn: 'ওয়ার্প ইয়ার্ন সাইজিং টেকনিক ও গুরুত্ব', noteEn: 'Sizing applies a protective polymer/starch coating to warp yarns to lay down protruding fibers and resist abrasion on high-speed looms (up to 700+ RPM), cutting warp breakage.', noteBn: 'হাই-স্পিড লুমে সুতার ঘর্ষণ ও ব্রেকাজ কমাতে সাইজিংয়ের মাধ্যমে ওয়ার্প সুতায় স্টার্চ/পলিমারের প্রলেপ দেওয়া হয়, যা প্রোডাক্টিভিটি বাড়ায়।', source: 'Textile Learner', url: 'https://textilelearner.net/techniques-of-warp-yarn-sizing/' },
+        { id: 'lr3', cat: 'Looms', titleEn: 'Air-Jet Loom Working Principle & Profiled Reed', titleBn: 'এয়ার-জেট লুমের কার্যপ্রণালী ও প্রোফাইলড রিড', noteEn: 'Air-jet looms propel weft yarn across the shed using compressed air via main and relay nozzles with a profiled reed—offering low noise, fewer moving parts, and high RPM.', noteBn: 'এয়ার-জেট লুম প্রোফাইলড রিড ও মেইন/সাব-নজলের এয়ার জেট দিয়ে ওয়েফট প্রবেশ করায়; এতে শব্দ ও যান্ত্রিক ক্ষয় কম এবং গতি অনেক বেশি।', source: 'Textile Learner', url: 'https://textilelearner.net/air-jet-loom-working-principle-data-processing-advantages/' },
+        { id: 'lr4', cat: 'Looms', titleEn: 'Projectile Loom Mechanism for Heavy & Wide Fabrics', titleBn: 'প্রজেক্টাইল লুমের মেকানিজম ও ভারী ফ্যাব্রিক', noteEn: 'A steel gripper projectile (<40 g) fired by a torsion bar carries weft up to 50 m/s through guide teeth with tucked-in selvedges—ideal for wide, heavy, or dense fabrics at ~1.3 kWh/kg.', noteBn: 'টর্শন বারের সাহায্যে স্টিলের প্রজেক্টাইল ওয়েফট নিয়ে শেড পার হয় এবং টাক-ইন সেলভেজ তৈরি করে; চওড়া ও ভারী কাপড়ের জন্য এটি খুবই কার্যকর।', source: 'Textile School', url: 'https://www.textileschool.com/10460/projectile-loom-technology-for-heavy-fabrics-mechanisms-and-advancements/' },
+        { id: 'lr5', cat: 'Spinning', titleEn: 'Open-End Rotor Spinning Overview', titleBn: 'ওপেন-এন্ড রোটর স্পিনিং পরিচিতি', noteEn: 'Rotor spinning produces yarn 6–8× faster than ring spinning without spindles, ideal for medium-to-coarse cotton counts (Ne 5–40) used in denim, towels, and sheeting.', noteBn: 'রোটর স্পিনিং রিং ফ্রেমের চেয়ে ৬–৮ গুণ দ্রুত সুতা তৈরি করে; ডেনিম, টাওয়েল ও শিটিংয়ের Ne ৫–৪০ কাউন্টের জন্য এটি দারুণ উপযোগী।', source: 'Textile Learner', url: 'https://textilelearner.net/an-overview-of-open-end-rotor-spinning/' },
+        { id: 'lr6', cat: 'Spinning', titleEn: 'Open-End Rotor vs. Ring Spinning Quality', titleBn: 'ওপেন-এন্ড রোটর বনাম রিং স্পিনিং মান ও খরচ', noteEn: 'Rotor spinning skips the roving stage (practical range Ne 6–30) with lower cost and uniform bulk, whereas Ring spinning delivers superior strength and fineness for high-speed weaving.', noteBn: 'রোটর স্পিনিংয়ে রোভিং ধাপ লাগে না এবং খরচ কম হয়; অন্যদিকে হাই-স্পিড উইভিংয়ের জন্য বেশি শক্তি ও সূক্ষ্মতার ক্ষেত্রে রিং সুতা সেরা।', source: 'iFactory AI', url: 'https://ifactoryapp.com/industries/textile-manufacturing/open-end-rotor-spinning-vs-ring-cost-quality-comparison' },
+        { id: 'lr7', cat: 'Yarn Dyeing', titleEn: 'Methods of Yarn Dyeing (Package, Hank, Space)', titleBn: 'ইয়ার্ন ডাইংয়ের পদ্ধতি (প্যাকেজ, হ্যাংক, স্পেস)', noteEn: 'Yarn dyeing colors yarn before weaving for stripe/check and yarn-dyed fabrics. Package dyeing circulates dye radially through perforated cones (500 g–2 kg) for uniform penetration.', noteBn: 'স্ট্রাইপ, চেক ও ইয়ার্ন-ডাইড কাপড়ের জন্য বুননের আগেই প্যাকেজ বা হ্যাংক পদ্ধতিতে সুতা ডাইং করা হয়, যা সুতার ভেতর পর্যন্ত রঙ পৌঁছে দেয়।', source: 'Textile Learner', url: 'https://textilelearner.net/flow-chart-of-yarn-dyeing/' },
+        { id: 'lr8', cat: 'Yarn Dyeing', titleEn: 'Package Dyeing Machine Working Principle', titleBn: 'প্যাকেজ ডাইং মেশিনের কার্যপ্রণালী', noteEn: 'Dye liquor is pumped radially through perforated cones in vertical or horizontal vessels until full exhaustion, followed by centrifuge hydro-extraction and RF/IR drying.', noteBn: 'প্যাকেজ ডাইংয়ে ছিদ্রযুক্ত কোনের ভেতর দিয়ে ডাই লিকার প্রবাহিত করে রঙ পাকা করা হয়, এরপর হাইড্রো-এক্সট্রাকশন ও ড্রায়িং করা হয়।', source: 'Textile Learner', url: 'https://textilelearner.net/package-dyeing-machine-types-working-principle-and-advantages/' }
+      ],
       calcLogs: []
     };
 
     const STORAGE_KEY = 'noman_weaving_app_v1';
     let state = loadState();
     let calcUnit = 'yds';
+    let spinningEditMode = false;
     let wefts = [{ count: '', ratio: '1', price: '' }];
     let chartDivision = null;
     let chartMills = null;
@@ -1279,10 +1514,13 @@
       const supYds = homeSimYds + totals.nfpl.yds + totals.local.yds;
 
       const supRows = [
-        { name: `Part 1: Home Export (${homeAlloc} Looms)`, looms: homeAlloc, share: totals.home.looms ? (homeAlloc / totals.home.looms * 100) : 0, rpm: totals.home.avgRpm, yds: homeSimYds },
-        { name: 'Part 2A: NFPL Export (Full)', looms: totals.nfpl.looms, share: 100, rpm: totals.nfpl.avgRpm, yds: totals.nfpl.yds },
-        { name: 'Part 2B: Local — SSTML (Full)', looms: totals.local.looms, share: 100, rpm: totals.local.avgRpm, yds: totals.local.yds }
+        { name: `Part 1: Home Export (${homeAlloc} Looms)`, looms: homeAlloc, share: totals.home.looms ? (homeAlloc / totals.home.looms * 100) : 0, rpm: totals.home.avgRpm, eff: totals.home.avgEff, yds: homeSimYds },
+        { name: 'Part 2A: NFPL Export (Full)', looms: totals.nfpl.looms, share: 100, rpm: totals.nfpl.avgRpm, eff: totals.nfpl.avgEff, yds: totals.nfpl.yds },
+        { name: 'Part 2B: Local (Full)', looms: totals.local.looms, share: 100, rpm: totals.local.avgRpm, eff: totals.local.avgEff, yds: totals.local.yds }
       ];
+      const supDenom = supLooms || 1;
+      const supAvgRpm = supRows.reduce((s, r) => s + (r.looms * r.rpm), 0) / supDenom;
+      const supAvgEff = supRows.reduce((s, r) => s + (r.looms * r.eff), 0) / supDenom;
 
       const tbody = document.getElementById('supervised-tbody');
       tbody.innerHTML = supRows.map(r => `
@@ -1291,6 +1529,7 @@
           <td class="py-2.5 px-2 text-right font-bold">${fmt(r.looms)}</td>
           <td class="py-2.5 px-2 text-right text-slate-500">${fmt(r.share, 1)}%</td>
           <td class="py-2.5 px-2 text-right text-slate-600">${fmt(r.rpm, 0)}</td>
+          <td class="py-2.5 px-2 text-right text-slate-600">${fmt(r.eff, 1)}%</td>
           <td class="py-2.5 px-2 text-right font-bold text-teal-700">${fmt(r.yds)}</td>
           <td class="py-2.5 pl-2 text-right text-slate-600">${fmt(r.yds * 30)}</td>
         </tr>
@@ -1299,7 +1538,8 @@
           <td class="py-2.5 px-2 rounded-l-lg">TOTAL SUPERVISED (${grandLooms ? fmt(supLooms / grandLooms * 100, 1) : 0}% Looms)</td>
           <td class="py-2.5 px-2 text-right">${fmt(supLooms)}</td>
           <td class="py-2.5 px-2 text-right text-teal-300">${grandYds ? fmt(supYds / grandYds * 100, 1) : 0}% Prod</td>
-          <td class="py-2.5 px-2 text-right">—</td>
+          <td class="py-2.5 px-2 text-right">${fmt(supAvgRpm, 0)}</td>
+          <td class="py-2.5 px-2 text-right">${fmt(supAvgEff, 1)}%</td>
           <td class="py-2.5 px-2 text-right text-teal-300">${fmt(supYds)}</td>
           <td class="py-2.5 px-2 text-right rounded-r-lg">${fmt(supYds * 30)}</td>
         </tr>
@@ -1314,7 +1554,7 @@
       chartDivision = new Chart(ctx1, {
         type: 'doughnut',
         data: {
-          labels: ['Home Export', 'NFPL Export', 'Local (SSTML)'],
+          labels: ['Home Export', 'NFPL Export', 'Local'],
           datasets: [{
             data: [totals.home.yds, totals.nfpl.yds, totals.local.yds],
             backgroundColor: ['#0d9488', '#0284c7', '#f59e0b'],
@@ -1366,48 +1606,120 @@
 
       // Mill-wise Consolidated Summary
       const mills = {};
-      const addMillRows = (arr, isHome, divLabel) => {
+      const addMillRows = (arr, isHome, divLabel, isNarrow) => {
         arr.forEach(r => {
           const m = r.mill || 'OTHER';
-          if (!mills[m]) mills[m] = { mill: m, looms: 0, yds: 0, wRpm: 0, wEff: 0, rows: [] };
+          if (!mills[m]) mills[m] = { mill: m, wider: 0, narrow: 0, looms: 0, yds: 0, wRpm: 0, wEff: 0, rows: [] };
           const p = calcRowProd(r, isHome);
           const l = Number(r.looms) || 0;
+          const wCount = isNarrow ? 0 : l;
+          const nCount = isNarrow ? l : 0;
+          mills[m].wider += wCount;
+          mills[m].narrow += nCount;
           mills[m].looms += l;
           mills[m].yds += p.totalYds;
           mills[m].wRpm += l * (Number(r.rpm) || 0);
           mills[m].wEff += l * (Number(r.eff) || 0);
-          mills[m].rows.push({ ...r, divLabel, prodYds: p.totalYds });
+          mills[m].rows.push({ ...r, divLabel, widerCount: wCount, narrowCount: nCount, prodYds: p.totalYds });
         });
       };
-      addMillRows(state.homeExport, true, 'Home Export');
-      addMillRows(state.nfplExport, false, 'NFPL Export');
-      addMillRows(state.localSstml, false, 'Local (SSTML)');
+      addMillRows(state.homeExport, true, 'Home Export', false);
+      addMillRows(state.nfplExport, false, 'NFPL Export', true);
+      addMillRows(state.localSstml, false, 'Local', false);
 
-      let totalAllLooms = 0, totalAllYds = 0;
-      const millRowsHtml = Object.values(mills).map(m => {
-        totalAllLooms += m.looms;
-        totalAllYds += m.yds;
+      let gtWider = 0, gtNarrow = 0, gtLooms = 0, gtYds = 0, gtWRpm = 0, gtWEff = 0;
+      const millBoxesHtml = Object.values(mills).map(m => {
+        gtWider += m.wider;
+        gtNarrow += m.narrow;
+        gtLooms += m.looms;
+        gtYds += m.yds;
+        gtWRpm += m.wRpm;
+        gtWEff += m.wEff;
         const avgRpm = m.looms ? m.wRpm / m.looms : 0;
         const avgEff = m.looms ? m.wEff / m.looms : 0;
         return `
-          <tr data-mill-click="${m.mill}" class="hover:bg-teal-50/60 cursor-pointer transition">
-            <td class="py-2.5 px-3 font-extrabold text-slate-900">${m.mill}</td>
-            <td class="py-2.5 px-2 text-right font-bold">${fmt(m.looms)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(avgRpm, 0)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(avgEff, 1)}%</td>
-            <td class="py-2.5 px-2 text-right font-extrabold text-teal-700">${fmt(m.yds)}</td>
-            <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">View Details</span></td>
-          </tr>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+            <div>
+              <div data-mill-click="${m.mill}" class="px-4 py-2.5 bg-slate-900 text-white flex items-center justify-between cursor-pointer hover:bg-slate-800 transition">
+                <span class="text-xs sm:text-sm font-extrabold">${m.mill}</span>
+                <span class="text-[11px] font-bold text-teal-300">${fmt(m.looms)} Looms • ${fmt(m.yds)} yds/day</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th class="py-1.5 px-2.5 font-semibold">Loom Category</th>
+                      <th class="py-1.5 px-1.5 font-semibold">RS</th>
+                      <th class="py-1.5 px-1.5 font-semibold text-right">Wider</th>
+                      <th class="py-1.5 px-1.5 font-semibold text-right">Narrow</th>
+                      <th class="py-1.5 px-1.5 font-bold text-right bg-teal-50 text-teal-900">Total</th>
+                      <th class="py-1.5 px-1.5 font-semibold text-right">RPM</th>
+                      <th class="py-1.5 px-1.5 font-semibold text-right">Eff%</th>
+                      <th class="py-1.5 px-2.5 font-semibold text-right">Yds/Day</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${m.rows.map(r => `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-1.5 px-2.5 font-semibold text-slate-800">${r.type} <span class="text-[10px] text-slate-400">(${r.divLabel.replace(' Export', '')})</span></td>
+                        <td class="py-1.5 px-1.5 text-slate-600">${r.rs}</td>
+                        <td class="py-1.5 px-1.5 text-right">${r.widerCount || '—'}</td>
+                        <td class="py-1.5 px-1.5 text-right">${r.narrowCount || '—'}</td>
+                        <td class="py-1.5 px-1.5 text-right font-extrabold bg-teal-50/70 text-teal-900">${fmt(r.looms)}</td>
+                        <td class="py-1.5 px-1.5 text-right">${r.rpm}</td>
+                        <td class="py-1.5 px-1.5 text-right">${r.eff}%</td>
+                        <td class="py-1.5 px-2.5 text-right font-bold text-teal-700">${fmt(r.prodYds)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                  <tfoot>
+                    <tr class="bg-teal-100/70 border-t border-teal-200 text-teal-950 font-extrabold">
+                      <td colspan="2" class="py-2 px-2.5">SUBTOTAL (${m.mill})</td>
+                      <td class="py-2 px-1.5 text-right">${fmt(m.wider)}</td>
+                      <td class="py-2 px-1.5 text-right">${fmt(m.narrow)}</td>
+                      <td class="py-2 px-1.5 text-right bg-teal-600 text-white">${fmt(m.looms)}</td>
+                      <td class="py-2 px-1.5 text-right">${fmt(avgRpm, 0)}</td>
+                      <td class="py-2 px-1.5 text-right">${fmt(avgEff, 1)}%</td>
+                      <td class="py-2 px-2.5 text-right text-teal-900">${fmt(m.yds)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
         `;
       }).join('');
-      document.getElementById('tbody-mill-summary').innerHTML = millRowsHtml;
-      document.getElementById('badge-all-mills-total').textContent = `${fmt(totalAllLooms)} Looms • ${fmt(totalAllYds)} yds/day`;
+      document.getElementById('mill-boxes-container').innerHTML = millBoxesHtml;
+      document.getElementById('badge-all-mills-total').textContent = `${fmt(gtLooms)} Looms • ${fmt(gtYds)} yds/day`;
+      const gtAvgRpm = gtLooms ? gtWRpm / gtLooms : 0;
+      const gtAvgEff = gtLooms ? gtWEff / gtLooms : 0;
+      document.getElementById('mill-grand-total-bar').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="font-extrabold text-sm tracking-tight">GRAND TOTAL (ALL CL 1&amp;3 MILLS)</div>
+          <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+            <span>Wider: <strong>${fmt(gtWider)}</strong></span>
+            <span>Narrow: <strong>${fmt(gtNarrow)}</strong></span>
+            <span class="px-3 py-1 rounded-lg bg-teal-500 text-slate-950 font-extrabold">Total Looms: ${fmt(gtLooms)}</span>
+            <span>Avg RPM: <strong>${fmt(gtAvgRpm, 0)}</strong></span>
+            <span>Avg Eff: <strong>${fmt(gtAvgEff, 1)}%</strong></span>
+            <span class="text-teal-300 font-extrabold">Prod: ${fmt(gtYds)} yds/day</span>
+          </div>
+        </div>
+      `;
       window._millMapCache = mills;
 
-      const renderEditableTable = (arr, tbodyId, isHome, groupKey) => {
+      const renderEditableTable = (arr, tbodyId, tfootId, grandLabel, isHome, groupKey) => {
         const filtered = arr.filter(r => `${r.mill} ${r.type} ${r.rs} ${r.remarks}`.toLowerCase().includes(q));
+        let fLooms = 0, fYds = 0, fMtr = 0, fWRpm = 0, fWPick = 0, fWEff = 0;
         document.getElementById(tbodyId).innerHTML = filtered.map(r => {
+          const l = Number(r.looms) || 0;
           const p = calcRowProd(r, isHome);
+          fLooms += l;
+          fYds += p.totalYds;
+          fMtr += (p.totalMtr || 0);
+          fWRpm += l * (Number(r.rpm) || 0);
+          fWPick += l * (Number(r.pick) || 0);
+          fWEff += l * (Number(r.eff) || 0);
           return `
             <tr class="hover:bg-slate-50">
               <td class="py-2 px-3 font-bold text-slate-900">${r.mill}</td>
@@ -1422,11 +1734,23 @@
             </tr>
           `;
         }).join('');
+        const denom = fLooms || 1;
+        document.getElementById(tfootId).innerHTML = `
+          <tr class="bg-slate-900 text-white font-extrabold text-xs">
+            <td colspan="3" class="py-2.5 px-3">${grandLabel}</td>
+            <td class="py-2.5 px-2 text-center">${fmt(fLooms)}</td>
+            <td class="py-2.5 px-2 text-center">${fmt(fWRpm / denom, 0)}</td>
+            <td class="py-2.5 px-2 text-center">${fmt(fWPick / denom, 1)}</td>
+            <td class="py-2.5 px-2 text-center">${fmt(fWEff / denom, 1)}%</td>
+            <td class="py-2.5 px-2 text-right">${isHome ? fmt(fMtr) : fmt(fYds / denom, 1)}</td>
+            <td class="py-2.5 px-3 text-right text-teal-300">${fmt(fYds)}</td>
+          </tr>
+        `;
       };
 
-      renderEditableTable(state.homeExport, 'tbody-home-export', true, 'homeExport');
-      renderEditableTable(state.nfplExport, 'tbody-nfpl-export', false, 'nfplExport');
-      renderEditableTable(state.localSstml, 'tbody-local-sstml', false, 'localSstml');
+      renderEditableTable(state.homeExport, 'tbody-home-export', 'tfoot-home-export', 'GRAND TOTAL (HOME EXPORT)', true, 'homeExport');
+      renderEditableTable(state.nfplExport, 'tbody-nfpl-export', 'tfoot-nfpl-export', 'GRAND TOTAL (NFPL EXPORT)', false, 'nfplExport');
+      renderEditableTable(state.localSstml, 'tbody-local-sstml', 'tfoot-local-sstml', 'GRAND TOTAL (LOCAL)', false, 'localSstml');
 
       // CL 1&3 Details
       const cl13 = state.cl13Details.filter(r => `${r.mill} ${r.name} ${r.type} ${r.rs} ${r.quality}`.toLowerCase().includes(q));
@@ -1481,7 +1805,9 @@
       document.getElementById('spin-kpi-all-kg').textContent = fmt(allKg);
       document.getElementById('spin-count-badge').textContent = `${state.spinning.length} Units`;
 
-      document.getElementById('tbody-spinning').innerHTML = state.spinning.map(r => `
+      const cl13Rows = state.spinning.filter(r => String(r.cl) === '1' || String(r.cl) === '3');
+      const cl2Rows = state.spinning.filter(r => String(r.cl) !== '1' && String(r.cl) !== '3');
+      const renderSpinRow = r => `
         <tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-semibold">CL ${r.cl}</td>
           <td class="py-2.5 px-2 font-bold text-slate-900">${r.mill}</td>
@@ -1489,12 +1815,39 @@
           <td class="py-2.5 px-2 text-right font-semibold">${fmt(r.spindle)}</td>
           <td class="py-2.5 px-2 text-right font-extrabold text-teal-700">${fmt(r.cap)}</td>
           <td class="py-2.5 px-2 text-slate-500">${r.remarks || '—'}</td>
-          <td class="py-2.5 px-3 text-right">
+          <td class="${spinningEditMode ? '' : 'hidden '}py-2.5 px-3 text-right whitespace-nowrap">
             <button data-edit-spin="${r.id}" class="text-sky-600 hover:underline font-semibold mr-2">Edit</button>
             <button data-del-spin="${r.id}" class="text-rose-600 hover:underline font-semibold">Del</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      const cl2Sp = cl2Rows.reduce((s, r) => s + (Number(r.spindle) || 0), 0);
+      const cl2Kg = cl2Rows.reduce((s, r) => s + (Number(r.cap) || 0), 0);
+
+      document.getElementById('tbody-spinning').innerHTML = `
+        <tr class="bg-slate-100 text-slate-700 font-bold"><td colspan="${spinningEditMode ? 7 : 6}" class="py-1.5 px-3 text-[11px] uppercase tracking-wider">Cluster 1 &amp; 3 Spinning Mills</td></tr>
+        ${cl13Rows.map(renderSpinRow).join('')}
+        <tr class="bg-teal-900 text-white font-extrabold">
+          <td colspan="3" class="py-2.5 px-3">GRAND TOTAL (CLUSTER 1 &amp; 3)</td>
+          <td class="py-2.5 px-2 text-right">${fmt(cl13Sp)}</td>
+          <td class="py-2.5 px-2 text-right text-teal-300">${fmt(cl13Kg)}</td>
+          <td colspan="2" class="py-2.5 px-3 text-[11px] text-teal-200">kg / day</td>
+        </tr>
+        <tr class="bg-slate-100 text-slate-700 font-bold"><td colspan="${spinningEditMode ? 7 : 6}" class="py-1.5 px-3 text-[11px] uppercase tracking-wider">Cluster 2 / Other Spinning Mills</td></tr>
+        ${cl2Rows.map(renderSpinRow).join('')}
+        <tr class="bg-amber-900 text-white font-extrabold">
+          <td colspan="3" class="py-2.5 px-3">GRAND TOTAL (CLUSTER 2)</td>
+          <td class="py-2.5 px-2 text-right">${fmt(cl2Sp)}</td>
+          <td class="py-2.5 px-2 text-right text-amber-300">${fmt(cl2Kg)}</td>
+          <td colspan="2" class="py-2.5 px-3 text-[11px] text-amber-200">kg / day</td>
+        </tr>
+        <tr class="bg-slate-900 text-white font-extrabold">
+          <td colspan="3" class="py-2.5 px-3">ALL CLUSTERS GRAND TOTAL</td>
+          <td class="py-2.5 px-2 text-right">${fmt(allSp)}</td>
+          <td class="py-2.5 px-2 text-right text-teal-300">${fmt(allKg)}</td>
+          <td colspan="2" class="py-2.5 px-3 text-[11px] text-slate-300">kg / day</td>
+        </tr>
+      `;
 
       const ctx = document.getElementById('chart-spinning').getContext('2d');
       if (chartSpinning) chartSpinning.destroy();
@@ -1556,7 +1909,7 @@
           <label for="c-weft-price-${idx}" class="text-xs font-semibold ${idx > 0 ? 'text-indigo-700' : 'text-slate-700'} w-40 shrink-0">
             ${multi ? `Weft ${idx + 1} Price / kg` : 'Weft Yarn Price / kg'}
           </label>
-          <input id="c-weft-price-${idx}" data-weft-idx="${idx}" data-weft-field="price" type="number" step="0.01" value="${w.price}" placeholder="Optional price" class="calc-in weft-dyn-in w-full px-3 py-1.5 rounded-xl border ${idx > 0 ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-slate-50'} text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="c-weft-price-${idx}" data-weft-idx="${idx}" data-weft-field="price" type="number" step="0.01" value="${w.price}" placeholder="Enter price" class="calc-in weft-dyn-in w-full px-3 py-1.5 rounded-xl border ${idx > 0 ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-slate-50'} text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
       `).join('');
 
@@ -1786,6 +2139,133 @@
       }
     }
 
+    function printCalcPDF() {
+      const summary = runCalculator();
+      if (!summary.valid) {
+        showToast('Please enter Warp, Weft, EPI, PPI & Width first');
+        return;
+      }
+      const modeEl = document.querySelector('input[name="print-calc-mode"]:checked');
+      const mode = modeEl ? modeEl.value : 'both';
+
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+        const title = mode === 'only_consumption' ? 'CONSUMPTION REPORT' : 'CONSUMPTION & COSTING';
+
+        // Ink-saving clean light header
+        doc.setFillColor(241, 245, 249);
+        doc.rect(40, 28, 515, 36, 'F');
+        doc.setDrawColor(13, 148, 136);
+        doc.setLineWidth(1.5);
+        doc.line(40, 64, 555, 64);
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(15);
+        doc.setFont(undefined, 'bold');
+        doc.text(title, 52, 51);
+        doc.setFont(undefined, 'normal');
+
+        const warpVal = document.getElementById('c-warp').value;
+        const weftStr = wefts.map((w, i) => wefts.length > 1 ? `W${i+1}: ${w.count} (R:${w.ratio})` : w.count).join(', ');
+        const epiVal = document.getElementById('c-epi').value;
+        const ppiVal = document.getElementById('c-ppi').value;
+        const widthVal = document.getElementById('c-width').value;
+        const warpPctVal = document.getElementById('c-warp-pct').value || '13';
+        const weftPctVal = document.getElementById('c-weft-pct').value || '2';
+
+        doc.autoTable({
+          startY: 78,
+          head: [['Fabric Construction', 'Details']],
+          body: [
+            ['Construction', `${warpVal} x ${weftStr} / ${epiVal} x ${ppiVal}`],
+            ['Width (Inch)', `${widthVal}"`],
+            ['Quantity', summary.qty],
+            ['Warp / Weft Allowance', `${warpPctVal}% / ${weftPctVal}%`]
+          ],
+          theme: 'grid',
+          styles: { fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+          headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [153, 246, 228], lineWidth: 0.7 },
+          columnStyles: { 0: { fontStyle: 'bold', cellWidth: 220 } }
+        });
+
+        doc.autoTable({
+          startY: doc.lastAutoTable.finalY + 14,
+          head: [['Yarn Consumption Summary', 'Per Unit', 'Total Required']],
+          body: [
+            ['Warp Consumption', document.getElementById('res-warp-per').textContent, document.getElementById('res-warp-total').textContent],
+            ['Weft Consumption', document.getElementById('res-weft-per').textContent, document.getElementById('res-weft-total').textContent],
+            ['Total Yarn Requirement', document.getElementById('res-total-per').textContent, document.getElementById('res-total-cons').textContent]
+          ],
+          theme: 'grid',
+          styles: { fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+          headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [203, 213, 225], lineWidth: 0.7 },
+          columnStyles: { 0: { fontStyle: 'bold', cellWidth: 220 } }
+        });
+
+        if (mode === 'both') {
+          doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 14,
+            head: [['Greige Fabric Costing Summary', 'Per Unit Cost']],
+            body: [
+              ['Yarn Cost', document.getElementById('res-yarn-cost-per').textContent],
+              ['Weaving Charge', document.getElementById('res-weave-cost-per').textContent],
+              ['Total Greige Fabric Cost', document.getElementById('res-greige-cost-per').textContent]
+            ],
+            theme: 'grid',
+            styles: { fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+            headStyles: { fillColor: [236, 253, 245], textColor: [6, 78, 59], fontStyle: 'bold', lineColor: [167, 243, 208], lineWidth: 0.7 },
+            columnStyles: { 0: { fontStyle: 'bold', cellWidth: 220 } }
+          });
+        }
+
+        // Flush-Right Signature Block aligned cleanly to right margin (x = 555)
+        const sigY = Math.max(doc.lastAutoTable.finalY + 42, 725);
+        const rx = 555;
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'bold');
+        const txtW = doc.getTextWidth('Texelator');
+        const lx = rx - txtW - 24;
+        const ly = sigY;
+
+        doc.setDrawColor(13, 148, 136);
+        doc.setLineWidth(1.2);
+        doc.roundedRect(lx, ly, 18, 18, 4, 4, 'S');
+        doc.setDrawColor(2, 132, 199);
+        doc.setLineWidth(1.2);
+        doc.line(lx + 3.5, ly + 5.5, lx + 14.5, ly + 5.5);
+        doc.line(lx + 3.5, ly + 9, lx + 10, ly + 9);
+        doc.line(lx + 3.5, ly + 12.5, lx + 9, ly + 12.5);
+        doc.setDrawColor(13, 148, 136);
+        doc.line(lx + 6.5, ly + 3.5, lx + 6.5, ly + 14.5);
+        doc.line(lx + 10, ly + 3.5, lx + 10, ly + 11);
+        doc.setFillColor(13, 148, 136);
+        doc.roundedRect(lx + 10, ly + 10, 6.5, 6.5, 1.5, 1.5, 'F');
+        doc.setDrawColor(255, 255, 255);
+        doc.setLineWidth(0.9);
+        doc.line(lx + 11.6, ly + 13.25, lx + 14.9, ly + 13.25);
+        doc.line(lx + 13.25, ly + 11.6, lx + 13.25, ly + 14.9);
+
+        doc.setTextColor(15, 23, 42);
+        doc.text('Texelator', rx, ly + 13, { align: 'right' });
+        doc.setDrawColor(148, 163, 184);
+        doc.setLineWidth(0.6);
+        doc.line(rx - 125, ly + 24, rx, ly + 24);
+        doc.setFont(undefined, 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text('Date: ' + new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), rx, ly + 36, { align: 'right' });
+
+        const blobUrl = doc.output('bloburl');
+        const win = window.open(blobUrl, '_blank');
+        if (!win) {
+          doc.save(mode === 'only_consumption' ? 'Consumption_Report.pdf' : 'Consumption_and_Costing.pdf');
+        }
+        showToast('PDF ready');
+      } else {
+        window.print();
+      }
+    }
+
     // ==================== UNIT CONVERTER ====================
     function runConverter() {
       const v = Number(document.getElementById('conv-val').value) || 0;
@@ -1833,6 +2313,11 @@
       if (tabName === 'spinning') renderSpinning();
       if (tabName === 'calculator') { runCalculator(); renderCalcLogs(); }
       if (tabName === 'excel') renderExcelLookup();
+      if (tabName === 'outside') renderOutsideWeaving();
+      if (tabName === 'learning') renderLearningHub();
+      const dSel = document.getElementById('dash-section-select'); if (dSel) dSel.value = tabName;
+      document.getElementById('desktop-more-menu').classList.add('hidden');
+      document.getElementById('mobile-more-menu').classList.add('hidden');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1921,16 +2406,12 @@
         }
       });
 
-      document.querySelectorAll('.unit-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          calcUnit = btn.dataset.unit;
-          document.querySelectorAll('.unit-btn').forEach(b => {
-            b.className = b.dataset.unit === calcUnit
-              ? 'unit-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white transition'
-              : 'unit-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
-          });
-          runCalculator();
-        });
+      document.getElementById('c-unit').addEventListener('change', (e) => {
+        calcUnit = e.target.value;
+        runCalculator();
+      });
+      document.getElementById('btn-formula-info').addEventListener('click', () => {
+        document.getElementById('modal-formula-info').classList.remove('hidden');
       });
 
       // Save / Delete / PDF Calc Logs
@@ -1946,6 +2427,7 @@
         showToast('Saved calculation to log');
       });
       document.getElementById('btn-download-logs-pdf').addEventListener('click', downloadLogsPDF);
+      document.getElementById('btn-print-calc-pdf').addEventListener('click', printCalcPDF);
       document.getElementById('btn-clear-logs').addEventListener('click', () => {
         state.calcLogs = [];
         saveState();
@@ -1982,6 +2464,14 @@
       document.getElementById('conv-type').addEventListener('change', runConverter);
 
       document.getElementById('btn-backup').addEventListener('click', () => document.getElementById('modal-backup').classList.remove('hidden'));
+
+      // Spinning Customize / Edit toggle
+      document.getElementById('btn-toggle-spin-edit').addEventListener('click', () => {
+        spinningEditMode = !spinningEditMode;
+        document.getElementById('th-spin-action').classList.toggle('hidden', !spinningEditMode);
+        document.getElementById('lbl-spin-edit-btn').textContent = spinningEditMode ? 'Done Editing' : 'Customize / Edit';
+        renderSpinning();
+      });
 
       // Spinning Add / Edit / Delete
       document.getElementById('btn-add-spinning').addEventListener('click', () => {
@@ -2106,7 +2596,7 @@
       });
 
       // Mill Summary click -> open details drawer
-      document.getElementById('tbody-mill-summary').addEventListener('click', (e) => {
+      document.getElementById('mill-boxes-container').addEventListener('click', (e) => {
         const tr = e.target.closest('[data-mill-click]');
         if (!tr || !window._millMapCache) return;
         const m = window._millMapCache[tr.dataset.millClick];
@@ -2207,7 +2697,7 @@
             showToast('Default start page reset to Dashboard');
           } else {
             state.favoriteTab = target;
-            const names = { calculator: 'Consumption & Costing', weaving: 'Weaving & Looms', spinning: 'Spinning', excel: 'Excel Lookup' };
+            const names = { calculator: 'Consumption & Costing', weaving: 'Weaving & Looms', spinning: 'Spinning', excel: 'Data Lookup', outside: 'Outside Mill', learning: 'Learning Hub' };
             showToast(`${names[target] || target} set as default Start Page`);
           }
           saveState();
@@ -2239,55 +2729,128 @@
           return null;
         };
         return {
-          gd: pick([/^gd\b/, /gd.?no/, /gd.?num/, /order.?no/, /style/, /job.?no/]),
-          construction: pick([/const/, /quality/, /fabric.?spec/, /spec/]),
-          greigeWidth: pick([/g\.?\s*width/, /greige\s*width/, /grey\s*width/, /^gw$/]),
-          finishWidth: pick([/f\.?\s*width/, /finish\s*width/, /^fw$/]),
-          weave: pick([/weave/, /design/, /structure/]),
-          color: pick([/colou?r/, /shade/]),
-          stock: pick([/stock/, /bal/, /qty/, /quantity/, /avail/, /yds/, /mtr/]),
+          gd: pick([/^gd\b/, /gd.?no/, /gd.?num/, /gd.?id/, /order.?no/, /job.?no/]),
+          customer: pick([/customer/, /buyer/, /client/, /party/, /account\s*name/, /holder/, /account/]),
+          finishConst: pick([/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /const/, /quality/, /fabric\s*spec/]),
+          greigeWidth: pick([/greige\s*width/, /grey\s*width/, /g\.?\s*width/, /^gw$/]),
+          finishWidth: pick([/finish\s*width/, /fin\.?\s*width/, /f\.?\s*width/, /^fw$/]),
+          weave: pick([/weave/, /structure/]),
+          composition: pick([/comp/, /blend/, /content/, /material/]),
+          yarnQuality: pick([/yarn\s*qual/, /yarn\s*type/, /spun/, /combed/, /carded/, /quality/]),
+          type: pick([/^type$/, /fabric\s*type/, /dye\s*type/, /process/, /category/]),
+          orderRecDate: pick([/order\s*rec/, /rec\.?\s*date/, /rcv\s*date/, /po\s*date/, /order\s*date/]),
+          deliveryDate: pick([/del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /target\s*date/]),
+          approvalDate: pick([/orig.*app/, /approval\s*date/, /app\.?\s*date/, /swatch\s*app/]),
+          colorDesign: pick([/colou?r.*design/, /colou?r/, /design/, /shade/, /yd\s*pattern/]),
+          orderQty: pick([/order\s*qty/, /ord\.?\s*qty/, /order\s*quantity/, /^order$/]),
+          delQty: pick([/del\.?\s*qty/, /delivery\s*qty/, /delivered/, /shipped/]),
+          stock: pick([/^stock$/, /greige\s*stock/, /fin.*stock/, /in\s*stock/, /avail.*stock/, /stock/]),
+          weaveBalance: pick([/weave\s*bal/, /weaving\s*bal/, /w\.?\s*bal/, /bal.*qty/, /balance/]),
           mill: pick([/mill/, /unit/, /factory/, /project/]),
-          holder: pick([/holder/, /account/, /merchandiser/, /buyer/, /customer/, /party/, /client/]),
-          greigePrice: pick([/greige\s*(price|cost|rate)/, /grey\s*(price|cost)/, /gd\s*cost/, /fabric\s*price/, /^price$/, /^rate$/]),
-          pickRate: pick([/pick\s*rate/, /p\.?r\.?/, /^pick$/]),
-          warpPrice: pick([/warp\s*(yarn)?\s*(price|rate|cost)/]),
-          weftPrice: pick([/weft\s*(yarn)?\s*(price|rate|cost)/])
+          status: pick([/status/, /state/, /stage/, /remarks/]),
+          currentLoom: pick([/curr.*loom/, /alloc.*loom/, /running\s*loom/, /loom/]),
+          currentProd: pick([/curr.*prod/, /daily\s*prod/, /prod.*day/, /production/])
         };
       }
 
-      function renderGdCardHtml(m, idx, isSimilar) {
-        const f = extractGdFields(m.data);
-        const firstVal = Object.values(m.data)[0] || 'Record';
-        const title = f.gd ? `GD: ${f.gd}` : (f.construction || firstVal);
+      const toNum = (v) => {
+        if (v === null || v === undefined) return 0;
+        const n = Number(String(v).replace(/[^0-9.-]/g, ''));
+        return isNaN(n) ? 0 : n;
+      };
+
+      function renderGdGroupCardHtml(group, gIdx, isSimilar) {
+        const primary = extractGdFields(group.items[0].data);
+        const title = group.gdKey && !group.gdKey.startsWith('__ROW_') ? `GD #${group.gdKey}` : (primary.finishConst || 'Record');
+        const multiMill = group.items.length > 1;
+
+        let totOrd = 0, totDel = 0, totStock = 0, totBal = 0, totLoom = 0, totProd = 0;
+        const millRowsHtml = group.items.map((item, i) => {
+          const r = extractGdFields(item.data);
+          totOrd += toNum(r.orderQty);
+          totDel += toNum(r.delQty);
+          totStock += toNum(r.stock);
+          totBal += toNum(r.weaveBalance);
+          totLoom += toNum(r.currentLoom);
+          totProd += toNum(r.currentProd);
+          return `
+            <tr data-ex-row-ref="${item.flatIdx}" class="hover:bg-teal-50/60 cursor-pointer">
+              <td class="py-2 px-2.5 font-bold text-slate-900 whitespace-nowrap">${r.mill || item.sheet}</td>
+              <td class="py-2 px-2 text-slate-600 whitespace-nowrap">${r.colorDesign || '—'}</td>
+              <td class="py-2 px-2 text-right font-semibold whitespace-nowrap">${r.orderQty ?? '—'}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap">${r.delQty ?? '—'}</td>
+              <td class="py-2 px-2 text-right font-bold text-teal-700 whitespace-nowrap">${r.stock ?? '—'}</td>
+              <td class="py-2 px-2 text-right font-bold text-amber-700 whitespace-nowrap">${r.weaveBalance ?? '—'}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap">${r.currentLoom ?? '—'}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap">${r.currentProd ?? '—'}</td>
+              <td class="py-2 px-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${r.status || '—'}</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalRowHtml = multiMill ? `
+          <tr class="bg-slate-900 text-white font-bold">
+            <td class="py-2 px-2.5">TOTAL (${group.items.length})</td>
+            <td class="py-2 px-2">—</td>
+            <td class="py-2 px-2 text-right">${fmt(totOrd)}</td>
+            <td class="py-2 px-2 text-right">${fmt(totDel)}</td>
+            <td class="py-2 px-2 text-right text-teal-300">${fmt(totStock)}</td>
+            <td class="py-2 px-2 text-right text-amber-300">${fmt(totBal)}</td>
+            <td class="py-2 px-2 text-right">${fmt(totLoom)}</td>
+            <td class="py-2 px-2 text-right">${fmt(totProd)}</td>
+            <td class="py-2 px-2.5"></td>
+          </tr>
+        ` : '';
+
         return `
-          <div data-ex-card="${isSimilar ? 'sim_' + idx : idx}" class="bg-white rounded-2xl p-4 border ${isSimilar ? 'border-amber-200 bg-amber-50/20' : 'border-slate-200'} shadow-sm hover:border-teal-400 cursor-pointer transition space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-sm font-extrabold text-slate-900">${title}</span>
-                  <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">${m.sheet}</span>
-                </div>
-                ${f.construction ? `<p class="text-xs font-bold text-teal-700 mt-0.5">${f.construction}</p>` : ''}
+          <div class="bg-white rounded-2xl border ${isSimilar ? 'border-amber-300' : 'border-slate-200'} shadow-sm overflow-hidden">
+            <!-- Card Header -->
+            <div class="px-4 py-3 ${isSimilar ? 'bg-amber-900' : 'bg-slate-900'} text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm sm:text-base font-extrabold tracking-tight">${title}</span>
+                ${primary.customer ? `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold">${primary.customer}</span>` : ''}
+                ${primary.status ? `<span class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 text-[10px] font-semibold">${primary.status}</span>` : ''}
               </div>
-              <div class="text-right text-[11px] text-slate-500 shrink-0">
-                ${f.mill ? `<span class="block font-bold text-slate-800">${f.mill}</span>` : ''}
-                ${f.holder ? `<span class="block">${f.holder}</span>` : ''}
-              </div>
+              <button data-ex-row-ref="${group.items[0].flatIdx}" class="text-[11px] text-teal-300 hover:underline font-semibold">View Full Sheet Columns</button>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-slate-50 p-2.5 rounded-xl">
-              <div><span class="text-slate-400 block">Greige Width</span><strong class="text-slate-800">${f.greigeWidth ?? '—'}</strong></div>
-              <div><span class="text-slate-400 block">Finish Width</span><strong class="text-slate-800">${f.finishWidth ?? '—'}</strong></div>
-              <div><span class="text-slate-400 block">Weave</span><strong class="text-slate-800">${f.weave ?? '—'}</strong></div>
-              <div><span class="text-slate-400 block">Color</span><strong class="text-slate-800">${f.color ?? '—'}</strong></div>
+            <!-- Specs & Dates Grid -->
+            <div class="p-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 text-xs bg-slate-50/70 border-b border-slate-100">
+              <div><span class="text-[10px] text-slate-400 block">Finish Construction</span><strong class="text-slate-900">${primary.finishConst ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Greige Width</span><strong class="text-slate-800">${primary.greigeWidth ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Finish Width</span><strong class="text-slate-800">${primary.finishWidth ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Weave</span><strong class="text-slate-800">${primary.weave ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Composition</span><strong class="text-slate-800">${primary.composition ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Yarn Quality</span><strong class="text-slate-800">${primary.yarnQuality ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Type</span><strong class="text-slate-800">${primary.type ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Color / Design</span><strong class="text-indigo-700">${primary.colorDesign ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Order Receive Date</span><strong class="text-slate-800">${primary.orderRecDate ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Delivery Date</span><strong class="text-slate-800">${primary.deliveryDate ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Orig. Approval Date</span><strong class="text-slate-800">${primary.approvalDate ?? '—'}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Sheet</span><strong class="text-slate-600">${group.items.map(x => x.sheet).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}</strong></div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] pt-0.5">
-              <div class="p-2 rounded-lg bg-teal-50/70"><span class="text-teal-700 block text-[10px]">Stock / Qty</span><strong class="text-teal-900">${f.stock ?? '—'}</strong></div>
-              <div class="p-2 rounded-lg bg-emerald-50/70"><span class="text-emerald-700 block text-[10px]">Greige Price</span><strong class="text-emerald-900">${f.greigePrice ?? '—'}</strong></div>
-              <div class="p-2 rounded-lg bg-slate-50"><span class="text-slate-500 block text-[10px]">Pick Rate</span><strong class="text-slate-800">${f.pickRate ?? '—'}</strong></div>
-              <div class="p-2 rounded-lg bg-slate-50"><span class="text-slate-500 block text-[10px]">Warp Price</span><strong class="text-slate-800">${f.warpPrice ?? '—'}</strong></div>
-              <div class="p-2 rounded-lg bg-slate-50"><span class="text-slate-500 block text-[10px]">Weft Price</span><strong class="text-slate-800">${f.weftPrice ?? '—'}</strong></div>
+            <!-- Mill, Quantities, Stock, Balance, Loom & Production Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 text-slate-600 text-[11px]">
+                  <tr>
+                    <th class="py-2 px-2.5 font-bold">Mill</th>
+                    <th class="py-2 px-2 font-bold">Color / Design</th>
+                    <th class="py-2 px-2 font-bold text-right">Order Qty</th>
+                    <th class="py-2 px-2 font-bold text-right">Delivery Qty</th>
+                    <th class="py-2 px-2 font-bold text-right">Stock</th>
+                    <th class="py-2 px-2 font-bold text-right">Weave Bal.</th>
+                    <th class="py-2 px-2 font-bold text-right">Curr. Loom</th>
+                    <th class="py-2 px-2 font-bold text-right">Curr. Prod</th>
+                    <th class="py-2 px-2.5 font-bold">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${millRowsHtml}
+                  ${totalRowHtml}
+                </tbody>
+              </table>
             </div>
           </div>
         `;
@@ -2303,6 +2866,7 @@
           resCard.classList.add('hidden');
           cardsSec.classList.add('hidden');
           simSec.classList.add('hidden');
+          document.getElementById('excel-const-summary').classList.add('hidden');
           document.getElementById('excel-row-detail').classList.add('hidden');
           return;
         }
@@ -2314,9 +2878,14 @@
         document.getElementById('excel-file-meta').textContent = `${excelData.fileName} (${excelData.sheets.length} sheets • ${fmt(totalRows)} rows)`;
 
         const sel = document.getElementById('excel-sheet-filter');
-        const prevVal = sel.value || '__ALL__';
+        let targetSheet = window._preferredExcelSheet || sel.value;
+        if (!targetSheet) {
+          const stockSh = excelData.sheets.find(sh => /stock/i.test(sh.name));
+          targetSheet = stockSh ? stockSh.name : '__ALL__';
+        }
+        window._preferredExcelSheet = null;
         sel.innerHTML = '<option value="__ALL__">All Sheets</option>' + excelData.sheets.map(sh => `<option value="${sh.name}">${sh.name} (${sh.rows.length})</option>`).join('');
-        if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+        if ([...sel.options].some(o => o.value === targetSheet)) sel.value = targetSheet;
 
         filterAndRenderExcelRows();
       }
@@ -2338,7 +2907,7 @@
             const rowText = Object.values(rowObj).join(' ').toLowerCase();
             const isMatch = tokens.length === 0 || tokens.every(t => rowText.includes(t));
             if (isMatch) {
-              matches.push({ sheet: sh.name, data: rowObj });
+              matches.push({ sheet: sh.name, data: rowObj, flatIdx: matches.length });
               Object.keys(rowObj).forEach(k => allHeadersSet.add(k));
             } else if (numTokens.length >= 2) {
               const rowNums = (rowText.match(/\d+(\.\d+)?/g) || []).map(Number);
@@ -2347,7 +2916,7 @@
                 if (rowNums.some(rn => Math.abs(rn - nt) <= Math.max(2, nt * 0.08))) score++;
               });
               if (score >= Math.max(2, Math.ceil(numTokens.length * 0.6))) {
-                similar.push({ sheet: sh.name, data: rowObj, score });
+                similar.push({ sheet: sh.name, data: rowObj, score, flatIdx: 'sim_' + similar.length });
               }
             }
           });
@@ -2357,23 +2926,82 @@
         window._lastExcelMatches = matches;
         window._lastExcelSimilar = similar;
 
+        const groupByGd = (list) => {
+          const map = new Map();
+          list.forEach((item, idx) => {
+            const f = extractGdFields(item.data);
+            const key = f.gd ? String(f.gd).trim() : `__ROW_${idx}`;
+            if (!map.has(key)) map.set(key, { gdKey: key, items: [] });
+            map.get(key).items.push(item);
+          });
+          return Array.from(map.values());
+        };
+
+        const groupedMatches = groupByGd(matches);
+        const groupedSimilar = groupByGd(similar);
+
         const headers = Array.from(allHeadersSet);
-        document.getElementById('excel-match-count').textContent = `${fmt(matches.length)} exact match${matches.length === 1 ? '' : 'es'}`;
+        document.getElementById('excel-match-count').textContent = `${fmt(groupedMatches.length)} GD / ${fmt(matches.length)} rows`;
+
+        // Construction -> GD & Stock Summary (when searching and >= 1 GD matches)
+        const constSumSec = document.getElementById('excel-const-summary');
+        const constSumTable = document.getElementById('excel-const-summary-table');
+        if (q.length > 0 && groupedMatches.length > 0) {
+          let grandStock = 0;
+          const sumRows = groupedMatches.slice(0, 30).map(g => {
+            const p = extractGdFields(g.items[0].data);
+            const gdStock = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).stock), 0);
+            const gdBal = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).weaveBalance), 0);
+            const mills = g.items.map(it => extractGdFields(it.data).mill || it.sheet).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+            grandStock += gdStock;
+            return `
+              <tr class="hover:bg-teal-50/50">
+                <td class="py-2 px-3 font-extrabold text-slate-900">${g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey}</td>
+                <td class="py-2 px-2 text-slate-700">${p.customer || '—'}</td>
+                <td class="py-2 px-2 text-teal-800 font-semibold">${p.finishConst || '—'}</td>
+                <td class="py-2 px-2">${mills}</td>
+                <td class="py-2 px-2 text-right font-bold text-teal-700">${fmt(gdStock)}</td>
+                <td class="py-2 px-2 text-right font-bold text-amber-700">${fmt(gdBal)}</td>
+                <td class="py-2 px-3">${p.status || '—'}</td>
+              </tr>
+            `;
+          }).join('');
+          document.getElementById('excel-const-total-stock').textContent = `Total Stock: ${fmt(grandStock)}`;
+          constSumTable.innerHTML = `
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3 font-bold">GD No</th>
+                  <th class="py-2 px-2 font-bold">Customer</th>
+                  <th class="py-2 px-2 font-bold">Construction</th>
+                  <th class="py-2 px-2 font-bold">Mill(s)</th>
+                  <th class="py-2 px-2 font-bold text-right">Stock</th>
+                  <th class="py-2 px-2 font-bold text-right">Weave Bal.</th>
+                  <th class="py-2 px-3 font-bold">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${sumRows}</tbody>
+            </table>
+          `;
+          constSumSec.classList.remove('hidden');
+        } else {
+          constSumSec.classList.add('hidden');
+        }
 
         // Render App-style GD Cards
         const cardsGrid = document.getElementById('excel-cards-grid');
-        if (!matches.length) {
-          cardsGrid.innerHTML = '<div class="col-span-full p-4 rounded-xl bg-white border border-slate-200 text-center text-xs text-slate-500">No exact match found. Check similar constructions below if available.</div>';
+        if (!groupedMatches.length) {
+          cardsGrid.innerHTML = '<div class="p-4 rounded-xl bg-white border border-slate-200 text-center text-xs text-slate-500">No exact match found. Check similar constructions below if available.</div>';
         } else {
-          cardsGrid.innerHTML = matches.slice(0, 20).map((m, i) => renderGdCardHtml(m, i, false)).join('');
+          cardsGrid.innerHTML = groupedMatches.slice(0, 15).map((g, i) => renderGdGroupCardHtml(g, i, false)).join('');
         }
 
         // Render Similar Constructions
         const simSec = document.getElementById('excel-similar-section');
         const simGrid = document.getElementById('excel-similar-grid');
-        if (similar.length > 0 && q.length > 0) {
+        if (groupedSimilar.length > 0 && q.length > 0) {
           simSec.classList.remove('hidden');
-          simGrid.innerHTML = similar.slice(0, 8).map((m, i) => renderGdCardHtml(m, i, true)).join('');
+          simGrid.innerHTML = groupedSimilar.slice(0, 6).map((g, i) => renderGdGroupCardHtml(g, i, true)).join('');
         } else {
           simSec.classList.add('hidden');
         }
@@ -2423,10 +3051,22 @@
             const parsedSheets = [];
             wb.SheetNames.forEach(name => {
               const ws = wb.Sheets[name];
-              const rawAoA = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-              // Find best header row (first row with >= 2 non-empty cells)
-              let hIdx = rawAoA.findIndex(r => r.filter(c => String(c).trim() !== '').length >= 2);
-              if (hIdx === -1) hIdx = 0;
+              const rawAoA = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+              // Find real header row (scan top 15 rows for row with most text headers / textile keywords)
+              let hIdx = 0;
+              let bestScore = -1;
+              for (let r = 0; r < Math.min(rawAoA.length, 15); r++) {
+                const row = rawAoA[r] || [];
+                const nonEmpty = row.filter(c => String(c).trim() !== '');
+                if (nonEmpty.length < 3) continue;
+                const textCount = nonEmpty.filter(c => isNaN(Number(String(c).replace(/[,%]/g, '')))).length;
+                const kwBoost = nonEmpty.some(c => /^(sl|gd|buyer|customer|const|stock|mill|width|weave|color)/i.test(String(c).trim())) ? 5 : 0;
+                const score = textCount + kwBoost;
+                if (score > bestScore) {
+                  bestScore = score;
+                  hIdx = r;
+                }
+              }
               if (!rawAoA.length) return;
               const rawHeaders = rawAoA[hIdx].map((h, i) => String(h).trim() || `Col_${i + 1}`);
               const rows = [];
@@ -2444,6 +3084,8 @@
               if (rows.length) parsedSheets.push({ name, rows });
             });
             excelData = { fileName: file.name, sheets: parsedSheets };
+            const stockSheet = parsedSheets.find(sh => /stock/i.test(sh.name));
+            window._preferredExcelSheet = stockSheet ? stockSheet.name : '__ALL__';
             saveExcelCache();
             renderExcelLookup();
             showToast(`Loaded ${file.name}`);
@@ -2454,7 +3096,51 @@
         reader.readAsArrayBuffer(file);
       });
 
-      document.getElementById('excel-search-input').addEventListener('input', filterAndRenderExcelRows);
+      function updateExcelSuggestions() {
+        const sugBox = document.getElementById('excel-suggestions');
+        const q = (document.getElementById('excel-search-input').value || '').trim().toLowerCase();
+        if (!q || !excelData) {
+          sugBox.classList.add('hidden');
+          return;
+        }
+        const combined = [...(window._lastExcelMatches || []), ...(window._lastExcelSimilar || [])].slice(0, 10);
+        if (!combined.length) {
+          sugBox.classList.add('hidden');
+          return;
+        }
+        sugBox.innerHTML = combined.map((m, idx) => {
+          const f = extractGdFields(m.data);
+          const keyVal = f.gd || f.finishConst || f.customer || Object.values(m.data)[0] || '';
+          return `
+            <button type="button" data-pick-sug="${String(keyVal).replace(/"/g, '&quot;')}" class="w-full text-left px-3 py-2 hover:bg-teal-50 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="font-bold text-slate-900">${f.gd ? 'GD ' + f.gd : (f.finishConst || keyVal)}</span>
+                ${f.finishConst && f.gd ? `<span class="text-teal-700 ml-1.5 font-semibold">${f.finishConst}</span>` : ''}
+                ${f.customer ? `<span class="text-slate-500 ml-1.5">• ${f.customer}</span>` : ''}
+              </div>
+              <span class="text-[11px] font-bold text-teal-700 shrink-0">${f.stock ? 'Stock: ' + f.stock : m.sheet}</span>
+            </button>
+          `;
+        }).join('');
+        sugBox.classList.remove('hidden');
+      }
+
+      document.getElementById('excel-search-input').addEventListener('input', () => {
+        filterAndRenderExcelRows();
+        updateExcelSuggestions();
+      });
+      document.getElementById('excel-suggestions').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-sug]');
+        if (!btn) return;
+        document.getElementById('excel-search-input').value = btn.dataset.pickSug;
+        document.getElementById('excel-suggestions').classList.add('hidden');
+        filterAndRenderExcelRows();
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#excel-search-input') && !e.target.closest('#excel-suggestions')) {
+          document.getElementById('excel-suggestions').classList.add('hidden');
+        }
+      });
       document.getElementById('excel-sheet-filter').addEventListener('change', filterAndRenderExcelRows);
       document.getElementById('btn-clear-excel').addEventListener('click', () => {
         excelData = null;
@@ -2479,19 +3165,19 @@
       }
 
       document.getElementById('tab-excel').addEventListener('click', (e) => {
+        const refEl = e.target.closest('[data-ex-row-ref]');
+        if (refEl) {
+          const ref = refEl.dataset.exRowRef;
+          if (ref.startsWith('sim_') && window._lastExcelSimilar) {
+            openExcelDetailModal(window._lastExcelSimilar[Number(ref.slice(4))]);
+          } else if (window._lastExcelMatches) {
+            openExcelDetailModal(window._lastExcelMatches[Number(ref)]);
+          }
+          return;
+        }
         const tr = e.target.closest('[data-ex-row]');
         if (tr && window._lastExcelMatches) {
           openExcelDetailModal(window._lastExcelMatches[Number(tr.dataset.exRow)]);
-          return;
-        }
-        const card = e.target.closest('[data-ex-card]');
-        if (card) {
-          const key = card.dataset.exCard;
-          if (key.startsWith('sim_') && window._lastExcelSimilar) {
-            openExcelDetailModal(window._lastExcelSimilar[Number(key.slice(4))]);
-          } else if (window._lastExcelMatches) {
-            openExcelDetailModal(window._lastExcelMatches[Number(key)]);
-          }
         }
       });
 
@@ -2512,9 +3198,347 @@
         showToast('Exported matched rows');
       });
 
+      // Dropdown menus & Dashboard Section Selector
+      document.getElementById('btn-desktop-more').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('desktop-more-menu').classList.toggle('hidden');
+      });
+      document.getElementById('btn-mobile-more').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('mobile-more-menu').classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#desktop-more-menu') && !e.target.closest('#btn-desktop-more')) {
+          document.getElementById('desktop-more-menu').classList.add('hidden');
+        }
+        if (!e.target.closest('#mobile-more-menu') && !e.target.closest('#btn-mobile-more')) {
+          document.getElementById('mobile-more-menu').classList.add('hidden');
+        }
+      });
+      document.getElementById('dash-section-select').addEventListener('change', (e) => switchTab(e.target.value));
+
+      // ==================== OUTSIDE MILL (MANUAL / EXCEL / PDF / WORD PASTE) ====================
+      let selectedOutsideMill = null;
+
+      function getOutsideMillsMap() {
+        const list = state.outsideWeaving || [];
+        const map = {};
+        list.forEach((r, idx) => {
+          const name = (r.mill || 'UNKNOWN MILL').trim().toUpperCase();
+          if (!map[name]) map[name] = { name, looms: 0, cap: 0, rows: [] };
+          map[name].looms += (Number(r.looms) || 0);
+          map[name].cap += (Number(r.cap) || 0);
+          map[name].rows.push({ ...r, _idx: idx });
+        });
+        return map;
+      }
+
+      function renderOutsideWeaving() {
+        const map = getOutsideMillsMap();
+        const cardsEl = document.getElementById('outside-mill-cards');
+        const mills = Object.values(map);
+        if (!mills.length) {
+          cardsEl.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-6 border border-slate-200 text-center text-xs text-slate-400">No outside mills added yet. Use the form above, upload Excel/PDF, or paste from Word.</div>';
+          document.getElementById('outside-mill-detail-box').classList.add('hidden');
+          return;
+        }
+        cardsEl.innerHTML = mills.map(m => `
+          <div data-open-omill="${m.name}" class="bg-white rounded-2xl p-4 border ${selectedOutsideMill === m.name ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-slate-200'} shadow-sm hover:border-teal-400 cursor-pointer transition space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-slate-900">${m.name}</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">${m.rows.length} M/C Groups</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl">
+              <div><span class="text-[10px] text-slate-400 block">Total Looms</span><strong class="text-slate-900">${fmt(m.looms)}</strong></div>
+              <div><span class="text-[10px] text-slate-400 block">Daily Cap (Yds)</span><strong class="text-teal-700">${fmt(m.cap)}</strong></div>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">${m.rows.map(r => r.machine).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}</p>
+          </div>
+        `).join('');
+
+        if (selectedOutsideMill && map[selectedOutsideMill]) {
+          renderOutsideMillDetail(map[selectedOutsideMill]);
+        } else {
+          document.getElementById('outside-mill-detail-box').classList.add('hidden');
+        }
+        lucide.createIcons();
+      }
+
+      function renderOutsideMillDetail(millObj) {
+        document.getElementById('outside-detail-title').textContent = `${millObj.name} — Machine Details (${fmt(millObj.looms)} Looms • ${fmt(millObj.cap)} yds/day)`;
+        document.getElementById('tbody-outside-detail').innerHTML = millObj.rows.map((r, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 text-slate-400 font-semibold">${i + 1}</td>
+            <td class="py-2 px-2 font-bold text-slate-900">${r.machine || '—'}</td>
+            <td class="py-2 px-2 text-slate-600">${r.rs || '—'}</td>
+            <td class="py-2 px-2 text-right font-bold">${fmt(r.looms || 0)}</td>
+            <td class="py-2 px-2 text-right">${r.rpm || '—'}</td>
+            <td class="py-2 px-2 text-right font-bold text-teal-700">${fmt(r.cap || 0)}</td>
+            <td class="py-2 px-2 text-slate-500">${r.remarks || '—'}</td>
+            <td class="py-2 px-2 text-right"><button data-del-ow="${r._idx}" class="text-rose-500 hover:text-rose-700 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+          </tr>
+        `).join('');
+        document.getElementById('outside-mill-detail-box').classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      document.getElementById('outside-mill-cards').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-open-omill]');
+        if (!card) return;
+        selectedOutsideMill = card.dataset.openOmill;
+        renderOutsideWeaving();
+      });
+
+      document.getElementById('btn-close-outside-detail').addEventListener('click', () => {
+        selectedOutsideMill = null;
+        document.getElementById('outside-mill-detail-box').classList.add('hidden');
+        renderOutsideWeaving();
+      });
+
+      document.getElementById('form-outside').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.outsideWeaving = state.outsideWeaving || [];
+        const millName = document.getElementById('ow-mill').value.trim().toUpperCase();
+        state.outsideWeaving.push({
+          mill: millName,
+          machine: document.getElementById('ow-machine').value.trim(),
+          rs: document.getElementById('ow-rs').value.trim(),
+          looms: Number(document.getElementById('ow-looms').value) || 0,
+          rpm: document.getElementById('ow-rpm').value.trim(),
+          cap: Number(document.getElementById('ow-cap').value) || 0,
+          remarks: document.getElementById('ow-remarks').value.trim()
+        });
+        selectedOutsideMill = millName;
+        saveState();
+        e.target.reset();
+        renderOutsideWeaving();
+        showToast(`Added row to ${millName}`);
+      });
+
+      function parseTextLinesToOutside(txt) {
+        state.outsideWeaving = state.outsideWeaving || [];
+        let added = 0;
+        txt.split(/\r?\n/).forEach(line => {
+          const cols = line.split(/\t|,|\|/).map(c => c.trim());
+          if (cols.length >= 2 && cols[0]) {
+            state.outsideWeaving.push({
+              mill: cols[0].toUpperCase(),
+              machine: cols[1] || 'Loom',
+              rs: cols[2] || '',
+              looms: Number(cols[3]) || 0,
+              rpm: cols[4] || '',
+              cap: Number(cols[5]) || 0,
+              remarks: cols[6] || ''
+            });
+            added++;
+          }
+        });
+        return added;
+      }
+
+      document.getElementById('btn-ow-parse').addEventListener('click', () => {
+        const txt = document.getElementById('ow-paste-box').value.trim();
+        if (!txt) return;
+        const added = parseTextLinesToOutside(txt);
+        saveState();
+        document.getElementById('ow-paste-box').value = '';
+        renderOutsideWeaving();
+        showToast(`Imported ${added} rows`);
+      });
+
+      document.getElementById('out-file-input').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext === 'pdf') {
+          if (typeof pdfjsLib === 'undefined') { showToast('PDF reader loading...'); return; }
+          try {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const buf = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+            let fullText = '';
+            for (let p = 1; p <= pdf.numPages; p++) {
+              const page = await pdf.getPage(p);
+              const content = await page.getTextContent();
+              fullText += content.items.map(it => it.str).join(' ') + '\n';
+            }
+            document.getElementById('ow-paste-box').value = fullText.trim();
+            showToast('PDF text extracted! Review & click Import Pasted Data');
+          } catch (err) { showToast('Could not read PDF'); }
+        } else if (ext === 'txt') {
+          const txt = await file.text();
+          const added = parseTextLinesToOutside(txt);
+          saveState();
+          renderOutsideWeaving();
+          showToast(`Imported ${added} rows from ${file.name}`);
+        } else if (typeof XLSX !== 'undefined') {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+              const ws = wb.Sheets[wb.SheetNames[0]];
+              const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+              state.outsideWeaving = state.outsideWeaving || [];
+              rows.slice(1).forEach(c => {
+                if (c.some(v => String(v).trim() !== '')) {
+                  state.outsideWeaving.push({
+                    mill: String(c[0] || 'OUTSIDE MILL').trim().toUpperCase(),
+                    machine: c[1] || 'Loom',
+                    rs: c[2] || '',
+                    looms: Number(c[3]) || 0,
+                    rpm: c[4] || '',
+                    cap: Number(c[5]) || 0,
+                    remarks: c[6] || ''
+                  });
+                }
+              });
+              saveState();
+              renderOutsideWeaving();
+              showToast(`Imported ${file.name}`);
+            } catch (err) { showToast('Could not import Excel file'); }
+          };
+          reader.readAsArrayBuffer(file);
+        }
+      });
+
+      document.getElementById('tbody-outside-detail').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-ow]');
+        if (btn) {
+          state.outsideWeaving.splice(Number(btn.dataset.delOw), 1);
+          saveState();
+          renderOutsideWeaving();
+        }
+      });
+
+      document.getElementById('btn-ow-clear').addEventListener('click', () => {
+        state.outsideWeaving = [];
+        selectedOutsideMill = null;
+        saveState();
+        renderOutsideWeaving();
+      });
+
+      document.getElementById('btn-out-pdf').addEventListener('click', () => {
+        const list = state.outsideWeaving || [];
+        if (!list.length) { showToast('Add outside mill rows first'); return; }
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+          doc.setFillColor(241, 245, 249);
+          doc.rect(40, 28, 515, 34, 'F');
+          doc.setDrawColor(13, 148, 136);
+          doc.line(40, 62, 555, 62);
+          doc.setTextColor(15, 23, 42);
+          doc.setFontSize(14);
+          doc.setFont(undefined, 'bold');
+          doc.text('OUTSIDE MILL CAPACITY REPORT', 50, 50);
+          doc.autoTable({
+            startY: 76,
+            head: [['#', 'Mill Name', 'Loom / Machine', 'RS', 'Looms', 'RPM', 'Cap (Yds/Day)', 'Remarks']],
+            body: list.map((r, i) => [i + 1, r.mill, r.machine, r.rs || '—', fmt(r.looms || 0), r.rpm || '—', fmt(r.cap || 0), r.remarks || '—']),
+            theme: 'grid',
+            styles: { fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+            headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
+          });
+          const sigY = Math.max(doc.lastAutoTable.finalY + 34, 730);
+          doc.setFontSize(10);
+          doc.text('Texelator', 555, sigY, { align: 'right' });
+          doc.setFont(undefined, 'normal');
+          doc.setFontSize(8);
+          doc.text('Date: ' + new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), 555, sigY + 14, { align: 'right' });
+          const win = window.open(doc.output('bloburl'), '_blank');
+          if (!win) doc.save('Outside_Mill_Report.pdf');
+        } else { window.print(); }
+      });
+
+      // ==================== LEARNING HUB (EN / BN) ====================
+      let learnLang = 'en';
+      let learnCat = 'all';
+      function renderLearningHub() {
+        const customItems = (state.learningItems || []).filter(it => it.custom);
+        const allItems = [...customItems, ...DEFAULT_DATA.learningItems];
+        const items = allItems.filter(it => learnCat === 'all' || it.cat === learnCat);
+        document.getElementById('learning-cards-grid').innerHTML = items.map(it => {
+          const title = learnLang === 'bn' ? (it.titleBn || it.titleEn) : it.titleEn;
+          const note = learnLang === 'bn' ? (it.noteBn || it.noteEn) : it.noteEn;
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between space-y-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold">${it.cat}</span>
+                  ${it.custom ? `<button data-del-lr="${it.id}" class="text-rose-500 text-[11px] hover:underline">Delete</button>` : ''}
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">${title}</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${note}</p>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-slate-400 font-medium">Source: <strong class="text-slate-600">${it.source || 'User Note'}</strong></span>
+                ${it.url ? `<a href="${it.url}" target="_blank" rel="noopener noreferrer" class="font-bold text-teal-700 hover:underline flex items-center gap-1 shrink-0"><i data-lucide="external-link" class="w-3 h-3"></i> Read Article</a>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      }
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          learnLang = btn.dataset.lang;
+          document.querySelectorAll('.lang-btn').forEach(b => {
+            b.className = b.dataset.lang === learnLang
+              ? 'lang-btn px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white'
+              : 'lang-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+          });
+          renderLearningHub();
+        });
+      });
+
+      document.querySelectorAll('.lcat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          learnCat = btn.dataset.cat;
+          document.querySelectorAll('.lcat-btn').forEach(b => {
+            b.className = b.dataset.cat === learnCat
+              ? 'lcat-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white'
+              : 'lcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700';
+          });
+          renderLearningHub();
+        });
+      });
+
+      document.getElementById('btn-add-learn').addEventListener('click', () => {
+        document.getElementById('form-learn').reset();
+        document.getElementById('modal-learn').classList.remove('hidden');
+      });
+      document.getElementById('form-learn').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.learningItems = state.learningItems || [...DEFAULT_DATA.learningItems];
+        const title = document.getElementById('lr-title').value.trim();
+        state.learningItems.unshift({
+          id: 'lr_' + Date.now(),
+          cat: document.getElementById('lr-cat').value,
+          titleEn: title,
+          titleBn: title,
+          noteEn: document.getElementById('lr-note-en').value.trim(),
+          noteBn: document.getElementById('lr-note-bn').value.trim() || document.getElementById('lr-note-en').value.trim(),
+          url: document.getElementById('lr-url').value.trim(),
+          custom: true
+        });
+        saveState();
+        document.getElementById('modal-learn').classList.add('hidden');
+        renderLearningHub();
+        showToast('Resource added');
+      });
+      document.getElementById('learning-cards-grid').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del-lr]');
+        if (del) {
+          state.learningItems = (state.learningItems || []).filter(x => x.id !== del.dataset.delLr);
+          saveState();
+          renderLearningHub();
+        }
+      });
+
       // Initial render (open favorite page if set)
       updateFavoriteButtons();
-      const startTab = ['calculator', 'weaving', 'spinning', 'excel'].includes(state.favoriteTab) ? state.favoriteTab : 'dashboard';
+      const startTab = ['calculator', 'weaving', 'spinning', 'excel', 'outside', 'learning'].includes(state.favoriteTab) ? state.favoriteTab : 'dashboard';
       switchTab(startTab);
     });
   </script>
