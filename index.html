@@ -1165,17 +1165,29 @@
         </div>
       </div>
 
-      <!-- Print Calculation Report Options & Button -->
-      <div class="flex flex-wrap items-center justify-end gap-2 bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
-        <label for="lp-print-mode" class="text-xs font-semibold text-slate-600">Print Option:</label>
-        <select id="lp-print-mode" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
-          <option value="all" selected>All Calculations</option>
-          <option value="loom">Only Loom Production</option>
-          <option value="reed">Only Reed Count &amp; Sizing</option>
-          <option value="warping">Only Warping &amp; Beam</option>
-        </select>
-        <button id="btn-print-prod-pdf" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-          <i data-lucide="printer" class="w-4 h-4 text-teal-400"></i> Print
+      <!-- Print / PDF Report Options -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span class="font-bold text-slate-700">Print Option:</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+            <input type="radio" name="print-prod-mode" value="loom" class="accent-teal-600" />
+            Only Loom Production
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+            <input type="radio" name="print-prod-mode" value="reed" class="accent-teal-600" />
+            Only Reed &amp; Sizing
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+            <input type="radio" name="print-prod-mode" value="warping" class="accent-teal-600" />
+            Only Warping &amp; Beam
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+            <input type="radio" name="print-prod-mode" value="all" checked class="accent-teal-600" />
+            All Calculations
+          </label>
+        </div>
+        <button id="btn-print-prod-pdf" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm shrink-0">
+          <i data-lucide="printer" class="w-4 h-4 text-teal-400"></i> Print / Open PDF
         </button>
       </div>
     </section>
@@ -2913,7 +2925,7 @@
       });
       document.getElementById('btn-print-prod-pdf').addEventListener('click', () => {
         runLoomProdPage();
-        const mode = (document.getElementById('lp-print-mode') || {}).value || 'all';
+        const mode = (document.querySelector('input[name="print-prod-mode"]:checked') || {}).value || 'all';
         if (window.jspdf && window.jspdf.jsPDF) {
           const { jsPDF } = window.jspdf;
           const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
