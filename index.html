@@ -1496,6 +1496,8 @@
     }
 
     const fmt = (n, d = 0) => isNaN(n) ? '0' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const safeUrl = (u) => /^https?:\/\//i.test(String(u || '').trim()) ? esc(String(u).trim()) : '';
 
     // ==================== CAPACITY COMPUTATIONS ====================
     function calcRowProd(row, isHome) {
@@ -2601,7 +2603,7 @@
 
       async function cloudPush(silent = false) {
         const cfg = getSyncCfg();
-        const repo = (document.getElementById('sync-gh-repo').value || cfg.repo || '').trim();
+        const repo = (document.getElementById('sync-gh-repo').value || cfg.repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
         const token = (document.getElementById('sync-gh-token').value || cfg.token || '').trim();
         if (!repo || !token) { if (!silent) showToast('Enter GitHub repo and token'); return; }
         saveSyncCfg({ repo, token });
@@ -2637,22 +2639,42 @@
         if (cfg.repo && cfg.token) cloudPush(true);
       };
 
+      function detectGitHubRepoFromUrl() {
+        try {
+          const host = window.location.hostname || '';
+          if (host.endsWith('.github.io')) {
+            const owner = host.split('.')[0];
+            const seg = (window.location.pathname || '/').split('/').filter(Boolean)[0];
+            return seg ? `${owner}/${seg}` : `${owner}/${owner}.github.io`;
+          }
+        } catch (e) {}
+        return '';
+      }
+
       async function cloudPull(silent = false) {
         const cfg = getSyncCfg();
-        const repo = (document.getElementById('sync-gh-repo').value || cfg.repo || '').trim();
+        const detectedRepo = detectGitHubRepoFromUrl();
+        const repo = (document.getElementById('sync-gh-repo').value || cfg.repo || detectedRepo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
         const token = (document.getElementById('sync-gh-token').value || cfg.token || '').trim();
-        if (!repo) { if (!silent) showToast('Enter GitHub repo'); return; }
-        if (token) saveSyncCfg({ repo, token });
         const statusEl = document.getElementById('sync-status-msg');
         if (!silent) statusEl.textContent = 'Checking cloud for latest data...';
         try {
-          const headers = { Accept: 'application/vnd.github.raw' };
-          if (token) headers.Authorization = `Bearer ${token}`;
-          let res = await fetch(`https://api.github.com/repos/${repo}/contents/texelator_sync.json?t=${Date.now()}`, { headers, cache: 'no-store' });
-          if (!res.ok && !token) {
-            res = await fetch(`https://raw.githubusercontent.com/${repo}/main/texelator_sync.json?t=${Date.now()}`, { cache: 'no-store' });
+          let res = null;
+          if (repo) {
+            const headers = { Accept: 'application/vnd.github.raw' };
+            if (token) headers.Authorization = `Bearer ${token}`;
+            res = await fetch(`https://api.github.com/repos/${repo}/contents/texelator_sync.json?t=${Date.now()}`, { headers, cache: 'no-store' });
+            if (!res.ok && !token) {
+              res = await fetch(`https://raw.githubusercontent.com/${repo}/main/texelator_sync.json?t=${Date.now()}`, { cache: 'no-store' });
+            }
           }
-          if (!res.ok) throw new Error('Not found (' + res.status + ')');
+          if (!res || !res.ok) {
+            res = await fetch(`./texelator_sync.json?t=${Date.now()}`, { cache: 'no-store' });
+          }
+          if (!res || !res.ok) {
+            if (!repo && !silent) showToast('Enter GitHub repo in Backup & Sync');
+            return;
+          }
           const parsed = await res.json();
           const localTs = localStorage.getItem('texelator_last_synced_at') || '';
           if (silent && excelData && parsed.syncedAt && localTs && parsed.syncedAt <= localTs) return;
@@ -2679,9 +2701,9 @@
         }
       }
 
-      // Auto-sync whenever user returns to the app on mobile/web
+      // Auto-sync whenever user returns to the app on mobile/web (even without local token!)
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && getSyncCfg().repo) cloudPull(true);
+        if (!document.hidden) cloudPull(true);
       });
 
       document.getElementById('btn-cloud-push').addEventListener('click', cloudPush);
@@ -2702,11 +2724,10 @@
       });
       document.getElementById('btn-cloud-pull').addEventListener('click', () => cloudPull(false));
       const initSyncCfg = getSyncCfg();
-      if (initSyncCfg.repo) {
-        document.getElementById('sync-gh-repo').value = initSyncCfg.repo;
-        document.getElementById('sync-gh-token').value = initSyncCfg.token || '';
-        cloudPull(true);
-      }
+      const autoRepo = initSyncCfg.repo || detectGitHubRepoFromUrl();
+      if (autoRepo) document.getElementById('sync-gh-repo').value = autoRepo;
+      if (initSyncCfg.token) document.getElementById('sync-gh-token').value = initSyncCfg.token;
+      cloudPull(true);
 
       document.querySelectorAll('.open-backup').forEach(btn => btn.addEventListener('click', () => {
         document.getElementById('desktop-more-menu').classList.add('hidden');
@@ -3468,6 +3489,7 @@
             });
             excelData = { fileName: file.name, updatedAt: new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }), sheets: parsedSheets };
             const stockSheet = parsedSheets.find(sh => /stock/i.test(sh.name));
+            window._gdColFilters = { gd: '', customer: '', const: '', mill: '', status: '' };
             window._preferredExcelSheet = stockSheet ? stockSheet.name : '__ALL__';
             await saveExcelCache();
             if (typeof window._triggerAutoCloudPush === 'function') window._triggerAutoCloudPush();
@@ -3668,8 +3690,8 @@
         document.getElementById('excel-detail-title').textContent = `${item.sheet} — Complete Row Details`;
         document.getElementById('excel-detail-grid').innerHTML = Object.entries(item.data).map(([k, v]) => `
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-            <span class="block text-[10px] font-semibold text-slate-400 uppercase">${k}</span>
-            <span class="block font-bold text-slate-800 mt-0.5 break-words">${v}</span>
+            <span class="block text-[10px] font-semibold text-slate-400 uppercase">${esc(k)}</span>
+            <span class="block font-bold text-slate-800 mt-0.5 break-words">${esc(v)}</span>
           </div>
         `).join('');
         const detailEl = document.getElementById('excel-row-detail');
@@ -3979,12 +4001,12 @@
                   <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold">${it.cat}</span>
                   ${it.custom ? `<button data-del-lr="${it.id}" class="text-rose-500 text-[11px] hover:underline">Delete</button>` : ''}
                 </div>
-                <h3 class="text-sm font-bold text-slate-900">${title}</h3>
-                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${note}</p>
+                <h3 class="text-sm font-bold text-slate-900">${esc(title)}</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${esc(note)}</p>
               </div>
               <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
                 <span class="text-slate-400 font-medium">Source: <strong class="text-slate-600">${it.source || 'User Note'}</strong></span>
-                ${it.url ? `<a href="${it.url}" target="_blank" rel="noopener noreferrer" class="font-bold text-teal-700 hover:underline flex items-center gap-1 shrink-0"><i data-lucide="external-link" class="w-3 h-3"></i> Read Article</a>` : ''}
+                ${safeUrl(it.url) ? `<a href="${safeUrl(it.url)}" target="_blank" rel="noopener noreferrer" class="font-bold text-teal-700 hover:underline flex items-center gap-1 shrink-0"><i data-lucide="external-link" class="w-3 h-3"></i> Read Article</a>` : ''}
               </div>
             </div>
           `;
