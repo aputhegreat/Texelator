@@ -324,7 +324,12 @@
               <h3 class="text-xs sm:text-sm font-bold text-slate-900">Mill-wise Weaving Capacity Report (CL 1&amp;3)</h3>
               <p class="text-[11px] text-slate-500">Each mill box shows loom categories, RS, RPM, efficiency, and mill subtotal</p>
             </div>
-            <span id="badge-all-mills-total" class="px-3 py-1 rounded-full bg-slate-900 text-teal-300 text-xs font-bold">1,616 Looms • 290,068 yds/day</span>
+            <div class="flex items-center gap-2">
+              <span id="badge-all-mills-total" class="px-3 py-1 rounded-full bg-slate-900 text-teal-300 text-xs font-bold">1,616 Looms • 290,068 yds/day</span>
+              <button id="btn-print-mill-cap-pdf" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-teal-400"></i> Print / Open PDF
+              </button>
+            </div>
           </div>
           <div id="mill-boxes-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
           <div id="mill-grand-total-bar" class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm"></div>
@@ -357,9 +362,14 @@
           </div>
         </div>
 
-        <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3 text-xs text-teal-900 flex items-start gap-2">
-          <i data-lucide="info" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i>
-          <span><strong>Live Editable Capacity:</strong> Change <strong>Looms</strong>, <strong>RPM</strong>, <strong>Pick</strong>, or <strong>Eff %</strong> directly in any row to recalculate daily &amp; monthly production across Home Export, NFPL Export, and Local (SSTML).</span>
+        <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3 text-xs text-teal-900 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-start gap-2 min-w-0 flex-1">
+            <i data-lucide="info" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i>
+            <span><strong>Live Editable Capacity:</strong> Change <strong>Looms</strong>, <strong>RPM</strong>, <strong>Pick</strong>, or <strong>Eff %</strong> directly in any row to recalculate daily &amp; monthly production across Home Export, NFPL Export, and Local (SSTML).</span>
+          </div>
+          <button id="btn-print-parts-pdf" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition shrink-0">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-teal-400"></i> Print Part 1, 2A &amp; 2B (1 Page)
+          </button>
         </div>
 
         <!-- Part 1: Home Export -->
@@ -444,32 +454,23 @@
         </div>
       </div>
 
-      <!-- Sub-view 2B: CL 1&3 Loom Details -->
-      <div id="wpanel-cl13" class="wpanel hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-xs sm:text-sm font-bold">Noman Group CL 1&amp;3 Loom Details</h3>
-          <span id="badge-cl13-summary" class="text-xs text-teal-300 font-semibold">Air Jet: 784 • Projectile: 792 • Rapier: 40</span>
+      <!-- Sub-view 2B: CL 1&3 Loom Details (Mill-wise Boxes + Wider First + Highlighted Total + Printable) -->
+      <div id="wpanel-cl13" class="wpanel hidden space-y-4">
+        <div class="bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold">Noman Group CL 1&amp;3 Loom Details</h3>
+            <span id="badge-cl13-summary" class="text-[11px] text-teal-300 font-semibold">Air Jet: 784 • Projectile: 792 • Rapier: 40</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-toggle-cl13-quality" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="eye" class="w-3.5 h-3.5 text-teal-400"></i> <span id="lbl-cl13-quality">Hide Quality</span>
+            </button>
+            <button id="btn-print-cl13-pdf" type="button" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="printer" class="w-4 h-4"></i> Print / Open PDF
+            </button>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
-              <tr>
-                <th class="py-2.5 px-3 font-semibold">CL</th>
-                <th class="py-2.5 px-2 font-semibold">Mill</th>
-                <th class="py-2.5 px-2 font-semibold">Loom Name</th>
-                <th class="py-2.5 px-2 font-semibold">Type</th>
-                <th class="py-2.5 px-2 font-semibold">Origin</th>
-                <th class="py-2.5 px-2 font-semibold">CM / RS</th>
-                <th class="py-2.5 px-2 font-semibold text-right">Wider</th>
-                <th class="py-2.5 px-2 font-semibold text-right">Narrow</th>
-                <th class="py-2.5 px-2 font-semibold text-right">Total</th>
-                <th class="py-2.5 px-2 font-semibold">Selvedge</th>
-                <th class="py-2.5 px-3 font-semibold">RPM / Quality</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-cl13-details" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+        <div id="cl13-mills-container" class="space-y-4"></div>
       </div>
 
       <!-- Sub-view 2C: All Cluster Loom Details -->
@@ -1756,7 +1757,7 @@
     const DEFAULT_DATA = {
       homeExport: [
         { id: 'h1', mill: 'NWML', type: 'Toyota Airjet', cm: '340', rs: '134"', looms: 116, rpm: 500, pick: 72, eff: 85, remarks: 'Wider' },
-        { id: 'h2', mill: 'NWML', type: 'Toyota Airjet', cm: '340', rs: '134"', looms: 12, rpm: 350, pick: 72, eff: 85, remarks: 'Wider Width Dobby' },
+        { id: 'h2', mill: 'NWML', type: 'Toyota Airjet', cm: '340', rs: '134"', looms: 12, rpm: 500, pick: 72, eff: 85, remarks: 'Wider Width Dobby' },
         { id: 'h3', mill: 'NWML', type: 'Tsudakoma Airjet', cm: '280', rs: '110"', looms: 12, rpm: 500, pick: 72, eff: 85, remarks: 'Wider' },
         { id: 'h4', mill: 'NWML', type: 'Haijia Airjet', cm: '340', rs: '134"', looms: 8, rpm: 600, pick: 66, eff: 85, remarks: 'Wider' },
         { id: 'h5', mill: 'SSTML', type: 'Sulzer Projectile', cm: '216–389', rs: '85–153"', looms: 478, rpm: 200, pick: 65, eff: 80, remarks: 'Wider', fixedMtr: 99.4519 },
@@ -1766,8 +1767,8 @@
         { id: 'h9', mill: 'ZTML', type: 'Dornier Airjet', cm: '340', rs: '134"', looms: 72, rpm: 460, pick: 70, eff: 85, remarks: 'Wider' },
         { id: 'h10', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '340', rs: '134"', looms: 100, rpm: 460, pick: 70, eff: 85, remarks: 'Wider' },
         { id: 'h11', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '330', rs: '130"', looms: 104, rpm: 460, pick: 70, eff: 85, remarks: 'Wider' },
-        { id: 'h12', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '330', rs: '130"', looms: 4, rpm: 350, pick: 85, eff: 85, remarks: 'Wider Width Dobby' },
-        { id: 'h13', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '279', rs: '110"', looms: 12, rpm: 350, pick: 85, eff: 85, remarks: 'Wider Width Dobby' }
+        { id: 'h12', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '330', rs: '130"', looms: 4, rpm: 460, pick: 85, eff: 85, remarks: 'Wider Width Dobby' },
+        { id: 'h13', mill: 'ZTML', type: 'Tsudakoma Zax Airjet', cm: '279', rs: '110"', looms: 12, rpm: 460, pick: 85, eff: 85, remarks: 'Wider Width Dobby' }
       ],
       nfplExport: [
         { id: 'n1', mill: 'NWML', type: 'Picanol Omni Plus 800', cm: '191', rs: '75"', looms: 64, rpm: 620, pick: 64, eff: 85, remarks: 'Narrow (NFPL Export)' },
@@ -1780,7 +1781,7 @@
       ],
       localSstml: [
         { id: 'l1', mill: 'SSTML', type: 'Sulzer Projectile', cm: '216–389', rs: '85–153"', looms: 142, rpm: 200, pick: 45, eff: 80, remarks: 'Wider — Local Orders' },
-        { id: 'l2', mill: 'SSTML', type: 'Sulzer Projectile', cm: '216–389', rs: '85–153"', looms: 100, rpm: 180, pick: 65, eff: 90, remarks: 'Wider — Local Orders' }
+        { id: 'l2', mill: 'SSTML', type: 'Sulzer Projectile', cm: '216–389', rs: '85–153"', looms: 100, rpm: 200, pick: 65, eff: 90, remarks: 'Wider — Local Orders' }
       ],
       cl13Details: [
         { cl: 1, mill: 'NWML', name: 'TOYOTA', type: 'AIR JET', origin: 'JAPAN', cm: 340, rs: '134"', wider: 128, narrow: 0, selvedge: 'TUCK IN', rpm: '510', quality: 'HOME: 32,200 YDS/DAY' },
@@ -1801,8 +1802,8 @@
         { cl: 3, mill: 'SSTML', name: 'SULZER', type: 'PROJECTILE', origin: 'SWITZERLAND', cm: 216, rs: '85"', wider: 42, narrow: 0, selvedge: 'TUCK IN', rpm: '210', quality: '' },
         { cl: 3, mill: 'ZTML', name: 'DORNIER', type: 'AIR JET', origin: 'GERMANY', cm: 340, rs: '134"', wider: 72, narrow: 0, selvedge: 'TUCK IN', rpm: '570', quality: 'HOME: 66,000 YDS/DAY' },
         { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 340, rs: '134"', wider: 100, narrow: 0, selvedge: 'TUCK IN', rpm: '460', quality: '400-12pcs' },
-        { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 330, rs: '130"', wider: 108, narrow: 0, selvedge: 'TUCK IN', rpm: '465', quality: '' },
-        { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 279, rs: '110"', wider: 12, narrow: 0, selvedge: 'TUCK IN', rpm: '400', quality: '' },
+        { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 330, rs: '130"', wider: 108, narrow: 0, selvedge: 'TUCK IN', rpm: '460', quality: '' },
+        { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 279, rs: '110"', wider: 12, narrow: 0, selvedge: 'TUCK IN', rpm: '460', quality: '' },
         { cl: 3, mill: 'ZTML', name: 'TSUDAKOMA ZAX', type: 'AIR JET', origin: 'JAPAN', cm: 191, rs: '75"', wider: 0, narrow: 8, selvedge: 'LENO', rpm: '550', quality: '' }
       ],
       allClusters: [
@@ -1876,7 +1877,24 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.homeExport)) {
+            parsed.homeExport.forEach(r => {
+              if (r.id === 'h2' && r.rpm === 350) r.rpm = 500;
+              if ((r.id === 'h12' || r.id === 'h13') && r.rpm === 350) r.rpm = 460;
+            });
+          }
+          if (Array.isArray(parsed.localSstml)) {
+            parsed.localSstml.forEach(r => { if (r.id === 'l2' && r.rpm === 180) r.rpm = 200; });
+          }
+          if (Array.isArray(parsed.cl13Details)) {
+            parsed.cl13Details.forEach(r => {
+              if (r.mill === 'ZTML' && r.name === 'TSUDAKOMA ZAX' && Number(r.wider) > 0) r.rpm = '460';
+            });
+          }
+          return parsed;
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
@@ -2205,18 +2223,77 @@
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100">
-                    ${m.rows.map(r => `
-                      <tr class="hover:bg-slate-50">
-                        <td class="py-1.5 px-2.5 font-semibold text-slate-800">${r.type} <span class="text-[10px] text-slate-400">(${r.divLabel.replace(' Export', '')})</span></td>
-                        <td class="py-1.5 px-1.5 text-slate-600">${r.rs}</td>
-                        <td class="py-1.5 px-1.5 text-right">${r.widerCount || '—'}</td>
-                        <td class="py-1.5 px-1.5 text-right">${r.narrowCount || '—'}</td>
-                        <td class="py-1.5 px-1.5 text-right font-extrabold bg-teal-50/70 text-teal-900">${fmt(r.looms)}</td>
-                        <td class="py-1.5 px-1.5 text-right">${r.rpm}</td>
-                        <td class="py-1.5 px-1.5 text-right">${r.eff}%</td>
-                        <td class="py-1.5 px-2.5 text-right font-bold text-teal-700">${fmt(r.prodYds)}</td>
-                      </tr>
-                    `).join('')}
+                    ${(() => {
+                      const catMap = new Map();
+                      m.rows.forEach(r => {
+                        const isNar = r.narrowCount > 0 && r.widerCount === 0 ? 1 : 0;
+                        const key = `${isNar}|${r.type}|${r.rs}`;
+                        if (!catMap.has(key)) {
+                          catMap.set(key, { type: r.type, rs: r.rs, isNar, widerCount: 0, narrowCount: 0, looms: 0, prodYds: 0, wRpm: 0, wEff: 0 });
+                        }
+                        const c = catMap.get(key);
+                        c.widerCount += r.widerCount;
+                        c.narrowCount += r.narrowCount;
+                        c.looms += r.looms;
+                        c.prodYds += r.prodYds;
+                        c.wRpm += r.looms * (Number(r.rpm) || 0);
+                        c.wEff += r.looms * (Number(r.eff) || 0);
+                      });
+                      const catRank = (t) => {
+                        const s = t.toLowerCase();
+                        if (s.includes('toyota')) return 1;
+                        if (s.includes('tsudakoma')) return 2;
+                        if (s.includes('dornier')) return 3;
+                        if (s.includes('haijia')) return 4;
+                        if (s.includes('sulzer')) return 5;
+                        if (s.includes('picanol')) return 6;
+                        return 9;
+                      };
+                      let grouped = Array.from(catMap.values()).sort((a, b) => {
+                        if (a.isNar !== b.isNar) return a.isNar - b.isNar;
+                        const ra = catRank(a.type), rb = catRank(b.type);
+                        if (ra !== rb) return ra - rb;
+                        return a.type.localeCompare(b.type);
+                      });
+                      // Split SSTML Sulzer Projectile by exact RS from cl13Details (153", 143", 130", 110", 85")
+                      if (m.mill === 'SSTML' && grouped.length === 1 && grouped[0].type.toLowerCase().includes('sulzer')) {
+                        const sstmlRs = (state.cl13Details || []).filter(d => d.mill === 'SSTML' && (Number(d.wider) || 0) > 0);
+                        const rsTot = sstmlRs.reduce((s, d) => s + (Number(d.wider) || 0), 0);
+                        if (sstmlRs.length > 1 && rsTot === grouped[0].looms) {
+                          const base = grouped[0];
+                          let remYds = base.prodYds;
+                          grouped = sstmlRs.map((d, idx) => {
+                            const cnt = Number(d.wider) || 0;
+                            const yds = idx === sstmlRs.length - 1 ? remYds : Math.round(base.prodYds * (cnt / rsTot));
+                            remYds -= yds;
+                            return {
+                              type: base.type,
+                              rs: d.rs,
+                              isNar: 0,
+                              widerCount: cnt,
+                              narrowCount: 0,
+                              looms: cnt,
+                              prodYds: yds,
+                              wRpm: cnt * (base.looms ? base.wRpm / base.looms : 200),
+                              wEff: cnt * (base.looms ? base.wEff / base.looms : 80)
+                            };
+                          });
+                        }
+                      }
+                      m.groupedRows = grouped;
+                      return grouped.map(c => `
+                        <tr class="hover:bg-slate-50">
+                          <td class="py-1.5 px-2.5 font-semibold text-slate-800 whitespace-nowrap">${esc(c.type)}</td>
+                          <td class="py-1.5 px-1.5 text-slate-600 whitespace-nowrap">${esc(c.rs)}</td>
+                          <td class="py-1.5 px-1.5 text-right">${c.widerCount ? fmt(c.widerCount) : ''}</td>
+                          <td class="py-1.5 px-1.5 text-right">${c.narrowCount ? fmt(c.narrowCount) : ''}</td>
+                          <td class="py-1.5 px-1.5 text-right font-extrabold bg-teal-50/70 text-teal-900">${fmt(c.looms)}</td>
+                          <td class="py-1.5 px-1.5 text-right">${c.looms ? fmt(c.wRpm / c.looms, 0) : 0}</td>
+                          <td class="py-1.5 px-1.5 text-right">${c.looms ? fmt(c.wEff / c.looms, 0) : 0}%</td>
+                          <td class="py-1.5 px-2.5 text-right font-bold text-teal-700">${fmt(c.prodYds)}</td>
+                        </tr>
+                      `).join('');
+                    })()}
                   </tbody>
                   <tfoot>
                     <tr class="bg-teal-100/70 border-t border-teal-200 text-teal-950 font-extrabold">
@@ -2300,21 +2377,109 @@
 
       // CL 1&3 Details
       const cl13 = state.cl13Details.filter(r => `${r.mill} ${r.name} ${r.type} ${r.rs} ${r.quality}`.toLowerCase().includes(q));
-      document.getElementById('tbody-cl13-details').innerHTML = cl13.map(r => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2 px-3 font-semibold">${r.cl}</td>
-          <td class="py-2 px-2 font-bold text-slate-900">${r.mill}</td>
-          <td class="py-2 px-2">${r.name}</td>
-          <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.type === 'AIR JET' ? 'bg-teal-50 text-teal-700' : r.type === 'RAPIER' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">${r.type}</span></td>
-          <td class="py-2 px-2 text-slate-500">${r.origin}</td>
-          <td class="py-2 px-2 text-slate-600">${r.cm} / ${r.rs}</td>
-          <td class="py-2 px-2 text-right">${r.wider || '—'}</td>
-          <td class="py-2 px-2 text-right">${r.narrow || '—'}</td>
-          <td class="py-2 px-2 text-right font-bold text-slate-900">${r.wider + r.narrow}</td>
-          <td class="py-2 px-2 text-slate-500">${r.selvedge}</td>
-          <td class="py-2 px-3 text-slate-600">${r.rpm} ${r.quality ? '• ' + r.quality : ''}</td>
-        </tr>
-      `).join('');
+      const showQual = window._showCl13Quality !== false;
+      const millOrder = ['NWML', 'AWML', 'ITML', 'SSTML', 'ZTML', 'JTML'];
+      const cl13Groups = new Map();
+      cl13.forEach(r => {
+        const mKey = r.mill || 'Other';
+        if (!cl13Groups.has(mKey)) cl13Groups.set(mKey, { mill: mKey, cl: r.cl, rows: [] });
+        cl13Groups.get(mKey).rows.push(r);
+      });
+      const orderedGroups = Array.from(cl13Groups.values()).sort((a, b) => {
+        const ia = millOrder.indexOf(a.mill.toUpperCase());
+        const ib = millOrder.indexOf(b.mill.toUpperCase());
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.mill.localeCompare(b.mill);
+      });
+
+      let gWider = 0, gNarrow = 0, gTotal = 0;
+      const cl13BoxesHtml = orderedGroups.map(grp => {
+        // Wider-width machines first, Narrow-width machines below
+        const sortedRows = [...grp.rows].sort((a, b) => {
+          const aW = (Number(a.wider) || 0) > 0 ? 0 : 1;
+          const bW = (Number(b.wider) || 0) > 0 ? 0 : 1;
+          return aW - bW;
+        });
+        let mW = 0, mN = 0, mT = 0;
+        const rowsHtml = sortedRows.map(r => {
+          const w = Number(r.wider) || 0;
+          const n = Number(r.narrow) || 0;
+          const t = w + n;
+          mW += w; mN += n; mT += t;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap border-r border-slate-200/80">${esc(r.name)}</td>
+              <td class="py-2 px-2.5 whitespace-nowrap border-r border-slate-200/80"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${r.type === 'AIR JET' ? 'bg-teal-50 text-teal-700' : r.type === 'RAPIER' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">${esc(r.type)}</span></td>
+              <td class="py-2 px-2.5 text-slate-500 whitespace-nowrap border-r border-slate-200/80">${esc(r.origin)}</td>
+              <td class="py-2 px-2.5 text-slate-700 font-medium whitespace-nowrap border-r border-slate-200/80">${esc(r.cm)} / ${esc(r.rs)}</td>
+              <td class="py-2 px-2.5 text-right font-medium text-slate-700 whitespace-nowrap border-r border-slate-200/80">${w ? fmt(w) : ''}</td>
+              <td class="py-2 px-2.5 text-right font-medium text-slate-700 whitespace-nowrap border-r border-slate-200/80">${n ? fmt(n) : ''}</td>
+              <td class="py-2 px-3 text-right font-extrabold text-teal-900 bg-teal-50/70 whitespace-nowrap border-r border-teal-200">${fmt(t)}</td>
+              <td class="py-2 px-2.5 text-slate-600 whitespace-nowrap border-r border-slate-200/80">${esc(r.selvedge)}</td>
+              <td class="py-2 px-2.5 text-right font-semibold text-slate-700 whitespace-nowrap ${showQual ? 'border-r border-slate-200/80' : ''}">${esc(r.rpm)}</td>
+              ${showQual ? `<td class="py-2 px-3 text-slate-600 leading-snug max-w-[220px] whitespace-normal">${esc(r.quality || '')}</td>` : ''}
+            </tr>
+          `;
+        }).join('');
+        gWider += mW; gNarrow += mN; gTotal += mT;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-800 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300 text-[10px] font-bold">CL ${esc(grp.cl)}</span>
+                <h4 class="text-xs sm:text-sm font-bold">${esc(grp.mill)}</h4>
+              </div>
+              <div class="text-[11px] font-semibold text-slate-300">
+                Wider: <strong class="text-white">${fmt(mW)}</strong> &bull; Narrow: <strong class="text-white">${fmt(mN)}</strong> &bull; Total: <strong class="text-teal-300">${fmt(mT)}</strong>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-3 font-bold whitespace-nowrap border-r border-slate-200/80">Loom Name</th>
+                    <th class="py-2 px-2.5 font-bold whitespace-nowrap border-r border-slate-200/80">Type</th>
+                    <th class="py-2 px-2.5 font-bold whitespace-nowrap border-r border-slate-200/80">Origin</th>
+                    <th class="py-2 px-2.5 font-bold whitespace-nowrap border-r border-slate-200/80">CM / RS</th>
+                    <th class="py-2 px-2.5 font-bold text-right whitespace-nowrap border-r border-slate-200/80">Wider</th>
+                    <th class="py-2 px-2.5 font-bold text-right whitespace-nowrap border-r border-slate-200/80">Narrow</th>
+                    <th class="py-2 px-3 font-extrabold text-right text-teal-900 bg-teal-50 whitespace-nowrap border-r border-teal-200">Total</th>
+                    <th class="py-2 px-2.5 font-bold whitespace-nowrap border-r border-slate-200/80">Selvedge</th>
+                    <th class="py-2 px-2.5 font-bold text-right whitespace-nowrap ${showQual ? 'border-r border-slate-200/80' : ''}">RPM</th>
+                    ${showQual ? '<th class="py-2 px-3 font-bold whitespace-nowrap">Quality</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200/70">${rowsHtml}</tbody>
+                <tfoot>
+                  <tr class="bg-slate-100 text-slate-900 font-bold border-t border-slate-200">
+                    <td colspan="4" class="py-2 px-3 border-r border-slate-200">${esc(grp.mill)} Subtotal</td>
+                    <td class="py-2 px-2.5 text-right border-r border-slate-200">${mW ? fmt(mW) : ''}</td>
+                    <td class="py-2 px-2.5 text-right border-r border-slate-200">${mN ? fmt(mN) : ''}</td>
+                    <td class="py-2 px-3 text-right font-extrabold text-teal-900 bg-teal-100/80 border-r border-teal-200">${fmt(mT)}</td>
+                    <td colspan="${showQual ? 3 : 2}" class="py-2 px-3"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const cl13GrandHtml = cl13.length ? `
+        <div class="bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm font-extrabold tracking-wide">GRAND TOTAL (All CL 1&amp;3 Mills)</div>
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <span>Wider: <strong class="text-sky-300 font-extrabold">${fmt(gWider)}</strong></span>
+            <span>Narrow: <strong class="text-amber-300 font-extrabold">${fmt(gNarrow)}</strong></span>
+            <span class="px-3 py-1 rounded-xl bg-teal-600 text-white font-extrabold">Total Looms: ${fmt(gTotal)}</span>
+          </div>
+        </div>
+      ` : '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200">No matching CL 1&amp;3 looms found.</div>';
+
+      document.getElementById('cl13-mills-container').innerHTML = cl13BoxesHtml + cl13GrandHtml;
 
       // All Clusters
       const allC = state.allClusters.filter(r => `${r.mill} ${r.name} ${r.type} ${r.rs}`.toLowerCase().includes(q));
@@ -2460,6 +2625,17 @@
       `).join('');
 
       lucide.createIcons();
+      if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && typeof window.jspdf.jsPDF.API.autoTable === 'function') {
+        const _origAutoTable = window.jspdf.jsPDF.API.autoTable;
+        window.jspdf.jsPDF.API.autoTable = function(opts, ...rest) {
+          if (opts && typeof opts === 'object') {
+            opts.styles = { halign: 'center', valign: 'middle', ...(opts.styles || {}) };
+            opts.headStyles = { halign: 'center', valign: 'middle', ...(opts.headStyles || {}) };
+            opts.footStyles = { halign: 'center', valign: 'middle', ...(opts.footStyles || {}) };
+          }
+          return _origAutoTable.call(this, opts, ...rest);
+        };
+      }
     }
 
     function runCalculator() {
@@ -2683,8 +2859,8 @@
             head: [['#', 'Construction', 'Quantity', 'Warp Cons.', 'Weft Cons.', 'Yarn Cost', 'Weaving Cost', 'Greige Cost']],
             body: rows,
             theme: 'grid',
-            styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
-            headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
+            styles: { halign: 'center', valign: 'middle', fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+            headStyles: { halign: 'center', valign: 'middle', fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
           });
           const sigY = Math.max(doc.lastAutoTable.finalY + 26, 520);
           drawTexelatorPdfSignature(doc, 806, sigY);
@@ -2740,8 +2916,8 @@
             ['Warp / Weft Allowance', `${warpPctVal}% / ${weftPctVal}%`]
           ],
           theme: 'grid',
-          styles: { fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
-          headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [153, 246, 228], lineWidth: 0.7 },
+          styles: { halign: 'center', valign: 'middle', fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+          headStyles: { halign: 'center', valign: 'middle', fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [153, 246, 228], lineWidth: 0.7 },
           columnStyles: { 0: { fontStyle: 'bold', cellWidth: 220 } }
         });
 
@@ -2754,8 +2930,8 @@
             ['Total Yarn Requirement', document.getElementById('res-total-per').textContent, document.getElementById('res-total-cons').textContent]
           ],
           theme: 'grid',
-          styles: { fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
-          headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [203, 213, 225], lineWidth: 0.7 },
+          styles: { halign: 'center', valign: 'middle', fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+          headStyles: { halign: 'center', valign: 'middle', fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [203, 213, 225], lineWidth: 0.7 },
           columnStyles: { 0: { fontStyle: 'bold', cellWidth: 220 } }
         });
 
@@ -2769,8 +2945,8 @@
               ['Total Greige Fabric Cost', document.getElementById('res-greige-cost-per').textContent]
             ],
             theme: 'grid',
-            styles: { fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
-            headStyles: { fillColor: [236, 253, 245], textColor: [6, 78, 59], fontStyle: 'bold', lineColor: [167, 243, 208], lineWidth: 0.7 },
+            styles: { halign: 'center', valign: 'middle', fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+            headStyles: { halign: 'center', valign: 'middle', fillColor: [236, 253, 245], textColor: [6, 78, 59], fontStyle: 'bold', lineColor: [167, 243, 208], lineWidth: 0.7 },
             columnStyles: { 0: { fontStyle: 'bold', cellWidth: 220 } }
           });
         }
@@ -3153,6 +3329,303 @@
           }
         }
       });
+      document.getElementById('btn-print-mill-cap-pdf').addEventListener('click', () => {
+        const mills = window._millMapCache;
+        if (!mills || !Object.keys(mills).length) { showToast('No mill capacity data to print'); return; }
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+          doc.setFillColor(241, 245, 249);
+          doc.rect(28, 14, 786, 26, 'F');
+          doc.setDrawColor(13, 148, 136);
+          doc.setLineWidth(1.5);
+          doc.line(28, 40, 814, 40);
+          doc.setTextColor(15, 23, 42);
+          doc.setFontSize(11.5);
+          doc.setFont(undefined, 'bold');
+          doc.text('MILL-WISE WEAVING CAPACITY REPORT (CL 1&3)', 38, 31);
+          doc.setFont(undefined, 'normal');
+
+          let curY = 46;
+          let gW = 0, gN = 0, gT = 0, gYds = 0, gWRpm = 0, gWEff = 0;
+          Object.values(mills).forEach(m => {
+            const rows = m.groupedRows || [];
+            gW += m.wider; gN += m.narrow; gT += m.looms; gYds += m.yds;
+            gWRpm += m.wRpm; gWEff += m.wEff;
+            const avgRpm = m.looms ? m.wRpm / m.looms : 0;
+            const avgEff = m.looms ? m.wEff / m.looms : 0;
+            const body = rows.map(c => [
+              c.type,
+              c.rs,
+              c.widerCount ? fmt(c.widerCount) : '',
+              c.narrowCount ? fmt(c.narrowCount) : '',
+              fmt(c.looms),
+              c.looms ? fmt(c.wRpm / c.looms, 0) : '0',
+              (c.looms ? fmt(c.wEff / c.looms, 0) : '0') + '%',
+              fmt(c.prodYds)
+            ]);
+            body.push([
+              { content: `SUBTOTAL (${m.mill})`, colSpan: 2, styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', fillColor: [204, 251, 241], textColor: [19, 78, 74] } },
+              { content: m.wider ? fmt(m.wider) : '', styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [204, 251, 241] } },
+              { content: m.narrow ? fmt(m.narrow) : '', styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [204, 251, 241] } },
+              { content: fmt(m.looms), styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [13, 148, 136], textColor: [255, 255, 255] } },
+              { content: fmt(avgRpm, 0), styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [204, 251, 241] } },
+              { content: fmt(avgEff, 1) + '%', styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [204, 251, 241] } },
+              { content: fmt(m.yds), styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [204, 251, 241], textColor: [19, 78, 74] } }
+            ]);
+
+            doc.autoTable({
+              startY: curY,
+              margin: { left: 28, right: 28, bottom: 26 },
+              pageBreak: 'avoid',
+              head: [[{ content: `${m.mill} — ${fmt(m.looms)} Looms • ${fmt(m.yds)} yds/day`, colSpan: 8, styles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.5, cellPadding: { top: 2.2, right: 4, bottom: 2.2, left: 4 } } }], ['Loom Category', 'RS', 'Wider', 'Narrow', 'Total', 'RPM', 'Eff%', 'Yds/Day']],
+              body,
+              theme: 'grid',
+              styles: { fontSize: 7, cellPadding: { top: 1.8, right: 4, bottom: 1.8, left: 4 }, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+              headStyles: { fillColor: [248, 250, 252], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 7, cellPadding: { top: 2, right: 4, bottom: 2, left: 4 } },
+              columnStyles: {
+                0: { cellWidth: 185 },
+                1: { cellWidth: 75 },
+                2: { halign: 'center', cellWidth: 65 },
+                3: { halign: 'center', cellWidth: 65 },
+                4: { halign: 'center', cellWidth: 65, fillColor: [240, 253, 250], textColor: [19, 78, 74], fontStyle: 'bold' },
+                5: { halign: 'center', cellWidth: 60 },
+                6: { halign: 'center', cellWidth: 60 },
+                7: { halign: 'center', cellWidth: 'auto', fontStyle: 'bold', textColor: [15, 118, 110] }
+              }
+            });
+            curY = doc.lastAutoTable.finalY + 5;
+          });
+
+          const gtAvgRpm = gT ? gWRpm / gT : 0;
+          const gtAvgEff = gT ? gWEff / gT : 0;
+          doc.autoTable({
+            startY: curY,
+            margin: { left: 28, right: 28, bottom: 26 },
+            pageBreak: 'avoid',
+            body: [[
+              { content: 'GRAND TOTAL (ALL CL 1&3 MILLS)', styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [255, 255, 255] } },
+              { content: `Wider: ${fmt(gW)}`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [125, 211, 252] } },
+              { content: `Narrow: ${fmt(gN)}`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [252, 211, 77] } },
+              { content: `Total: ${fmt(gT)}`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [13, 148, 136], textColor: [255, 255, 255] } },
+              { content: `Avg RPM: ${fmt(gtAvgRpm, 0)}`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [226, 232, 240] } },
+              { content: `Avg Eff: ${fmt(gtAvgEff, 1)}%`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [226, 232, 240] } },
+              { content: `Prod: ${fmt(gYds)} yds/day`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [94, 234, 212] } }
+            ]],
+            theme: 'grid',
+            styles: { fontSize: 8, cellPadding: { top: 3.5, right: 5, bottom: 3.5, left: 5 } }
+          });
+
+          const sigY = Math.min(Math.max(doc.lastAutoTable.finalY + 8, 550), 562);
+          drawTexelatorPdfSignature(doc, 814, sigY);
+          const win = window.open(doc.output('bloburl'), '_blank');
+          if (!win) doc.save('Mill_Wise_Weaving_Capacity_CL13.pdf');
+        } else { window.print(); }
+      });
+
+      document.getElementById('btn-print-parts-pdf').addEventListener('click', () => {
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+          doc.setFillColor(241, 245, 249);
+          doc.rect(28, 14, 786, 26, 'F');
+          doc.setDrawColor(13, 148, 136);
+          doc.setLineWidth(1.5);
+          doc.line(28, 40, 814, 40);
+          doc.setTextColor(15, 23, 42);
+          doc.setFontSize(11.5);
+          doc.setFont(undefined, 'bold');
+          doc.text('WEAVING CAPACITY BY DIVISION — PART 1, PART 2A & PART 2B', 38, 31);
+          doc.setFont(undefined, 'normal');
+
+          const totals = getDivisionTotals();
+          const renderPartPdf = (startY, title, arr, isHome, col8Label, totObj) => {
+            const body = arr.map(r => {
+              const p = calcRowProd(r, isHome);
+              return [
+                r.mill,
+                r.type,
+                r.rs,
+                fmt(r.looms),
+                String(r.rpm),
+                String(r.pick),
+                r.eff + '%',
+                fmt(p.perLoom, 2),
+                fmt(p.totalYds)
+              ];
+            });
+            body.push([
+              { content: `GRAND TOTAL (${title.split(':')[0]})`, colSpan: 3, styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', fillColor: [241, 245, 249], textColor: [15, 23, 42] } },
+              { content: fmt(totObj.looms), styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [204, 251, 241], textColor: [19, 78, 74] } },
+              { content: fmt(totObj.avgRpm, 0), styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [241, 245, 249] } },
+              { content: fmt(totObj.avgPick, 1), styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [241, 245, 249] } },
+              { content: fmt(totObj.avgEff, 1) + '%', styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [241, 245, 249] } },
+              { content: fmt(totObj.avgProd, 1), styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [241, 245, 249] } },
+              { content: fmt(totObj.yds), styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [204, 251, 241], textColor: [19, 78, 74] } }
+            ]);
+            doc.autoTable({
+              startY,
+              margin: { left: 28, right: 28, bottom: 26 },
+              pageBreak: 'avoid',
+              head: [[{ content: `${title} — ${fmt(totObj.looms)} Looms • ${fmt(totObj.yds)} yds/day`, colSpan: 9, styles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.5, cellPadding: { top: 2, right: 4, bottom: 2, left: 4 } } }], ['Mill', 'Loom Type', 'RS', 'Looms', 'RPM', 'Pick', 'Eff %', col8Label, 'Yds/Day']],
+              body,
+              theme: 'grid',
+              styles: { fontSize: 6.8, cellPadding: { top: 1.5, right: 4, bottom: 1.5, left: 4 }, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+              headStyles: { fillColor: [248, 250, 252], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 6.8, cellPadding: { top: 1.8, right: 4, bottom: 1.8, left: 4 } },
+              columnStyles: {
+                0: { cellWidth: 60, fontStyle: 'bold' },
+                1: { cellWidth: 155 },
+                2: { cellWidth: 72 },
+                3: { halign: 'center', cellWidth: 58, fontStyle: 'bold' },
+                4: { halign: 'center', cellWidth: 52 },
+                5: { halign: 'center', cellWidth: 52 },
+                6: { halign: 'center', cellWidth: 52 },
+                7: { halign: 'center', cellWidth: 78 },
+                8: { halign: 'center', cellWidth: 'auto', fontStyle: 'bold', textColor: [15, 118, 110] }
+              }
+            });
+            return doc.lastAutoTable.finalY + 5;
+          };
+
+          let curY = 46;
+          curY = renderPartPdf(curY, 'Part 1: Home Export (Wider Width)', state.homeExport, true, 'Mtr/Day', totals.home);
+          curY = renderPartPdf(curY, 'Part 2A: NFPL Export (Narrow Width)', state.nfplExport, false, 'Avg/Loom', totals.nfpl);
+          curY = renderPartPdf(curY, 'Part 2B: Local (SSTML — Wider Width)', state.localSstml, false, 'Avg/Loom', totals.local);
+
+          const allLooms = totals.home.looms + totals.nfpl.looms + totals.local.looms;
+          const allYds = totals.home.yds + totals.nfpl.yds + totals.local.yds;
+          doc.autoTable({
+            startY: curY,
+            margin: { left: 28, right: 28, bottom: 26 },
+            pageBreak: 'avoid',
+            body: [[
+              { content: 'COMBINED GRAND TOTAL (PART 1 + 2A + 2B)', styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [255, 255, 255] } },
+              { content: `Total Looms: ${fmt(allLooms)}`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [13, 148, 136], textColor: [255, 255, 255] } },
+              { content: `Daily Output: ${fmt(allYds)} yds/day`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [94, 234, 212] } }
+            ]],
+            theme: 'grid',
+            styles: { fontSize: 8, cellPadding: { top: 3, right: 6, bottom: 3, left: 6 } }
+          });
+
+          const sigY = Math.min(Math.max(doc.lastAutoTable.finalY + 8, 552), 564);
+          drawTexelatorPdfSignature(doc, 814, sigY);
+          const win = window.open(doc.output('bloburl'), '_blank');
+          if (!win) doc.save('Weaving_Capacity_Parts_1_2A_2B.pdf');
+        } else { window.print(); }
+      });
+
+      document.getElementById('btn-toggle-cl13-quality').addEventListener('click', () => {
+        window._showCl13Quality = window._showCl13Quality === false;
+        document.getElementById('lbl-cl13-quality').textContent = window._showCl13Quality ? 'Hide Quality' : 'Show Quality';
+        renderWeaving();
+      });
+
+      document.getElementById('btn-print-cl13-pdf').addEventListener('click', () => {
+        const q = (document.getElementById('weaving-search').value || '').toLowerCase();
+        const cl13 = state.cl13Details.filter(r => `${r.mill} ${r.name} ${r.type} ${r.rs} ${r.quality}`.toLowerCase().includes(q));
+        if (!cl13.length) { showToast('No CL 1&3 loom rows to print'); return; }
+        const showQual = window._showCl13Quality !== false;
+        const millOrder = ['NWML', 'AWML', 'ITML', 'SSTML', 'ZTML', 'JTML'];
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+          doc.setFillColor(241, 245, 249);
+          doc.rect(28, 14, 786, 26, 'F');
+          doc.setDrawColor(13, 148, 136);
+          doc.setLineWidth(1.5);
+          doc.line(28, 40, 814, 40);
+          doc.setTextColor(15, 23, 42);
+          doc.setFontSize(11.5);
+          doc.setFont(undefined, 'bold');
+          doc.text('NOMAN GROUP CL 1&3 LOOM DETAILS (MILL-WISE)', 38, 31);
+          doc.setFont(undefined, 'normal');
+
+          const groups = new Map();
+          cl13.forEach(r => {
+            const mKey = r.mill || 'Other';
+            if (!groups.has(mKey)) groups.set(mKey, { mill: mKey, cl: r.cl, rows: [] });
+            groups.get(mKey).rows.push(r);
+          });
+          const ordered = Array.from(groups.values()).sort((a, b) => {
+            const ia = millOrder.indexOf(a.mill.toUpperCase());
+            const ib = millOrder.indexOf(b.mill.toUpperCase());
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return a.mill.localeCompare(b.mill);
+          });
+
+          let curY = 46;
+          let gW = 0, gN = 0, gT = 0;
+          ordered.forEach(grp => {
+            const sortedRows = [...grp.rows].sort((a, b) => (((Number(a.wider) || 0) > 0 ? 0 : 1) - ((Number(b.wider) || 0) > 0 ? 0 : 1)));
+            let mW = 0, mN = 0, mT = 0;
+            const body = sortedRows.map(r => {
+              const w = Number(r.wider) || 0, n = Number(r.narrow) || 0, t = w + n;
+              mW += w; mN += n; mT += t;
+              const row = [r.name, r.type, r.origin, `${r.cm} / ${r.rs}`, w ? fmt(w) : '', n ? fmt(n) : '', fmt(t), r.selvedge, r.rpm];
+              if (showQual) row.push(r.quality || '');
+              return row;
+            });
+            gW += mW; gN += mN; gT += mT;
+            body.push([
+              { content: `${grp.mill} (CL ${grp.cl}) Subtotal`, colSpan: 4, styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', fillColor: [241, 245, 249], textColor: [15, 23, 42] } },
+              { content: mW ? fmt(mW) : '', styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [241, 245, 249] } },
+              { content: mN ? fmt(mN) : '', styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [241, 245, 249] } },
+              { content: fmt(mT), styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [204, 251, 241], textColor: [19, 78, 74] } },
+              { content: '', colSpan: showQual ? 3 : 2, styles: { halign: 'center', valign: 'middle', fillColor: [241, 245, 249] } }
+            ]);
+
+            const colsHead = ['Loom Name', 'Type', 'Origin', 'CM / RS', 'Wider', 'Narrow', 'Total', 'Selvedge', 'RPM'];
+            if (showQual) colsHead.push('Quality');
+            const colStyles = {
+              0: { cellWidth: showQual ? 98 : 138 },
+              1: { cellWidth: 62 },
+              2: { cellWidth: 64 },
+              3: { cellWidth: 62 },
+              4: { halign: 'center', cellWidth: 42 },
+              5: { halign: 'center', cellWidth: 42 },
+              6: { halign: 'center', cellWidth: 44, fillColor: [240, 253, 250], textColor: [19, 78, 74], fontStyle: 'bold' },
+              7: { cellWidth: 56 },
+              8: { halign: 'center', cellWidth: 38 }
+            };
+            if (showQual) colStyles[9] = { cellWidth: 'auto' };
+
+            doc.autoTable({
+              startY: curY,
+              margin: { left: 28, right: 28, bottom: 26 },
+              pageBreak: 'avoid',
+              head: [[{ content: `${grp.mill} — CL ${grp.cl}`, colSpan: colsHead.length, styles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.5, cellPadding: { top: 2.2, right: 4, bottom: 2.2, left: 4 } } }], colsHead],
+              body,
+              theme: 'grid',
+              styles: { fontSize: 7, cellPadding: { top: 1.8, right: 3, bottom: 1.8, left: 3 }, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+              headStyles: { fillColor: [248, 250, 252], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 7, cellPadding: { top: 2, right: 3, bottom: 2, left: 3 } },
+              columnStyles: colStyles
+            });
+            curY = doc.lastAutoTable.finalY + 5;
+          });
+
+          doc.autoTable({
+            startY: curY,
+            margin: { left: 28, right: 28, bottom: 26 },
+            pageBreak: 'avoid',
+            body: [[
+              { content: 'GRAND TOTAL (All CL 1&3 Mills)', styles: { halign: 'center', valign: 'middle', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [255, 255, 255] } },
+              { content: `Wider: ${fmt(gW)}`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [125, 211, 252] } },
+              { content: `Narrow: ${fmt(gN)}`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [15, 23, 42], textColor: [252, 211, 77] } },
+              { content: `Total Looms: ${fmt(gT)}`, styles: { valign: 'middle', halign: 'center', fontStyle: 'bold', fillColor: [13, 148, 136], textColor: [255, 255, 255] } }
+            ]],
+            theme: 'grid',
+            styles: { fontSize: 8.5, cellPadding: { top: 3.5, right: 6, bottom: 3.5, left: 6 } }
+          });
+
+          const sigY = Math.min(Math.max(doc.lastAutoTable.finalY + 8, 550), 562);
+          drawTexelatorPdfSignature(doc, 814, sigY);
+          const win = window.open(doc.output('bloburl'), '_blank');
+          if (!win) doc.save('Noman_CL13_Loom_Details.pdf');
+        } else { window.print(); }
+      });
+
       document.getElementById('btn-print-prod-pdf').addEventListener('click', () => {
         runLoomProdPage();
         const mode = (document.querySelector('input[name="print-prod-mode"]:checked') || {}).value || 'all';
@@ -3196,8 +3669,8 @@
                 ['Order Qty', valOrDash('lp-order'), '', '']
               ],
               theme: 'grid',
-              styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
-              headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
+              styles: { halign: 'center', valign: 'middle', fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+              headStyles: { halign: 'center', valign: 'middle', fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
             });
             curY = doc.lastAutoTable.finalY + 12;
           }
@@ -3213,8 +3686,8 @@
                 ['Size Add-On', valOrDash('rd-size', '%'), 'Sized Wt (+%)', document.getElementById('rd-szwt').textContent]
               ],
               theme: 'grid',
-              styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
-              headStyles: { fillColor: [236, 253, 245], textColor: [6, 78, 59], fontStyle: 'bold' }
+              styles: { halign: 'center', valign: 'middle', fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+              headStyles: { halign: 'center', valign: 'middle', fillColor: [236, 253, 245], textColor: [6, 78, 59], fontStyle: 'bold' }
             });
             curY = doc.lastAutoTable.finalY + 12;
           }
@@ -3230,8 +3703,8 @@
                 ['Warp Count (Ne)', valOrDash('wp-ne'), 'Speed / Eff%', `${valOrDash('wp-spd', ' y/m')} / ${valOrDash('wp-eff', '%')}`]
               ],
               theme: 'grid',
-              styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
-              headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' }
+              styles: { halign: 'center', valign: 'middle', fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+              headStyles: { halign: 'center', valign: 'middle', fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' }
             });
             curY = doc.lastAutoTable.finalY + 12;
           }
@@ -3247,8 +3720,8 @@
                 ['PPI', valOrDash('cf-ppi'), 'Approx. Greige GSM', document.getElementById('cf-gsm').textContent]
               ],
               theme: 'grid',
-              styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
-              headStyles: { fillColor: [240, 249, 255], textColor: [12, 74, 110], fontStyle: 'bold' }
+              styles: { halign: 'center', valign: 'middle', fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+              headStyles: { halign: 'center', valign: 'middle', fillColor: [240, 249, 255], textColor: [12, 74, 110], fontStyle: 'bold' }
             });
             curY = doc.lastAutoTable.finalY + 12;
           }
@@ -3264,8 +3737,8 @@
                 ['Weft Cone Wt / Cons.', `${valOrDash('br-conewt', ' kg')} / ${valOrDash('br-weftcons', ' kg/yd')}`, 'Cones Needed / Day', document.getElementById('br-conesday').textContent]
               ],
               theme: 'grid',
-              styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
-              headStyles: { fillColor: [255, 251, 235], textColor: [120, 53, 15], fontStyle: 'bold' }
+              styles: { halign: 'center', valign: 'middle', fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+              headStyles: { halign: 'center', valign: 'middle', fillColor: [255, 251, 235], textColor: [120, 53, 15], fontStyle: 'bold' }
             });
           }
 
@@ -3798,40 +4271,48 @@
         const entries = Object.entries(rowObj);
         const pick = (patterns) => {
           for (const pat of patterns) {
-            const found = entries.find(([k, v]) => pat.test(k.toLowerCase()) && String(v).trim() !== '');
-            if (found) return found[1];
+            const matchedCols = entries.filter(([k]) => pat.test(k.toLowerCase().trim()));
+            if (matchedCols.length > 0) {
+              const nonEmpty = matchedCols.find(([, v]) => String(v ?? '').trim() !== '');
+              return nonEmpty ? nonEmpty[1] : null;
+            }
           }
           return null;
         };
         return {
           gd: pick([/rpl.?gd.*(no|num|#)?$/i, /^gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\bgd\b/i, /order.?no/i]),
           customer: pick([/customer/, /buyer/, /client/, /party/, /account\s*name/, /holder/, /account/]),
-          finishConst: pick([/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /const/, /quality/, /fabric\s*spec/]),
+          finishConst: pick([/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /const/, /^(?!.*yarn).*quality/, /fabric\s*spec/]),
           greigeWidth: pick([/greige\s*width/, /grey\s*width/, /g\.?\s*width/, /^gw$/]),
           finishWidth: pick([/finish\s*width/, /fin\.?\s*width/, /f\.?\s*width/, /^fw$/]),
-          weave: pick([/weave/, /structure/]),
+          weave: pick([/^weave$/, /weave\s*type/, /weave(?!.*bal)/, /structure/]),
           composition: pick([/comp/, /blend/, /content/, /material/]),
-          yarnQuality: pick([/yarn\s*qual/, /yarn\s*type/, /spun/, /combed/, /carded/, /quality/]),
+          yarnQuality: pick([/yarn\s*qual/, /yarn\s*type/, /spun/, /combed/, /carded/, /^(?!.*fabric).*quality/]),
           type: pick([/^type$/, /fabric\s*type/, /dye\s*type/, /process/, /category/]),
           orderRecDate: pick([/order\s*rec/, /rec\.?\s*date/, /rcv\s*date/, /po\s*date/, /order\s*date/]),
           deliveryDate: pick([/del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /target\s*date/]),
           approvalDate: pick([/orig.*app/, /approval\s*date/, /app\.?\s*date/, /swatch\s*app/]),
           colorDesign: pick([/colou?r.*design/, /colou?r/, /design/, /shade/, /yd\s*pattern/]),
           orderQty: pick([/order\s*qty/, /ord\.?\s*qty/, /order\s*quantity/, /^order$/]),
-          delQty: pick([/del\.?\s*qty/, /delivery\s*qty/, /delivered/, /shipped/]),
-          stock: pick([/^stock$/, /greige\s*stock/, /fin.*stock/, /in\s*stock/, /avail.*stock/, /stock/]),
-          weaveBalance: pick([/weave\s*bal/, /weaving\s*bal/, /w\.?\s*bal/, /bal.*qty/, /balance/]),
-          mill: pick([/mill/, /unit/, /factory/, /project/]),
-          status: pick([/status/, /state/, /stage/, /remarks/]),
-          currentLoom: pick([/curr.*loom/, /alloc.*loom/, /running\s*loom/, /loom/]),
-          currentProd: pick([/curr.*prod/, /daily\s*prod/, /prod.*day/, /production/])
+          delQty: pick([/del\.?\s*qty/, /delivery\s*qty/, /^(?!.*(date|bal)).*(deliv|shipped)/]),
+          stock: pick([/^stock$/, /greige\s*stock/, /fin.*stock/, /in\s*stock/, /avail.*stock/, /^(?!.*(date|rate|price|cost|val)).*stock/]),
+          weaveBalance: pick([/weav(e|ing)\s*bal/, /^w\.?\s*bal/, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open)).*(weav.*bal|bal.*weav)/, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open)).*\b(bal\.?\s*qty|balance)\b/]),
+          mill: pick([/^mill$/, /mill\s*name/, /mill/, /unit/, /factory/, /project/]),
+          status: pick([/^status$/, /order\s*status/, /weave\s*status/, /status/, /state/, /stage/, /remarks/]),
+          currentLoom: pick([/curr.*loom/, /alloc.*loom/, /running\s*loom/, /^(?!.*(req|need|cap|total)).*loom/]),
+          currentProd: pick([/curr.*prod/, /daily\s*prod/, /prod.*day/, /^(?!.*(total|target|req)).*prod/])
         };
       }
 
       const toNum = (v) => {
+        if (typeof v === 'number') return isFinite(v) ? v : 0;
         if (v === null || v === undefined) return 0;
-        const n = Number(String(v).replace(/[^0-9.-]/g, ''));
-        return isNaN(n) ? 0 : n;
+        const s = String(v).replace(/,/g, '').trim();
+        if (!s || /^[-–—]+$/.test(s)) return 0;
+        const m = s.match(/^-?\d+(\.\d+)?/);
+        if (m) return Number(m[0]) || 0;
+        const m2 = s.match(/\d+(\.\d+)?/);
+        return m2 ? (Number(m2[0]) || 0) : 0;
       };
 
       function renderGdGroupCardHtml(group, gIdx, isSimilar) {
@@ -3990,13 +4471,14 @@
 
         if (q.length > 0 && groupedMatches.length > 0 && !isSpecificGdSearch) {
           const baseRows = groupedMatches.map(g => {
-            const p = extractGdFields(g.items[0].data);
-            const gdStock = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).stock), 0);
-            const gdBal = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).weaveBalance), 0);
-            const gdLoom = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).currentLoom), 0);
-            const gdProd = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).currentProd), 0);
-            const mills = g.items.map(it => extractGdFields(it.data).mill || it.sheet).filter((v, i, a) => a.indexOf(v) === i).join(', ');
-            return { g, gd: g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey, customer: p.customer || '—', construction: p.finishConst || '—', mills, gdStock, gdBal, status: p.status || '—', gdLoom, gdProd };
+            const fieldsList = g.items.map(it => extractGdFields(it.data));
+            const firstNonEmpty = (key) => { const f = fieldsList.find(x => x[key] !== null && String(x[key]).trim() !== ''); return f ? f[key] : null; };
+            const gdStock = fieldsList.reduce((s, f) => s + toNum(f.stock), 0);
+            const gdBal = fieldsList.reduce((s, f) => s + toNum(f.weaveBalance), 0);
+            const gdLoom = fieldsList.reduce((s, f) => s + toNum(f.currentLoom), 0);
+            const gdProd = fieldsList.reduce((s, f) => s + toNum(f.currentProd), 0);
+            const mills = g.items.map((it, idx) => fieldsList[idx].mill || it.sheet).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+            return { g, gd: g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey, customer: firstNonEmpty('customer') || '—', construction: firstNonEmpty('finishConst') || '—', mills, gdStock, gdBal, status: firstNonEmpty('status') || '—', gdLoom, gdProd };
           });
 
           const uniq = (arr) => Array.from(new Set(arr)).filter(x => x && x !== '—').sort();
@@ -4012,11 +4494,13 @@
           window._lastGdSummaryRows = filteredSummary.map(r => r.g);
 
           let grandStock = 0, grandBal = 0, grandLoom = 0, grandProd = 0;
-          const sumRows = filteredSummary.slice(0, 50).map(r => {
+          filteredSummary.forEach(r => {
             grandStock += r.gdStock;
             grandBal += r.gdBal;
             grandLoom += r.gdLoom;
             grandProd += r.gdProd;
+          });
+          const sumRows = filteredSummary.slice(0, 50).map(r => {
             return `
               <tr data-pick-gd-card="${r.g.gdKey}" class="hover:bg-teal-50/70 cursor-pointer transition">
                 <td class="py-2 px-3 font-extrabold text-slate-900 whitespace-nowrap">${r.gd}</td>
@@ -4413,10 +4897,10 @@
             body: rows,
             foot: [['TOTAL', `${list.length} GDs`, '', '', fmt(totS), fmt(totB), '', fmt(totL), fmt(totP)]],
             theme: 'grid',
-            styles: { fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
-            headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [13, 148, 136], lineWidth: 0.7 },
-            footStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [13, 148, 136], lineWidth: 0.8 },
-            columnStyles: { 4: { halign: 'right' }, 5: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'right' } },
+            styles: { halign: 'center', valign: 'middle', fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+            headStyles: { halign: 'center', valign: 'middle', fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [13, 148, 136], lineWidth: 0.7 },
+            footStyles: { halign: 'center', valign: 'middle', fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [13, 148, 136], lineWidth: 0.8 },
+            columnStyles: { 4: { halign: 'center' }, 5: { halign: 'center' }, 7: { halign: 'center' }, 8: { halign: 'center' } },
             didDrawPage: (data) => {
               // Top Title on every page
               doc.setFillColor(241, 245, 249);
@@ -4738,8 +5222,8 @@
             head: [['#', 'Mill Name', 'Loom / Machine', 'RS', 'Looms', 'RPM', 'Cap (Yds/Day)', 'Remarks']],
             body: list.map((r, i) => [i + 1, r.mill, r.machine, r.rs || '—', fmt(r.looms || 0), r.rpm || '—', fmt(r.cap || 0), r.remarks || '—']),
             theme: 'grid',
-            styles: { fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
-            headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
+            styles: { halign: 'center', valign: 'middle', fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+            headStyles: { halign: 'center', valign: 'middle', fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
           });
           const sigY = Math.max(doc.lastAutoTable.finalY + 34, 730);
           doc.setFontSize(10);
