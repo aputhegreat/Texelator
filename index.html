@@ -760,21 +760,32 @@
           <div class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/70 border border-teal-200 rounded-xl px-3 py-2 text-xs">
             <div class="flex items-center gap-2 text-teal-900 font-semibold min-w-0">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 shrink-0"></i>
-              <span id="excel-file-meta" class="truncate">File loaded</span>
+              <div class="min-w-0"><span id="excel-file-meta" class="truncate block">File loaded</span><span id="excel-last-updated" class="text-[10px] text-teal-700 font-medium block"></span></div>
             </div>
-            <div class="flex items-center gap-2">
-              <button id="btn-export-excel-matches" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold flex items-center gap-1 transition">
-                <i data-lucide="download" class="w-3 h-3 text-teal-400"></i> Export Matched (.xlsx)
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-quick-push" type="button" title="Push Excel Update to Cloud (All Devices)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold flex items-center gap-1 transition">
+                <i data-lucide="cloud-upload" class="w-3 h-3"></i> Sync &uarr;
               </button>
-              <button id="btn-clear-excel" class="text-[11px] text-rose-600 hover:underline font-semibold">Clear</button>
+              <button id="btn-quick-pull" type="button" title="Pull Latest Excel from Cloud" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold flex items-center gap-1 transition">
+                <i data-lucide="cloud-download" class="w-3 h-3"></i> Sync &darr;
+              </button>
+              <button id="btn-export-excel-matches" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold flex items-center gap-1 transition">
+                <i data-lucide="download" class="w-3 h-3 text-teal-400"></i> Export (.xlsx)
+              </button>
+              <button id="btn-clear-excel" type="button" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold flex items-center gap-1 transition"><i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset Data</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="sm:col-span-2 relative">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="excel-search-input" type="text" autocomplete="off" placeholder="Search GD Number, Construction (e.g. 40x40), Buyer, Mill..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
-              <div id="excel-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-20 max-h-56 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+            <div class="sm:col-span-2 relative flex gap-1.5">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="excel-search-input" type="text" autocomplete="off" placeholder="Search GD Number, Construction (e.g. 40x40), Buyer, Mill..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <div id="excel-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-20 max-h-56 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+              </div>
+              <button id="btn-excel-search" type="button" title="Search" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1 shrink-0 transition shadow-sm">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </button>
             </div>
             <select id="excel-sheet-filter" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
               <option value="__ALL__">All Sheets</option>
@@ -789,12 +800,9 @@
           <h3 class="text-xs sm:text-sm font-bold flex items-center gap-1.5">
             <i data-lucide="layers" class="w-4 h-4"></i> GD-wise Stock &amp; Status Summary
           </h3>
-          <div class="flex items-center gap-2">
-            <input id="excel-summary-filter" type="text" placeholder="Filter GD, Buyer, Mill, Status..." class="px-2.5 py-1 rounded-lg bg-white text-slate-800 text-[11px] font-semibold w-44 focus:outline-none" />
-            <button id="btn-print-gd-summary" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 transition">
-              <i data-lucide="printer" class="w-3.5 h-3.5 text-teal-400"></i> Print A4
-            </button>
-          </div>
+          <button id="btn-print-gd-summary" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-teal-400"></i> Print
+          </button>
         </div>
         <div id="excel-const-summary-table" class="overflow-x-auto"></div>
       </div>
@@ -1228,6 +1236,20 @@
           <input id="input-import-json" type="file" accept=".json" class="hidden" />
         </label>
         <button id="btn-reset-default" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Reset to Original Excel Data</button>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 space-y-2.5 text-xs">
+        <h4 class="font-bold text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i> Cross-Device Cloud Sync (Web / Android / iOS)
+        </h4>
+        <p class="text-[11px] text-slate-500">Connect your GitHub repository so updates from any device sync across all devices.</p>
+        <input id="sync-gh-repo" type="text" placeholder="username/texelator" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold" />
+        <input id="sync-gh-token" type="password" placeholder="GitHub Token (ghp_...)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-cloud-push" type="button" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">Push to Cloud</button>
+          <button id="btn-cloud-pull" type="button" class="py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">Pull Latest</button>
+        </div>
+        <p id="sync-status-msg" class="text-[11px] text-slate-500"></p>
       </div>
     </div>
   </div>
@@ -2572,6 +2594,104 @@
       });
       document.querySelectorAll('.cl-in').forEach(el => el.addEventListener('input', runLoomConv));
 
+      // Cross-Device GitHub Cloud Sync
+      const SYNC_CFG_KEY = 'texelator_gh_sync_v1';
+      function getSyncCfg() {
+        try { return JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}'); } catch (e) { return {}; }
+      }
+      function saveSyncCfg(cfg) {
+        try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      }
+
+      async function cloudPush() {
+        const repo = document.getElementById('sync-gh-repo').value.trim();
+        const token = document.getElementById('sync-gh-token').value.trim();
+        if (!repo || !token) { showToast('Enter GitHub repo and token'); return; }
+        saveSyncCfg({ repo, token });
+        const statusEl = document.getElementById('sync-status-msg');
+        statusEl.textContent = 'Pushing latest data...';
+        try {
+          const apiUrl = `https://api.github.com/repos/${repo}/contents/texelator_sync.json`;
+          let sha = undefined;
+          const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
+          if (getRes.ok) { const j = await getRes.json(); sha = j.sha; }
+          const payload = { state, excelData, syncedAt: new Date().toISOString() };
+          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: 'Texelator cloud sync update', content: b64, sha })
+          });
+          if (!putRes.ok) throw new Error('Push failed (' + putRes.status + ')');
+          statusEl.textContent = 'Synced to cloud at ' + new Date().toLocaleTimeString();
+          showToast('Pushed latest data to cloud');
+        } catch (err) {
+          statusEl.textContent = 'Sync error: ' + err.message;
+          showToast('Cloud push failed');
+        }
+      }
+
+      async function cloudPull(silent = false) {
+        const cfg = getSyncCfg();
+        const repo = (document.getElementById('sync-gh-repo').value || cfg.repo || '').trim();
+        const token = (document.getElementById('sync-gh-token').value || cfg.token || '').trim();
+        if (!repo) { if (!silent) showToast('Enter GitHub repo'); return; }
+        if (token) saveSyncCfg({ repo, token });
+        const statusEl = document.getElementById('sync-status-msg');
+        if (!silent) statusEl.textContent = 'Pulling latest data...';
+        try {
+          const headers = token ? { Authorization: `Bearer ${token}` } : {};
+          const res = await fetch(`https://api.github.com/repos/${repo}/contents/texelator_sync.json`, { headers });
+          if (!res.ok) throw new Error('Not found (' + res.status + ')');
+          const j = await res.json();
+          const raw = decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))));
+          const parsed = JSON.parse(raw);
+          if (parsed.state) { state = parsed.state; saveState(); }
+          if (parsed.excelData) { excelData = parsed.excelData; await saveExcelCache(); renderExcelLookup(); }
+          renderDashboard();
+          if (!silent) {
+            statusEl.textContent = 'Pulled latest at ' + new Date().toLocaleTimeString();
+            showToast('Synced latest data from cloud');
+          }
+        } catch (err) {
+          if (!silent) {
+            statusEl.textContent = 'Pull error: ' + err.message;
+            showToast('Cloud pull failed');
+          }
+        }
+      }
+
+      document.getElementById('btn-cloud-push').addEventListener('click', cloudPush);
+      document.getElementById('btn-quick-push').addEventListener('click', () => {
+        const cfg = getSyncCfg();
+        if (!cfg.repo || !cfg.token) {
+          document.getElementById('modal-backup').classList.remove('hidden');
+          showToast('Set GitHub Repo & Token once to enable 1-tap Sync');
+          return;
+        }
+        document.getElementById('sync-gh-repo').value = cfg.repo;
+        document.getElementById('sync-gh-token').value = cfg.token;
+        cloudPush();
+      });
+      document.getElementById('btn-quick-pull').addEventListener('click', () => {
+        const cfg = getSyncCfg();
+        if (!cfg.repo) {
+          document.getElementById('modal-backup').classList.remove('hidden');
+          showToast('Set GitHub Repo once to pull latest data');
+          return;
+        }
+        document.getElementById('sync-gh-repo').value = cfg.repo;
+        document.getElementById('sync-gh-token').value = cfg.token || '';
+        cloudPull(false);
+      });
+      document.getElementById('btn-cloud-pull').addEventListener('click', () => cloudPull(false));
+      const initSyncCfg = getSyncCfg();
+      if (initSyncCfg.repo) {
+        document.getElementById('sync-gh-repo').value = initSyncCfg.repo;
+        document.getElementById('sync-gh-token').value = initSyncCfg.token || '';
+        cloudPull(true);
+      }
+
       document.querySelectorAll('.open-backup').forEach(btn => btn.addEventListener('click', () => {
         document.getElementById('desktop-more-menu').classList.add('hidden');
         document.getElementById('mobile-more-menu').classList.add('hidden');
@@ -2824,18 +2944,51 @@
       });
 
       // ==================== EXCEL UPLOAD & SMART LOOKUP ====================
-      let excelData = null; // { fileName, sheets: [{ name, headers, rows }] }
-      try {
-        const savedEx = localStorage.getItem('texelator_excel_cache_v1');
-        if (savedEx) excelData = JSON.parse(savedEx);
-      } catch (e) {}
+      let excelData = null; // { fileName, updatedAt, sheets: [{ name, headers, rows }] }
+      function openExcelIDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error('No IDB'));
+          const req = indexedDB.open('texelator_db_v1', 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('excel_store')) db.createObjectStore('excel_store');
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
 
-      function saveExcelCache() {
+      async function saveExcelCache() {
+        try {
+          const db = await openExcelIDB();
+          const tx = db.transaction('excel_store', 'readwrite');
+          const store = tx.objectStore('excel_store');
+          if (excelData) store.put(excelData, 'latest_excel');
+          else store.delete('latest_excel');
+        } catch (e) {}
         try {
           if (excelData) localStorage.setItem('texelator_excel_cache_v1', JSON.stringify(excelData));
           else localStorage.removeItem('texelator_excel_cache_v1');
         } catch (e) {}
       }
+
+      async function loadExcelCache() {
+        try {
+          const db = await openExcelIDB();
+          const val = await new Promise((res) => {
+            const tx = db.transaction('excel_store', 'readonly');
+            const req = tx.objectStore('excel_store').get('latest_excel');
+            req.onsuccess = () => res(req.result || null);
+            req.onerror = () => res(null);
+          });
+          if (val) { excelData = val; renderExcelLookup(); return; }
+        } catch (e) {}
+        try {
+          const savedEx = localStorage.getItem('texelator_excel_cache_v1');
+          if (savedEx) { excelData = JSON.parse(savedEx); renderExcelLookup(); }
+        } catch (e) {}
+      }
+      loadExcelCache();
 
       function extractGdFields(rowObj) {
         const entries = Object.entries(rowObj);
@@ -2847,7 +3000,7 @@
           return null;
         };
         return {
-          gd: pick([/^gd\b/, /gd.?no/, /gd.?num/, /gd.?id/, /order.?no/, /job.?no/]),
+          gd: pick([/rpl.?gd.*(no|num|#)?$/i, /^gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\bgd\b/i, /order.?no/i]),
           customer: pick([/customer/, /buyer/, /client/, /party/, /account\s*name/, /holder/, /account/]),
           finishConst: pick([/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /const/, /quality/, /fabric\s*spec/]),
           greigeWidth: pick([/greige\s*width/, /grey\s*width/, /g\.?\s*width/, /^gw$/]),
@@ -2955,6 +3108,7 @@
 
         const totalRows = excelData.sheets.reduce((s, sh) => s + sh.rows.length, 0);
         document.getElementById('excel-file-meta').textContent = `${excelData.fileName} (${excelData.sheets.length} sheets • ${fmt(totalRows)} rows)`;
+        document.getElementById('excel-last-updated').textContent = excelData.updatedAt ? `Last Updated: ${excelData.updatedAt}` : '';
 
         const sel = document.getElementById('excel-sheet-filter');
         let targetSheet = window._preferredExcelSheet || sel.value;
@@ -3023,52 +3177,80 @@
         const headers = Array.from(allHeadersSet);
         document.getElementById('excel-match-count').textContent = `${fmt(groupedMatches.length)} GD / ${fmt(matches.length)} rows`;
 
-        // Construction -> GD & Stock Summary (with Filter, Total row, and A4 Print)
+        // Construction -> GD & Stock Summary (with Icon-only Inline Column Dropdowns, Loom Run, Prod/Day, Total & Print)
         const constSumSec = document.getElementById('excel-const-summary');
         const constSumTable = document.getElementById('excel-const-summary-table');
-        const sumFilter = (document.getElementById('excel-summary-filter')?.value || '').trim().toLowerCase();
+        window._gdColFilters = window._gdColFilters || { gd: '', customer: '', const: '', mill: '', status: '' };
 
         const isSpecificGdSearch = q.length > 0 && groupedMatches.length === 1 && !groupedMatches[0].gdKey.startsWith('__ROW_');
 
         if (q.length > 0 && groupedMatches.length > 0 && !isSpecificGdSearch) {
-          let grandStock = 0, grandBal = 0;
-          const filteredSummary = groupedMatches.filter(g => {
-            if (!sumFilter) return true;
-            const p = extractGdFields(g.items[0].data);
-            return `${g.gdKey} ${p.customer || ''} ${p.finishConst || ''} ${p.mill || ''} ${p.status || ''}`.toLowerCase().includes(sumFilter);
-          });
-          window._lastGdSummaryRows = filteredSummary;
-
-          const sumRows = filteredSummary.slice(0, 50).map(g => {
+          const baseRows = groupedMatches.map(g => {
             const p = extractGdFields(g.items[0].data);
             const gdStock = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).stock), 0);
             const gdBal = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).weaveBalance), 0);
+            const gdLoom = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).currentLoom), 0);
+            const gdProd = g.items.reduce((s, it) => s + toNum(extractGdFields(it.data).currentProd), 0);
             const mills = g.items.map(it => extractGdFields(it.data).mill || it.sheet).filter((v, i, a) => a.indexOf(v) === i).join(', ');
-            grandStock += gdStock;
-            grandBal += gdBal;
+            return { g, gd: g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey, customer: p.customer || '—', construction: p.finishConst || '—', mills, gdStock, gdBal, status: p.status || '—', gdLoom, gdProd };
+          });
+
+          const uniq = (arr) => Array.from(new Set(arr)).filter(x => x && x !== '—').sort();
+          const cf = window._gdColFilters;
+          const filteredSummary = baseRows.filter(r => {
+            if (cf.gd && r.gd !== cf.gd) return false;
+            if (cf.customer && r.customer !== cf.customer) return false;
+            if (cf.const && r.construction !== cf.const) return false;
+            if (cf.mill && r.mills !== cf.mill) return false;
+            if (cf.status && r.status !== cf.status) return false;
+            return true;
+          });
+          window._lastGdSummaryRows = filteredSummary.map(r => r.g);
+
+          let grandStock = 0, grandBal = 0, grandLoom = 0, grandProd = 0;
+          const sumRows = filteredSummary.slice(0, 50).map(r => {
+            grandStock += r.gdStock;
+            grandBal += r.gdBal;
+            grandLoom += r.gdLoom;
+            grandProd += r.gdProd;
             return `
-              <tr data-pick-gd-card="${g.gdKey}" class="hover:bg-teal-50/70 cursor-pointer transition">
-                <td class="py-2 px-3 font-extrabold text-slate-900">${g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey}</td>
-                <td class="py-2 px-2 text-slate-700">${p.customer || '—'}</td>
-                <td class="py-2 px-2 text-teal-800 font-semibold">${p.finishConst || '—'}</td>
-                <td class="py-2 px-2">${mills}</td>
-                <td class="py-2 px-2 text-right font-bold text-teal-700">${fmt(gdStock)}</td>
-                <td class="py-2 px-2 text-right font-bold text-amber-700">${fmt(gdBal)}</td>
-                <td class="py-2 px-3">${p.status || '—'}</td>
+              <tr data-pick-gd-card="${r.g.gdKey}" class="hover:bg-teal-50/70 cursor-pointer transition">
+                <td class="py-2 px-3 font-extrabold text-slate-900 whitespace-nowrap">${r.gd}</td>
+                <td class="py-2 px-2 text-slate-700">${r.customer}</td>
+                <td class="py-2 px-2 text-teal-800 font-semibold">${r.construction}</td>
+                <td class="py-2 px-2">${r.mills}</td>
+                <td class="py-2 px-2 text-right font-bold text-teal-700">${fmt(r.gdStock)}</td>
+                <td class="py-2 px-2 text-right font-bold text-amber-700">${fmt(r.gdBal)}</td>
+                <td class="py-2 px-2">${r.status}</td>
+                <td class="py-2 px-2 text-right font-semibold text-slate-800">${fmt(r.gdLoom)}</td>
+                <td class="py-2 px-3 text-right font-semibold text-sky-700">${fmt(r.gdProd)}</td>
               </tr>
             `;
           }).join('');
+
+          const mkIconSel = (key, label, vals) => `
+            <span class="relative inline-flex items-center justify-center w-4 h-4 ml-1 rounded ${cf[key] ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'} hover:bg-teal-500 hover:text-white cursor-pointer align-middle">
+              <span class="text-[9px] leading-none pointer-events-none">&#9662;</span>
+              <select data-gd-col-filter="${key}" title="Filter ${label}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <option value="">All ${label}</option>
+                ${vals.map(v => `<option value="${String(v).replace(/"/g, '&quot;')}" ${cf[key] === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </span>
+          `;
+
           constSumTable.innerHTML = `
             <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <tr>
-                  <th class="py-2 px-3 font-bold">GD No</th>
-                  <th class="py-2 px-2 font-bold">Customer</th>
-                  <th class="py-2 px-2 font-bold">Construction</th>
-                  <th class="py-2 px-2 font-bold">Mill(s)</th>
-                  <th class="py-2 px-2 font-bold text-right">Stock</th>
-                  <th class="py-2 px-2 font-bold text-right">Weave Bal.</th>
-                  <th class="py-2 px-3 font-bold">Status</th>
+                  <th class="py-2 px-3 font-bold whitespace-nowrap">GD No${mkIconSel('gd', 'GD', uniq(baseRows.map(r => r.gd)))}</th>
+                  <th class="py-2 px-2 font-bold whitespace-nowrap">Customer${mkIconSel('customer', 'Customer', uniq(baseRows.map(r => r.customer)))}</th>
+                  <th class="py-2 px-2 font-bold whitespace-nowrap">Construction${mkIconSel('const', 'Construction', uniq(baseRows.map(r => r.construction)))}</th>
+                  <th class="py-2 px-2 font-bold whitespace-nowrap">Mill(s)${mkIconSel('mill', 'Mill', uniq(baseRows.map(r => r.mills)))}</th>
+                  <th class="py-2 px-2 font-bold text-right whitespace-nowrap">Stock</th>
+                  <th class="py-2 px-2 font-bold text-right whitespace-nowrap">Weave Bal.</th>
+                  <th class="py-2 px-2 font-bold whitespace-nowrap">Status${mkIconSel('status', 'Status', uniq(baseRows.map(r => r.status)))}</th>
+                  <th class="py-2 px-2 font-bold text-right whitespace-nowrap">Loom Run</th>
+                  <th class="py-2 px-3 font-bold text-right whitespace-nowrap">Prod / Day</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">${sumRows}</tbody>
@@ -3077,7 +3259,9 @@
                   <td colspan="4" class="py-2 px-3">TOTAL (${filteredSummary.length} GDs)</td>
                   <td class="py-2 px-2 text-right text-teal-300">${fmt(grandStock)}</td>
                   <td class="py-2 px-2 text-right text-amber-300">${fmt(grandBal)}</td>
-                  <td class="py-2 px-3"></td>
+                  <td class="py-2 px-2"></td>
+                  <td class="py-2 px-2 text-right text-white">${fmt(grandLoom)}</td>
+                  <td class="py-2 px-3 text-right text-sky-300">${fmt(grandProd)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -3087,12 +3271,30 @@
           constSumSec.classList.add('hidden');
         }
 
-        // Show Compact GD Profile Card ONLY when searching a specific GD (or when 1 GD is selected)
+        // Show Compact GD Profile Card(s) ONLY when searching a specific GD (split by design if multiple designs exist!)
         const cardsSec = document.getElementById('excel-cards-section');
         const cardsGrid = document.getElementById('excel-cards-grid');
         if (isSpecificGdSearch) {
+          const g = groupedMatches[0];
+          const designMap = new Map();
+          g.items.forEach(it => {
+            const d = extractGdFields(it.data).colorDesign;
+            const dKey = d ? String(d).trim() : '__NO_DESIGN__';
+            if (!designMap.has(dKey)) designMap.set(dKey, []);
+            designMap.get(dKey).push(it);
+          });
+          const realDesigns = Array.from(designMap.keys()).filter(k => k !== '__NO_DESIGN__');
           cardsSec.classList.remove('hidden');
-          cardsGrid.innerHTML = renderGdGroupCardHtml(groupedMatches[0], 0, false);
+          if (realDesigns.length > 1) {
+            cardsGrid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-4';
+            cardsGrid.innerHTML = Array.from(designMap.entries()).map(([dKey, items], idx) => {
+              const subGroup = { gdKey: dKey === '__NO_DESIGN__' ? g.gdKey : `${g.gdKey} • ${dKey}`, items };
+              return renderGdGroupCardHtml(subGroup, idx, false);
+            }).join('');
+          } else {
+            cardsGrid.className = 'grid grid-cols-1 gap-4';
+            cardsGrid.innerHTML = renderGdGroupCardHtml(g, 0, false);
+          }
         } else {
           cardsSec.classList.add('hidden');
           cardsGrid.innerHTML = '';
@@ -3115,10 +3317,9 @@
         }
 
         const UNIFIED_COLS = [
-          { label: 'GD Number', pats: [/rpl.?gd/, /^gd\b/, /gd.?no/, /gd.?num/] },
+          { label: 'GD Number', pats: [/rpl.?gd.*(no|num|#)?$/i, /^gd\s*(no|num|#)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\bgd\b/i] },
           { label: 'Customer', pats: [/customer/, /buyer/, /client/, /party/] },
-          { label: 'Finish Construction', pats: [/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/] },
-          { label: 'Greige Construction', pats: [/greige\s*const/, /grey\s*const/, /g\.?\s*const/, /^const/] },
+          { label: 'Finish Construction', pats: [/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /^const/] },
           { label: 'Greige Width', pats: [/greige\s*width/, /grey\s*width/, /g\.?\s*width/, /^gw$/] },
           { label: 'Finish Width', pats: [/finish\s*width/, /fin\.?\s*width/, /f\.?\s*width/, /^fw$/] },
           { label: 'Weave', pats: [/weave/] },
@@ -3221,7 +3422,7 @@
               const formatCell = (cell, header) => {
                 if (!cell) return '';
                 const isDateCol = /date|rcv|rec\b|deliv|ship|app\b|etd/i.test(header);
-                const isGdCol = /\bgd\b|order.?no|style|costing.?ref/i.test(header);
+                const isGdCol = /(\bgd\b|order.?no|style)/i.test(header) && !/date|cost|price|rate|qty|stock|bal|status|ref|app/i.test(header);
                 if (!isGdCol && (isDateCol || (cell.t === 'n' && cell.z && /[mdy]/i.test(cell.z)))) {
                   if (typeof cell.v === 'number' && cell.v > 25000 && cell.v < 75000) {
                     const d = XLSX.SSF.parse_date_code(cell.v);
@@ -3249,7 +3450,7 @@
               }
               if (rows.length) parsedSheets.push({ name, headers: rawHeaders, rows });
             });
-            excelData = { fileName: file.name, sheets: parsedSheets };
+            excelData = { fileName: file.name, updatedAt: new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }), sheets: parsedSheets };
             const stockSheet = parsedSheets.find(sh => /stock/i.test(sh.name));
             window._preferredExcelSheet = stockSheet ? stockSheet.name : '__ALL__';
             saveExcelCache();
@@ -3269,7 +3470,18 @@
           sugBox.classList.add('hidden');
           return;
         }
-        const combined = [...(window._lastExcelMatches || []), ...(window._lastExcelSimilar || [])].slice(0, 10);
+        const tokens = q.split(/[\s,]+/).filter(Boolean);
+        const sheetFilter = document.getElementById('excel-sheet-filter').value;
+        const found = [];
+        excelData.sheets.forEach(sh => {
+          if (sheetFilter !== '__ALL__' && sh.name !== sheetFilter) return;
+          sh.rows.forEach(rowObj => {
+            if (found.length >= 12) return;
+            const rowText = Object.values(rowObj).join(' ').toLowerCase();
+            if (tokens.every(t => rowText.includes(t))) found.push({ sheet: sh.name, data: rowObj });
+          });
+        });
+        const combined = found.slice(0, 10);
         if (!combined.length) {
           sugBox.classList.add('hidden');
           return;
@@ -3292,8 +3504,18 @@
       }
 
       document.getElementById('excel-search-input').addEventListener('input', () => {
-        filterAndRenderExcelRows();
         updateExcelSuggestions();
+      });
+      document.getElementById('excel-search-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('excel-suggestions').classList.add('hidden');
+          filterAndRenderExcelRows();
+        }
+      });
+      document.getElementById('btn-excel-search').addEventListener('click', () => {
+        document.getElementById('excel-suggestions').classList.add('hidden');
+        filterAndRenderExcelRows();
       });
       document.getElementById('excel-suggestions').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-pick-sug]');
@@ -3308,8 +3530,15 @@
         }
       });
       document.getElementById('excel-sheet-filter').addEventListener('change', filterAndRenderExcelRows);
-      document.getElementById('excel-summary-filter').addEventListener('input', filterAndRenderExcelRows);
+      document.getElementById('excel-const-summary-table').addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-gd-col-filter]');
+        if (!sel) return;
+        window._gdColFilters = window._gdColFilters || {};
+        window._gdColFilters[sel.dataset.gdColFilter] = sel.value;
+        filterAndRenderExcelRows();
+      });
       document.getElementById('excel-const-summary-table').addEventListener('click', (e) => {
+        if (e.target.closest('select')) return;
         const tr = e.target.closest('[data-pick-gd-card]');
         if (!tr) return;
         const gdKey = tr.dataset.pickGdCard;
@@ -3317,46 +3546,92 @@
         document.getElementById('excel-search-input').value = gdKey;
         filterAndRenderExcelRows();
       });
+      function drawTexelatorPdfSignature(doc, rx, sy) {
+        doc.setFontSize(10.5);
+        doc.setFont(undefined, 'bold');
+        const txtW = doc.getTextWidth('Texelator');
+        const lx = rx - txtW - 22;
+        const ly = sy;
+        doc.setDrawColor(13, 148, 136);
+        doc.setLineWidth(1.1);
+        doc.roundedRect(lx, ly, 16, 16, 3.5, 3.5, 'S');
+        doc.setDrawColor(2, 132, 199);
+        doc.line(lx + 3, ly + 5, lx + 13, ly + 5);
+        doc.line(lx + 3, ly + 8, lx + 9, ly + 8);
+        doc.line(lx + 3, ly + 11, lx + 8, ly + 11);
+        doc.setDrawColor(13, 148, 136);
+        doc.line(lx + 6, ly + 3, lx + 6, ly + 13);
+        doc.line(lx + 9, ly + 3, lx + 9, ly + 10);
+        doc.setFillColor(13, 148, 136);
+        doc.roundedRect(lx + 9, ly + 9, 5.5, 5.5, 1.2, 1.2, 'F');
+        doc.setDrawColor(255, 255, 255);
+        doc.setLineWidth(0.8);
+        doc.line(lx + 10.3, ly + 11.75, lx + 13.2, ly + 11.75);
+        doc.line(lx + 11.75, ly + 10.3, lx + 11.75, ly + 13.2);
+
+        doc.setTextColor(15, 23, 42);
+        doc.text('Texelator', rx, ly + 11.5, { align: 'right' });
+        doc.setDrawColor(148, 163, 184);
+        doc.setLineWidth(0.6);
+        doc.line(rx - 115, ly + 21, rx, ly + 21);
+        doc.setFont(undefined, 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(71, 85, 105);
+        doc.text('Date: ' + new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), rx, ly + 32, { align: 'right' });
+      }
+
       document.getElementById('btn-print-gd-summary').addEventListener('click', () => {
         const list = window._lastGdSummaryRows || [];
         if (!list.length) { showToast('No GD summary rows to print'); return; }
         if (window.jspdf && window.jspdf.jsPDF) {
           const { jsPDF } = window.jspdf;
-          const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-          doc.setFillColor(241, 245, 249);
-          doc.rect(40, 28, 515, 34, 'F');
-          doc.setDrawColor(13, 148, 136);
-          doc.line(40, 62, 555, 62);
-          doc.setTextColor(15, 23, 42);
-          doc.setFontSize(13);
-          doc.setFont(undefined, 'bold');
-          doc.text('GD-WISE STOCK & STATUS SUMMARY', 50, 50);
-          let totS = 0, totB = 0;
+          const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+          let totS = 0, totB = 0, totL = 0, totP = 0;
           const rows = list.map(g => {
             const p = extractGdFields(g.items[0].data);
             const s = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).stock), 0);
             const b = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).weaveBalance), 0);
+            const l = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).currentLoom), 0);
+            const pr = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).currentProd), 0);
             const m = g.items.map(it => extractGdFields(it.data).mill || it.sheet).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
-            totS += s; totB += b;
-            return [g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey, p.customer || '—', p.finishConst || '—', m, fmt(s), fmt(b), p.status || '—'];
+            totS += s; totB += b; totL += l; totP += pr;
+            return [g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey, p.customer || '—', p.finishConst || '—', m, fmt(s), fmt(b), p.status || '—', fmt(l), fmt(pr)];
           });
-          rows.push(['TOTAL', `${list.length} GDs`, '', '', fmt(totS), fmt(totB), '']);
           doc.autoTable({
-            startY: 76,
-            head: [['GD No', 'Customer', 'Construction', 'Mill(s)', 'Stock', 'Weave Bal.', 'Status']],
+            startY: 68,
+            margin: { top: 68, bottom: 56, left: 36, right: 36 },
+            showHead: 'everyPage',
+            showFoot: 'lastPage',
+            rowPageBreak: 'avoid',
+            head: [['GD No', 'Customer', 'Construction', 'Mill(s)', 'Stock', 'Weave Bal.', 'Status', 'Loom Run', 'Prod / Day']],
             body: rows,
+            foot: [['TOTAL', `${list.length} GDs`, '', '', fmt(totS), fmt(totB), '', fmt(totL), fmt(totP)]],
             theme: 'grid',
-            styles: { fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
-            headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
+            styles: { fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+            headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [13, 148, 136], lineWidth: 0.7 },
+            footStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [13, 148, 136], lineWidth: 0.8 },
+            columnStyles: { 4: { halign: 'right' }, 5: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'right' } },
+            didDrawPage: (data) => {
+              // Top Title on every page
+              doc.setFillColor(241, 245, 249);
+              doc.rect(36, 22, 770, 32, 'F');
+              doc.setDrawColor(13, 148, 136);
+              doc.setLineWidth(1.5);
+              doc.line(36, 54, 806, 54);
+              doc.setTextColor(15, 23, 42);
+              doc.setFontSize(13);
+              doc.setFont(undefined, 'bold');
+              doc.text('GD-WISE STOCK & STATUS SUMMARY', 46, 43);
+              doc.setFont(undefined, 'normal');
+              doc.setFontSize(8);
+              doc.setTextColor(100, 116, 139);
+              doc.text(`Page ${data.pageNumber}`, 796, 43, { align: 'right' });
+              // Bottom-Right Texelator Logo + Date Signature on every page
+              drawTexelatorPdfSignature(doc, 806, 542);
+            }
           });
-          const sigY = Math.max(doc.lastAutoTable.finalY + 34, 730);
-          doc.setFontSize(10);
-          doc.text('Texelator', 555, sigY, { align: 'right' });
-          doc.setFont(undefined, 'normal');
-          doc.setFontSize(8);
-          doc.text('Date: ' + new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), 555, sigY + 14, { align: 'right' });
           const win = window.open(doc.output('bloburl'), '_blank');
-          if (!win) doc.save('GD_Stock_Summary_A4.pdf');
+          if (!win) doc.save('GD_Stock_Summary_A4_Landscape.pdf');
         } else { window.print(); }
       });
 
@@ -3365,7 +3640,9 @@
         document.getElementById('excel-file-input').value = '';
         saveExcelCache();
         renderExcelLookup();
-        showToast('Excel data cleared');
+        window._gdColFilters = { gd: '', customer: '', const: '', mill: '', status: '' };
+        document.getElementById('excel-search-input').value = '';
+        showToast('Data Lookup reset successfully');
       });
 
       function openExcelDetailModal(item) {
