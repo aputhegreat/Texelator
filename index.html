@@ -215,9 +215,7 @@
             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
             <input id="weaving-search" type="text" placeholder="Filter mill, loom, RS..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
-          <button data-fav-tab="weaving" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition" title="Set Weaving & Looms as Start Page">
-            <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
-          </button>
+          <button data-fav-tab="weaving" data-fav-compact="true" type="button" title="Set as Start Page" class="fav-tab-btn p-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-500 border border-slate-200 transition"><i data-lucide="star" class="w-4 h-4"></i></button>
           <button id="btn-add-loom" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Loom
           </button>
@@ -414,9 +412,7 @@
           <p class="text-xs text-slate-500">Pre-loaded CL 1&amp;3 + Cluster 2 data. Add new spinning mills or update machine capacities anytime.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button data-fav-tab="spinning" class="fav-tab-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition" title="Set Spinning as Start Page">
-            <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
-          </button>
+          <button data-fav-tab="spinning" data-fav-compact="true" type="button" title="Set as Start Page" class="fav-tab-btn p-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-500 border border-slate-200 transition"><i data-lucide="star" class="w-4 h-4"></i></button>
           <button id="btn-add-spinning" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i> Add Spinning Mill / Machine
           </button>
@@ -745,9 +741,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Upload any Excel (.xlsx / .xls / .csv) file and search by GD Number, Construction, Buyer, or any detail to view all matching info in one sheet.</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button data-fav-tab="excel" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 whitespace-nowrap transition" title="Set Data Lookup as Start Page">
-              <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
-            </button>
+            <button data-fav-tab="excel" data-fav-compact="true" type="button" title="Set as Start Page" class="fav-tab-btn p-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-500 border border-slate-200 transition"><i data-lucide="star" class="w-4 h-4"></i></button>
             <label class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition shadow-sm">
               <i data-lucide="upload" class="w-4 h-4"></i> Upload Excel
               <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -763,11 +757,8 @@
               <div class="min-w-0"><span id="excel-file-meta" class="truncate block">File loaded</span><span id="excel-last-updated" class="text-[10px] text-teal-700 font-medium block"></span></div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button id="btn-quick-push" type="button" title="Push Excel Update to Cloud (All Devices)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold flex items-center gap-1 transition">
-                <i data-lucide="cloud-upload" class="w-3 h-3"></i> Sync &uarr;
-              </button>
-              <button id="btn-quick-pull" type="button" title="Pull Latest Excel from Cloud" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold flex items-center gap-1 transition">
-                <i data-lucide="cloud-download" class="w-3 h-3"></i> Sync &darr;
+              <button id="btn-smart-sync" type="button" title="Sync Latest Data Across Devices" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold flex items-center gap-1 transition">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i> Sync
               </button>
               <button id="btn-export-excel-matches" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold flex items-center gap-1 transition">
                 <i data-lucide="download" class="w-3 h-3 text-teal-400"></i> Export (.xlsx)
@@ -856,9 +847,7 @@
             <p class="text-xs text-slate-500">Add outside mills one by one (Manual, Excel, CSV, PDF, or Word/Text paste). Click any mill card to view its full machine box.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button data-fav-tab="outside" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
-              <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
-            </button>
+            <button data-fav-tab="outside" data-fav-compact="true" type="button" title="Set as Start Page" class="fav-tab-btn p-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-500 border border-slate-200 transition"><i data-lucide="star" class="w-4 h-4"></i></button>
             <label class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold cursor-pointer flex items-center gap-1.5 transition">
               <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Excel / PDF
               <input id="out-file-input" type="file" accept=".xlsx,.xls,.csv,.pdf,.txt" class="hidden" />
@@ -936,9 +925,7 @@
             <p class="text-xs text-slate-500">Weaving, Looms, Spinning &amp; Yarn Dyeing guides + your saved free online resources.</p>
           </div>
           <div class="flex items-center gap-2">
-            <button data-fav-tab="learning" class="fav-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition">
-              <i data-lucide="star" class="w-3.5 h-3.5"></i> <span class="fav-lbl">Set Start</span>
-            </button>
+            <button data-fav-tab="learning" data-fav-compact="true" type="button" title="Set as Start Page" class="fav-tab-btn p-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-500 border border-slate-200 transition"><i data-lucide="star" class="w-4 h-4"></i></button>
             <div class="inline-flex bg-slate-100 p-1 rounded-xl" id="learn-lang-toggle">
               <button data-lang="en" class="lang-btn px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white">English</button>
               <button data-lang="bn" class="lang-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">বাংলা</button>
@@ -2659,14 +2646,16 @@
         const statusEl = document.getElementById('sync-status-msg');
         if (!silent) statusEl.textContent = 'Checking cloud for latest data...';
         try {
-          const headers = token ? { Authorization: `Bearer ${token}` } : {};
-          const res = await fetch(`https://api.github.com/repos/${repo}/contents/texelator_sync.json?t=${Date.now()}`, { headers, cache: 'no-store' });
+          const headers = { Accept: 'application/vnd.github.raw' };
+          if (token) headers.Authorization = `Bearer ${token}`;
+          let res = await fetch(`https://api.github.com/repos/${repo}/contents/texelator_sync.json?t=${Date.now()}`, { headers, cache: 'no-store' });
+          if (!res.ok && !token) {
+            res = await fetch(`https://raw.githubusercontent.com/${repo}/main/texelator_sync.json?t=${Date.now()}`, { cache: 'no-store' });
+          }
           if (!res.ok) throw new Error('Not found (' + res.status + ')');
-          const j = await res.json();
-          const raw = decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))));
-          const parsed = JSON.parse(raw);
+          const parsed = await res.json();
           const localTs = localStorage.getItem('texelator_last_synced_at') || '';
-          if (silent && parsed.syncedAt && localTs && parsed.syncedAt <= localTs) return;
+          if (silent && excelData && parsed.syncedAt && localTs && parsed.syncedAt <= localTs) return;
           if (parsed.state) {
             state = parsed.state;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -2696,27 +2685,20 @@
       });
 
       document.getElementById('btn-cloud-push').addEventListener('click', cloudPush);
-      document.getElementById('btn-quick-push').addEventListener('click', () => {
-        const cfg = getSyncCfg();
-        if (!cfg.repo || !cfg.token) {
-          document.getElementById('modal-backup').classList.remove('hidden');
-          showToast('Set GitHub Repo & Token once to enable 1-tap Sync');
-          return;
-        }
-        document.getElementById('sync-gh-repo').value = cfg.repo;
-        document.getElementById('sync-gh-token').value = cfg.token;
-        cloudPush();
-      });
-      document.getElementById('btn-quick-pull').addEventListener('click', () => {
+      document.getElementById('btn-smart-sync').addEventListener('click', async () => {
         const cfg = getSyncCfg();
         if (!cfg.repo) {
           document.getElementById('modal-backup').classList.remove('hidden');
-          showToast('Set GitHub Repo once to pull latest data');
+          showToast('Set GitHub Repo & Token once to enable Sync');
           return;
         }
         document.getElementById('sync-gh-repo').value = cfg.repo;
         document.getElementById('sync-gh-token').value = cfg.token || '';
-        cloudPull(false);
+        if (excelData && cfg.token) {
+          await cloudPush(false);
+        } else {
+          await cloudPull(false);
+        }
       });
       document.getElementById('btn-cloud-pull').addEventListener('click', () => cloudPull(false));
       const initSyncCfg = getSyncCfg();
