@@ -1486,10 +1486,19 @@
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
 
+    let _autoPushTimer = null;
+    function scheduleAutoPush() {
+      if (typeof window._triggerAutoCloudPush === 'function') {
+        clearTimeout(_autoPushTimer);
+        _autoPushTimer = setTimeout(() => window._triggerAutoCloudPush(), 1500);
+      }
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+      scheduleAutoPush();
     }
 
     function showToast(msg) {
@@ -2603,33 +2612,43 @@
         try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
       }
 
-      async function cloudPush() {
-        const repo = document.getElementById('sync-gh-repo').value.trim();
-        const token = document.getElementById('sync-gh-token').value.trim();
-        if (!repo || !token) { showToast('Enter GitHub repo and token'); return; }
+      async function cloudPush(silent = false) {
+        const cfg = getSyncCfg();
+        const repo = (document.getElementById('sync-gh-repo').value || cfg.repo || '').trim();
+        const token = (document.getElementById('sync-gh-token').value || cfg.token || '').trim();
+        if (!repo || !token) { if (!silent) showToast('Enter GitHub repo and token'); return; }
         saveSyncCfg({ repo, token });
         const statusEl = document.getElementById('sync-status-msg');
-        statusEl.textContent = 'Pushing latest data...';
+        if (!silent) statusEl.textContent = 'Auto-syncing to cloud...';
         try {
           const apiUrl = `https://api.github.com/repos/${repo}/contents/texelator_sync.json`;
           let sha = undefined;
-          const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
+          const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
           if (getRes.ok) { const j = await getRes.json(); sha = j.sha; }
-          const payload = { state, excelData, syncedAt: new Date().toISOString() };
+          const nowIso = new Date().toISOString();
+          const payload = { state, excelData, syncedAt: nowIso };
           const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
           const putRes = await fetch(apiUrl, {
             method: 'PUT',
             headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: 'Texelator cloud sync update', content: b64, sha })
+            body: JSON.stringify({ message: 'Texelator auto-sync update', content: b64, sha })
           });
           if (!putRes.ok) throw new Error('Push failed (' + putRes.status + ')');
-          statusEl.textContent = 'Synced to cloud at ' + new Date().toLocaleTimeString();
-          showToast('Pushed latest data to cloud');
+          try { localStorage.setItem('texelator_last_synced_at', nowIso); } catch (e) {}
+          statusEl.textContent = 'Auto-Sync ON • Synced at ' + new Date().toLocaleTimeString();
+          if (!silent) showToast('Synced to cloud (all devices updated)');
         } catch (err) {
-          statusEl.textContent = 'Sync error: ' + err.message;
-          showToast('Cloud push failed');
+          if (!silent) {
+            statusEl.textContent = 'Sync error: ' + err.message;
+            showToast('Cloud push failed');
+          }
         }
       }
+
+      window._triggerAutoCloudPush = () => {
+        const cfg = getSyncCfg();
+        if (cfg.repo && cfg.token) cloudPush(true);
+      };
 
       async function cloudPull(silent = false) {
         const cfg = getSyncCfg();
@@ -2638,21 +2657,31 @@
         if (!repo) { if (!silent) showToast('Enter GitHub repo'); return; }
         if (token) saveSyncCfg({ repo, token });
         const statusEl = document.getElementById('sync-status-msg');
-        if (!silent) statusEl.textContent = 'Pulling latest data...';
+        if (!silent) statusEl.textContent = 'Checking cloud for latest data...';
         try {
           const headers = token ? { Authorization: `Bearer ${token}` } : {};
-          const res = await fetch(`https://api.github.com/repos/${repo}/contents/texelator_sync.json`, { headers });
+          const res = await fetch(`https://api.github.com/repos/${repo}/contents/texelator_sync.json?t=${Date.now()}`, { headers, cache: 'no-store' });
           if (!res.ok) throw new Error('Not found (' + res.status + ')');
           const j = await res.json();
           const raw = decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))));
           const parsed = JSON.parse(raw);
-          if (parsed.state) { state = parsed.state; saveState(); }
-          if (parsed.excelData) { excelData = parsed.excelData; await saveExcelCache(); renderExcelLookup(); }
-          renderDashboard();
-          if (!silent) {
-            statusEl.textContent = 'Pulled latest at ' + new Date().toLocaleTimeString();
-            showToast('Synced latest data from cloud');
+          const localTs = localStorage.getItem('texelator_last_synced_at') || '';
+          if (silent && parsed.syncedAt && localTs && parsed.syncedAt <= localTs) return;
+          if (parsed.state) {
+            state = parsed.state;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           }
+          if (parsed.excelData !== undefined) {
+            excelData = parsed.excelData;
+            await saveExcelCache();
+            renderExcelLookup();
+          }
+          if (parsed.syncedAt) {
+            try { localStorage.setItem('texelator_last_synced_at', parsed.syncedAt); } catch (e) {}
+          }
+          renderDashboard();
+          statusEl.textContent = 'Auto-Sync ON • Updated at ' + new Date().toLocaleTimeString();
+          if (!silent) showToast('Synced latest data from cloud');
         } catch (err) {
           if (!silent) {
             statusEl.textContent = 'Pull error: ' + err.message;
@@ -2660,6 +2689,11 @@
           }
         }
       }
+
+      // Auto-sync whenever user returns to the app on mobile/web
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && getSyncCfg().repo) cloudPull(true);
+      });
 
       document.getElementById('btn-cloud-push').addEventListener('click', cloudPush);
       document.getElementById('btn-quick-push').addEventListener('click', () => {
@@ -2804,7 +2838,7 @@
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = async (ev) => {
           try {
             const parsed = JSON.parse(ev.target.result);
             if (parsed.homeExport && parsed.spinning) {
@@ -3388,7 +3422,7 @@
           return;
         }
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = async (ev) => {
           try {
             const data = new Uint8Array(ev.target.result);
             const wb = XLSX.read(data, { type: 'array' });
@@ -3453,7 +3487,8 @@
             excelData = { fileName: file.name, updatedAt: new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }), sheets: parsedSheets };
             const stockSheet = parsedSheets.find(sh => /stock/i.test(sh.name));
             window._preferredExcelSheet = stockSheet ? stockSheet.name : '__ALL__';
-            saveExcelCache();
+            await saveExcelCache();
+            if (typeof window._triggerAutoCloudPush === 'function') window._triggerAutoCloudPush();
             renderExcelLookup();
             showToast(`Loaded ${file.name}`);
           } catch (err) {
@@ -3640,6 +3675,7 @@
         document.getElementById('excel-file-input').value = '';
         saveExcelCache();
         renderExcelLookup();
+        if (typeof window._triggerAutoCloudPush === 'function') window._triggerAutoCloudPush();
         window._gdColFilters = { gd: '', customer: '', const: '', mill: '', status: '' };
         document.getElementById('excel-search-input').value = '';
         showToast('Data Lookup reset successfully');
@@ -3867,7 +3903,7 @@
           showToast(`Imported ${added} rows from ${file.name}`);
         } else if (typeof XLSX !== 'undefined') {
           const reader = new FileReader();
-          reader.onload = (ev) => {
+          reader.onload = async (ev) => {
             try {
               const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
               const ws = wb.Sheets[wb.SheetNames[0]];
