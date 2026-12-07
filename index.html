@@ -95,6 +95,9 @@
             <button data-tab="outside" class="nav-btn w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-teal-50 hover:text-teal-800 flex items-center gap-2">
               <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i> Outside Mill
             </button>
+            <button data-tab="erp" class="nav-btn w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-teal-50 hover:text-teal-800 flex items-center gap-2">
+              <i data-lucide="server" class="w-4 h-4 text-emerald-600"></i> ERP
+            </button>
             <button data-tab="learning" class="nav-btn w-full text-left px-3.5 py-2 text-xs font-semibold hover:bg-teal-50 hover:text-teal-800 flex items-center gap-2">
               <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-600"></i> Learning (EN / বাংলা)
             </button>
@@ -1461,6 +1464,80 @@
         </button>
       </div>
     </section>
+    <!-- ==================== TAB: ERP PORTAL ==================== -->
+    <section id="tab-erp" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="server" class="w-5 h-5 text-emerald-600"></i> ERP Portal (Oracle EBS Launcher)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Paste your ERP URLs below — they auto-save on your device so you can launch and log in directly.</p>
+        </div>
+        <button data-fav-tab="erp" data-fav-compact="true" type="button" title="Set ERP as Start Page" class="fav-tab-btn p-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-500 border border-slate-200 transition">
+          <i data-lucide="star" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- ERP Production -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="factory" class="w-4 h-4 text-teal-600"></i> ERP Production
+            </h3>
+            <span id="erp-prod-saved-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">Auto-Saved</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <label for="erp-prod-url" class="block font-semibold text-slate-600">ERP Production URL (http / https / IP)</label>
+            <input id="erp-prod-url" type="text" inputmode="url" value="" placeholder="http://erp-prod:8000/OA_HTML/AppsLogin" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-2">
+            <a id="btn-open-erp-prod" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+              <i data-lucide="external-link" class="w-4 h-4"></i> Open ERP Production
+            </a>
+            <button id="btn-copy-erp-prod" type="button" title="Copy URL" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- ERP MIS -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-600"></i> ERP MIS
+            </h3>
+            <span id="erp-mis-saved-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">Auto-Saved</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <label for="erp-mis-url" class="block font-semibold text-slate-600">ERP MIS URL (http / https / IP)</label>
+            <input id="erp-mis-url" type="text" inputmode="url" value="" placeholder="http://erp-mis:8000/OA_HTML/AppsLogin" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-2">
+            <a id="btn-open-erp-mis" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+              <i data-lucide="external-link" class="w-4 h-4 text-sky-400"></i> Open ERP MIS
+            </a>
+            <button id="btn-copy-erp-mis" type="button" title="Copy URL" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-700 flex items-start gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i>
+        <span><strong>Browser Tip:</strong> Links open directly in your current browser. If Chrome blocks an internal <code>http://</code> ERP link with an SSL/HTTPS warning, click the site-info icon in Chrome's address bar &rarr; <strong>Site settings &rarr; Insecure content: Allow</strong> (note: legacy Oracle Java Applet forms only run on browsers with Java support).</span>
+      </div>
+
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-sky-900">
+        <div class="flex items-start gap-2 min-w-0 flex-1">
+          <i data-lucide="smartphone" class="w-4 h-4 text-sky-600 shrink-0 mt-0.5"></i>
+          <span><strong>Mobile-Friendly EBS Reports:</strong> Export any Oracle EBS report as Excel / CSV / TSV and upload it in <strong>Data Lookup</strong> to view it in clean mobile &amp; web cards across all devices.</span>
+        </div>
+        <button type="button" data-goto="excel" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shrink-0">Open Data Lookup</button>
+      </div>
+    </section>
+
     <footer class="pt-6 pb-2 text-center text-[11px] text-slate-400 select-none">
       &copy; This App is developed by Rakibul Hasan Apu, still on experimental mode.
     </footer>
@@ -1495,6 +1572,9 @@
     </button>
     <button data-tab="outside" class="nav-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-left text-xs font-bold text-slate-800 flex items-center gap-2">
       <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i> Outside Mill
+    </button>
+    <button data-tab="erp" class="nav-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-left text-xs font-bold text-slate-800 flex items-center gap-2">
+      <i data-lucide="server" class="w-4 h-4 text-emerald-600"></i> ERP
     </button>
     <button data-tab="learning" class="nav-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-left text-xs font-bold text-slate-800 flex items-center gap-2">
       <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-600"></i> Learning Hub
@@ -2050,6 +2130,7 @@
         { id: 's8', cl: '2', mill: 'NOMAN SPINNING MILLS LTD', type: 'ROTOR', spindle: 6464, cap: 40000, remarks: 'Open Ended (OE) / Auto Core (AC)' }
       ],
       favoriteTab: 'calculator',
+      erpUrls: { production: '', mis: '' },
       formulaConfig: { warpEnds: 50, rsExtra: 3.5, rsEpiOff: 4, lbsKg: 2.2046, ydsDiv: 840, mtrDiv: 768.09, gsmConst: 25.537, finishMult: 1.07, shiftHrs: 8, dayHrs: 24, coverConst: 28 },
       outsideWeaving: [],
       learningItems: [
@@ -3249,6 +3330,7 @@
       if (tabName === 'outside') renderOutsideWeaving();
       if (tabName === 'learning') renderLearningHub();
       if (tabName === 'loomprod') runLoomProdPage();
+      if (tabName === 'erp') renderErpPortal();
       document.getElementById('desktop-more-menu').classList.add('hidden');
       document.getElementById('mobile-more-menu').classList.add('hidden');
     }
@@ -3445,6 +3527,69 @@
         runConverter();
         document.getElementById('modal-converter').classList.remove('hidden');
       }));
+
+      function normalizeErpUrl(rawUrl) {
+        let u = (rawUrl || '').trim();
+        if (!u) return '';
+        if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(u)) u = 'http://' + u;
+        return /^https?:\/\//i.test(u) ? u : '';
+      }
+      function syncErpLinkHref(inputId, linkId, badgeId) {
+        const el = document.getElementById(inputId);
+        const lnk = document.getElementById(linkId);
+        const badge = document.getElementById(badgeId);
+        const u = normalizeErpUrl(el ? el.value : '');
+        if (lnk) lnk.setAttribute('href', u || '#');
+        if (badge) badge.classList.toggle('hidden', !u);
+        return u;
+      }
+      function renderErpPortal() {
+        const erp = state.erpUrls || { production: '', mis: '' };
+        const pIn = document.getElementById('erp-prod-url');
+        const mIn = document.getElementById('erp-mis-url');
+        if (pIn) pIn.value = erp.production || '';
+        if (mIn) mIn.value = erp.mis || '';
+        syncErpLinkHref('erp-prod-url', 'btn-open-erp-prod', 'erp-prod-saved-badge');
+        syncErpLinkHref('erp-mis-url', 'btn-open-erp-mis', 'erp-mis-saved-badge');
+      }
+      function bindErpUrlInput(inputId, linkId, badgeId, key) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          if (!state.erpUrls) state.erpUrls = { production: '', mis: '' };
+          state.erpUrls[key] = el.value.trim();
+          saveState();
+          syncErpLinkHref(inputId, linkId, badgeId);
+        });
+      }
+      bindErpUrlInput('erp-prod-url', 'btn-open-erp-prod', 'erp-prod-saved-badge', 'production');
+      bindErpUrlInput('erp-mis-url', 'btn-open-erp-mis', 'erp-mis-saved-badge', 'mis');
+      renderErpPortal();
+
+      function copyErpUrl(rawUrl, label) {
+        const u = normalizeErpUrl(rawUrl);
+        if (!u) { showToast(`Please enter your ${label} URL first`); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u).then(() => showToast(`${label} URL copied`));
+        } else {
+          showToast('Copy from the URL box above');
+        }
+      }
+      document.getElementById('btn-open-erp-prod').addEventListener('click', (e) => {
+        const u = syncErpLinkHref('erp-prod-url', 'btn-open-erp-prod', 'erp-prod-saved-badge');
+        if (!u) { e.preventDefault(); showToast('Please enter a valid ERP Production URL first'); }
+      });
+      document.getElementById('btn-open-erp-mis').addEventListener('click', (e) => {
+        const u = syncErpLinkHref('erp-mis-url', 'btn-open-erp-mis', 'erp-mis-saved-badge');
+        if (!u) { e.preventDefault(); showToast('Please enter a valid ERP MIS URL first'); }
+      });
+      document.getElementById('btn-copy-erp-prod').addEventListener('click', () => {
+        copyErpUrl(document.getElementById('erp-prod-url').value, 'ERP Production');
+      });
+      document.getElementById('btn-copy-erp-mis').addEventListener('click', () => {
+        copyErpUrl(document.getElementById('erp-mis-url').value, 'ERP MIS');
+      });
+
 
       function runLoomProdPage() {
         const fc = state.formulaConfig || DEFAULT_DATA.formulaConfig;
@@ -4594,7 +4739,7 @@
             showToast('Default start page reset to Consumption');
           } else {
             state.favoriteTab = target;
-            const names = { dashboard: 'Summary', calculator: 'Consumption', weaving: 'Weaving & Looms', spinning: 'Spinning', excel: 'Data Lookup', outside: 'Outside Mill', learning: 'Learning Hub', loomprod: 'Calculation' };
+            const names = { dashboard: 'Summary', calculator: 'Consumption', weaving: 'Weaving & Looms', spinning: 'Spinning', excel: 'Data Lookup', outside: 'Outside Mill', erp: 'ERP', learning: 'Learning Hub', loomprod: 'Calculation' };
             showToast(`${names[target] || target} set as default Start Page`);
           }
           saveState();
@@ -5371,9 +5516,19 @@
         e.stopPropagation();
         document.getElementById('desktop-more-menu').classList.toggle('hidden');
       });
+      document.getElementById('desktop-more-menu').addEventListener('click', (e) => {
+        if (e.target.closest('button')) {
+          document.getElementById('desktop-more-menu').classList.add('hidden');
+        }
+      });
       document.getElementById('btn-mobile-more').addEventListener('click', (e) => {
         e.stopPropagation();
         document.getElementById('mobile-more-menu').classList.toggle('hidden');
+      });
+      document.getElementById('mobile-more-menu').addEventListener('click', (e) => {
+        if (e.target.closest('button')) {
+          document.getElementById('mobile-more-menu').classList.add('hidden');
+        }
       });
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#desktop-more-menu') && !e.target.closest('#btn-desktop-more')) {
@@ -5706,7 +5861,7 @@
 
       // Initial render (open favorite page if set)
       updateFavoriteButtons();
-      const startTab = ['dashboard', 'calculator', 'loomprod', 'weaving', 'spinning', 'excel', 'outside', 'learning'].includes(state.favoriteTab) ? state.favoriteTab : 'calculator';
+      const startTab = ['dashboard', 'calculator', 'loomprod', 'weaving', 'spinning', 'excel', 'outside', 'erp', 'learning'].includes(state.favoriteTab) ? state.favoriteTab : 'calculator';
       switchTab(startTab);
     });
   </script>
