@@ -589,10 +589,12 @@
                   <input id="toggle-costing-panel" type="checkbox" class="sr-only peer" />
                   <span class="w-7 h-4 bg-slate-300 rounded-full relative transition-colors peer-checked:bg-emerald-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-3"></span>
                 </label>
-                <select id="c-unit" title="Unit (Yards / Meters)" class="text-[11px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
-                  <option value="yds" selected>YDS</option>
-                  <option value="mtr">MTR</option>
-                </select>
+                <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 cursor-pointer select-none" title="Yards (OFF) / Meters (ON)">
+                  <span class="text-[11px] font-bold text-teal-700">YDS</span>
+                  <input id="c-unit" type="checkbox" class="sr-only peer" />
+                  <span class="w-7 h-4 bg-slate-300 rounded-full relative transition-colors peer-checked:bg-teal-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-3"></span>
+                  <span class="text-[11px] font-bold text-slate-500 peer-checked:text-teal-700">MTR</span>
+                </label>
                 <button id="btn-allowance-guide" type="button" title="Allowance Table" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition">
                   <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
                 </button>
@@ -784,18 +786,17 @@
             </div>
           </div>
 
-          <!-- Print / PDF Report Options -->
+          <!-- Unified Action Bar: Customize Formula (Left) | Print Option (Center) | Print / Open PDF (Right) -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-3 text-xs">
-              <span class="font-bold text-slate-700">Print Option:</span>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-                <input type="radio" name="print-calc-mode" value="only_consumption" class="accent-teal-600" />
-                Only Consumption
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-                <input type="radio" name="print-calc-mode" value="both" checked class="accent-teal-600" />
-                Both Consumption &amp; Costing
-              </label>
+            <button id="btn-customize-formula" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition shrink-0">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-teal-400"></i> Customize Formula
+            </button>
+            <div class="flex items-center justify-center gap-2 text-xs">
+              <label for="print-calc-mode" class="font-bold text-slate-700 whitespace-nowrap">Print Option:</label>
+              <select id="print-calc-mode" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="both" selected>Both Consumption &amp; Costing</option>
+                <option value="only_consumption">Only Consumption</option>
+              </select>
             </div>
             <button id="btn-print-calc-pdf" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm shrink-0">
               <i data-lucide="printer" class="w-4 h-4 text-teal-400"></i> Print / Open PDF
@@ -818,12 +819,7 @@
             </div>
           </div>
 
-          <!-- Customize Formula Footer Button -->
-          <div class="flex justify-end">
-            <button id="btn-customize-formula" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-teal-400"></i> Customize Formula
-            </button>
-          </div>
+
         </div>
       </div>
     </section>
@@ -1051,6 +1047,25 @@
 
     <!-- ==================== TAB: PRODUCTION CALCULATION ==================== -->
     <section id="tab-loomprod" class="tab-panel hidden space-y-4">
+      <!-- Calculation Category Switcher -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 text-teal-600"></i>
+          <span class="text-xs sm:text-sm font-bold text-slate-900">Calculation Category:</span>
+          <select id="calc-category-select" class="text-xs sm:text-sm font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="weaving" selected>Weaving Calculations</option>
+            <option value="spinning">Spinning Calculations</option>
+            <option value="dyeing">Dyeing &amp; Finishing</option>
+            <option value="knitting">Knitting Calculations</option>
+            <option value="garments">Garments &amp; Merchandising</option>
+          </select>
+        </div>
+        <button data-fav-tab="loomprod" data-fav-compact="true" type="button" title="Set Calculation as Start Page" class="fav-tab-btn p-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-500 border border-slate-200 transition">
+          <i data-lucide="star" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="calc-cat-weaving" class="calc-cat-panel space-y-4">
       <!-- 1. Loom Production Calculator -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
@@ -1058,10 +1073,12 @@
             <i data-lucide="gauge" class="w-5 h-5 text-teal-600"></i> Loom Production Calculator
           </h2>
           <div class="flex items-center gap-1">
-            <select id="lp-unit" title="Production Unit" class="text-[11px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="yds" selected>Yards (YDS)</option>
-              <option value="mtr">Meters (MTR)</option>
-            </select>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 cursor-pointer select-none" title="Yards (OFF) / Meters (ON)">
+              <span class="text-[11px] font-bold text-teal-700">YDS</span>
+              <input id="lp-unit" type="checkbox" class="sr-only peer" />
+              <span class="w-7 h-4 bg-slate-300 rounded-full relative transition-colors peer-checked:bg-teal-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-3"></span>
+              <span class="text-[11px] font-bold text-slate-500 peer-checked:text-teal-700">MTR</span>
+            </label>
             <button id="btn-prod-suggestions" type="button" title="Weaving Guidelines &amp; Suggestions" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition">
               <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
             </button>
@@ -1226,49 +1243,227 @@
         </div>
       </div>
 
-      <!-- Print / PDF Report Options -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-2 text-xs">
-          <span class="block font-bold text-slate-700">Print Option:</span>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="radio" name="print-prod-mode" value="loom" class="accent-teal-600" />
-              Only Loom Production
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="radio" name="print-prod-mode" value="reed" class="accent-teal-600" />
-              Only Reed &amp; Sizing
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="radio" name="print-prod-mode" value="warping" class="accent-teal-600" />
-              Only Warping &amp; Beam
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="radio" name="print-prod-mode" value="cover" class="accent-teal-600" />
-              Only Cover &amp; GSM
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="radio" name="print-prod-mode" value="beam" class="accent-teal-600" />
-              Only Beam &amp; Cone
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="radio" name="print-prod-mode" value="all" checked class="accent-teal-600" />
-              All Calculations
-            </label>
+      </div><!-- /#calc-cat-weaving -->
+
+      <!-- ==================== SPINNING CALCULATIONS ==================== -->
+      <div id="calc-cat-spinning" class="calc-cat-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i data-lucide="disc" class="w-4 h-4 text-amber-600"></i> Ring Frame Production Calculator
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch text-xs">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3"><label for="sp-rpm" class="font-semibold text-slate-700 w-40 shrink-0">Spindle Speed (RPM)</label><input id="sp-rpm" type="number" value="" placeholder="Enter RPM" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="sp-ne" class="font-semibold text-slate-700 w-40 shrink-0">Yarn Count (Ne)</label><input id="sp-ne" type="number" value="" placeholder="Enter Ne" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="sp-tpi" class="font-semibold text-slate-700 w-40 shrink-0">TPI (Turns / Inch)</label><input id="sp-tpi" type="number" step="0.1" value="" placeholder="Enter TPI" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3">
+                <label for="sp-eff" class="font-semibold text-slate-700 w-40 shrink-0">Efficiency</label>
+                <div class="relative w-full">
+                  <input id="sp-eff" type="number" value="" placeholder="Enter %" class="ext-calc-in w-full pl-3 pr-8 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3"><label for="sp-spindles" class="font-semibold text-slate-700 w-40 shrink-0">No. of Spindles</label><input id="sp-spindles" type="number" value="" placeholder="Enter spindles" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none" /></div>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-100 p-4 rounded-2xl flex flex-col justify-center space-y-2.5 text-xs">
+              <div class="flex items-center justify-between border-b border-amber-100 pb-2"><span class="text-amber-800 font-medium">Prod / Spindle (g/hr)</span><strong id="sp-ghr" class="text-lg font-extrabold text-amber-950">0.00</strong></div>
+              <div class="flex items-center justify-between border-b border-amber-100 pb-2"><span class="text-amber-800 font-medium">Prod / Shift 8h (kg)</span><strong id="sp-shift" class="text-lg font-extrabold text-amber-950">0.0</strong></div>
+              <div class="flex items-center justify-between border-b border-amber-100 pb-2"><span class="text-amber-800 font-medium">Prod / Day 24h (kg)</span><strong id="sp-day" class="text-lg font-extrabold text-amber-950">0.0</strong></div>
+              <div class="flex items-center justify-between"><span class="text-amber-800 font-medium">Twist Multiplier (TM)</span><strong id="sp-tm" class="text-lg font-extrabold text-amber-950">0.00</strong></div>
+            </div>
           </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i data-lucide="git-merge" class="w-4 h-4 text-teal-600"></i> Draft, Doubling &amp; Rotor (OE) Calculator
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch text-xs">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3"><label for="oe-feed" class="font-semibold text-slate-700 w-40 shrink-0">Feed Hank (Ne)</label><input id="oe-feed" type="number" step="0.001" value="" placeholder="e.g. 0.12" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="oe-del" class="font-semibold text-slate-700 w-40 shrink-0">Delivery Hank (Ne)</label><input id="oe-del" type="number" step="0.01" value="" placeholder="Enter Ne" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="oe-dbl" class="font-semibold text-slate-700 w-40 shrink-0">No. of Doublings</label><input id="oe-dbl" type="number" value="" placeholder="Default 1" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="oe-rpm" class="font-semibold text-slate-700 w-40 shrink-0">Rotor Speed (RPM)</label><input id="oe-rpm" type="number" value="" placeholder="Enter RPM" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="oe-tpi" class="font-semibold text-slate-700 w-40 shrink-0">Rotor TPI</label><input id="oe-tpi" type="number" step="0.1" value="" placeholder="Enter TPI" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+            </div>
+            <div class="bg-teal-50/70 border border-teal-100 p-4 rounded-2xl flex flex-col justify-center space-y-2.5 text-xs">
+              <div class="flex items-center justify-between border-b border-teal-100 pb-2"><span class="text-teal-800 font-medium">Total Draft</span><strong id="oe-draft" class="text-lg font-extrabold text-teal-950">0.00</strong></div>
+              <div class="flex items-center justify-between border-b border-teal-100 pb-2"><span class="text-teal-800 font-medium">Rotor Del. Speed (m/min)</span><strong id="oe-spd" class="text-lg font-extrabold text-teal-950">0.0</strong></div>
+              <div class="flex items-center justify-between"><span class="text-teal-800 font-medium">Prod / Rotor (g/hr)</span><strong id="oe-ghr" class="text-lg font-extrabold text-teal-950">0.0</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DYEING & FINISHING ==================== -->
+      <div id="calc-cat-dyeing" class="calc-cat-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i data-lucide="droplets" class="w-4 h-4 text-sky-600"></i> Dyeing Liquor &amp; Chemical Recipe Calculator
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch text-xs">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3"><label for="dy-wt" class="font-semibold text-slate-700 w-40 shrink-0">Batch Weight (kg)</label><input id="dy-wt" type="number" value="" placeholder="Enter kg" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="dy-ml" class="font-semibold text-slate-700 w-40 shrink-0">M:L Ratio (1 : X)</label><input id="dy-ml" type="number" step="0.5" value="" placeholder="e.g. 8" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3">
+                <label for="dy-shade" class="font-semibold text-slate-700 w-40 shrink-0">Dye Shade</label>
+                <div class="relative w-full">
+                  <input id="dy-shade" type="number" step="0.01" value="" placeholder="Enter %" class="ext-calc-in w-full pl-3 pr-8 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3"><label for="dy-salt" class="font-semibold text-slate-700 w-40 shrink-0">Salt / Soda (g/L)</label><input id="dy-salt" type="number" step="0.1" value="" placeholder="Enter g/L" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="dy-aux" class="font-semibold text-slate-700 w-40 shrink-0">Auxiliaries (g/L)</label><input id="dy-aux" type="number" step="0.1" value="" placeholder="Enter g/L" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" /></div>
+            </div>
+            <div class="bg-sky-50/70 border border-sky-100 p-4 rounded-2xl flex flex-col justify-center space-y-2.5 text-xs">
+              <div class="flex items-center justify-between border-b border-sky-100 pb-2"><span class="text-sky-800 font-medium">Total Liquor (Liters)</span><strong id="dy-liq" class="text-lg font-extrabold text-sky-950">0</strong></div>
+              <div class="flex items-center justify-between border-b border-sky-100 pb-2"><span class="text-sky-800 font-medium">Dye Quantity (g)</span><strong id="dy-dyeg" class="text-lg font-extrabold text-sky-950">0.0</strong></div>
+              <div class="flex items-center justify-between border-b border-sky-100 pb-2"><span class="text-sky-800 font-medium">Salt / Soda (kg)</span><strong id="dy-saltkg" class="text-lg font-extrabold text-sky-950">0.00</strong></div>
+              <div class="flex items-center justify-between"><span class="text-sky-800 font-medium">Auxiliaries (kg)</span><strong id="dy-auxkg" class="text-lg font-extrabold text-sky-950">0.00</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i data-lucide="minimize-2" class="w-4 h-4 text-indigo-600"></i> Shrinkage &amp; Washed GSM Calculator
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch text-xs">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3"><label for="sh-bl" class="font-semibold text-slate-700 w-40 shrink-0">Before Length (cm)</label><input id="sh-bl" type="number" step="0.1" value="" placeholder="Enter cm" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="sh-al" class="font-semibold text-slate-700 w-40 shrink-0">After Length (cm)</label><input id="sh-al" type="number" step="0.1" value="" placeholder="Enter cm" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="sh-bw" class="font-semibold text-slate-700 w-40 shrink-0">Before Width (cm)</label><input id="sh-bw" type="number" step="0.1" value="" placeholder="Enter cm" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="sh-aw" class="font-semibold text-slate-700 w-40 shrink-0">After Width (cm)</label><input id="sh-aw" type="number" step="0.1" value="" placeholder="Enter cm" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="sh-gsm" class="font-semibold text-slate-700 w-40 shrink-0">Before GSM</label><input id="sh-gsm" type="number" step="0.1" value="" placeholder="Optional" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none" /></div>
+            </div>
+            <div class="bg-indigo-50/70 border border-indigo-100 p-4 rounded-2xl flex flex-col justify-center space-y-2.5 text-xs">
+              <div class="flex items-center justify-between border-b border-indigo-100 pb-2"><span class="text-indigo-800 font-medium">Length Shrinkage</span><strong id="sh-lpct" class="text-lg font-extrabold text-indigo-950">0.0%</strong></div>
+              <div class="flex items-center justify-between border-b border-indigo-100 pb-2"><span class="text-indigo-800 font-medium">Width Shrinkage</span><strong id="sh-wpct" class="text-lg font-extrabold text-indigo-950">0.0%</strong></div>
+              <div class="flex items-center justify-between"><span class="text-indigo-800 font-medium">Est. Washed GSM</span><strong id="sh-wgsm" class="text-lg font-extrabold text-indigo-950">0.0</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== KNITTING CALCULATIONS ==================== -->
+      <div id="calc-cat-knitting" class="calc-cat-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i data-lucide="aperture" class="w-4 h-4 text-teal-600"></i> Circular Knitting Production Calculator
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch text-xs">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3"><label for="kn-rpm" class="font-semibold text-slate-700 w-40 shrink-0">Machine Speed (RPM)</label><input id="kn-rpm" type="number" value="" placeholder="Enter RPM" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="kn-feed" class="font-semibold text-slate-700 w-40 shrink-0">No. of Feeders</label><input id="kn-feed" type="number" value="" placeholder="Enter feeders" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="kn-sl" class="font-semibold text-slate-700 w-40 shrink-0">Stitch Length (mm)</label><input id="kn-sl" type="number" step="0.01" value="" placeholder="Enter mm" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="kn-ne" class="font-semibold text-slate-700 w-40 shrink-0">Yarn Count (Ne)</label><input id="kn-ne" type="number" step="0.1" value="" placeholder="Enter Ne" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="kn-dia" class="font-semibold text-slate-700 w-40 shrink-0">Dia &times; Gauge (N)</label><input id="kn-dia" type="number" value="" placeholder="Total Needles" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3">
+                <label for="kn-eff" class="font-semibold text-slate-700 w-40 shrink-0">Efficiency</label>
+                <div class="relative w-full">
+                  <input id="kn-eff" type="number" value="" placeholder="Enter %" class="ext-calc-in w-full pl-3 pr-8 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
+                </div>
+              </div>
+            </div>
+            <div class="bg-teal-50/70 border border-teal-100 p-4 rounded-2xl flex flex-col justify-center space-y-2.5 text-xs">
+              <div class="flex items-center justify-between border-b border-teal-100 pb-2"><span class="text-teal-800 font-medium">Yarn / Rev (m)</span><strong id="kn-yrev" class="text-lg font-extrabold text-teal-950">0.00</strong></div>
+              <div class="flex items-center justify-between border-b border-teal-100 pb-2"><span class="text-teal-800 font-medium">Prod / Hour (kg)</span><strong id="kn-kghr" class="text-lg font-extrabold text-teal-950">0.00</strong></div>
+              <div class="flex items-center justify-between"><span class="text-teal-800 font-medium">Prod / Day 24h (kg)</span><strong id="kn-kgday" class="text-lg font-extrabold text-teal-950">0.0</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== GARMENTS & MERCHANDISING ==================== -->
+      <div id="calc-cat-garments" class="calc-cat-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i data-lucide="shirt" class="w-4 h-4 text-emerald-600"></i> Knit Garment (T-Shirt) Fabric Consumption
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch text-xs">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3"><label for="gm-body" class="font-semibold text-slate-700 w-40 shrink-0">Body Len + Allow (cm)</label><input id="gm-body" type="number" step="0.1" value="" placeholder="Enter cm" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="gm-chest" class="font-semibold text-slate-700 w-40 shrink-0">1/2 Chest + Allow (cm)</label><input id="gm-chest" type="number" step="0.1" value="" placeholder="Enter cm" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="gm-sleeve" class="font-semibold text-slate-700 w-40 shrink-0">Sleeve + Allow (cm)</label><input id="gm-sleeve" type="number" step="0.1" value="" placeholder="Enter cm" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="gm-arm" class="font-semibold text-slate-700 w-40 shrink-0">Armhole + Allow (cm)</label><input id="gm-arm" type="number" step="0.1" value="" placeholder="Enter cm" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="gm-gsm" class="font-semibold text-slate-700 w-40 shrink-0">Fabric GSM</label><input id="gm-gsm" type="number" value="" placeholder="Enter GSM" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3">
+                <label for="gm-wast" class="font-semibold text-slate-700 w-40 shrink-0">Wastage</label>
+                <div class="relative w-full">
+                  <input id="gm-wast" type="number" step="0.5" value="" placeholder="Enter %" class="ext-calc-in w-full pl-3 pr-8 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3"><label for="gm-qty" class="font-semibold text-slate-700 w-40 shrink-0">Order Qty (Pcs)</label><input id="gm-qty" type="number" value="" placeholder="Optional" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" /></div>
+            </div>
+            <div class="bg-emerald-50/70 border border-emerald-100 p-4 rounded-2xl flex flex-col justify-center space-y-2.5 text-xs">
+              <div class="flex items-center justify-between border-b border-emerald-100 pb-2"><span class="text-emerald-800 font-medium">Fabric / Pc (g)</span><strong id="gm-pcg" class="text-lg font-extrabold text-emerald-950">0.0</strong></div>
+              <div class="flex items-center justify-between border-b border-emerald-100 pb-2"><span class="text-emerald-800 font-medium">Consumption / Dozen (kg)</span><strong id="gm-doz" class="text-lg font-extrabold text-emerald-950">0.00</strong></div>
+              <div class="flex items-center justify-between"><span class="text-emerald-800 font-medium">Total Fabric Req. (kg)</span><strong id="gm-totkg" class="text-lg font-extrabold text-emerald-950">0.0</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i data-lucide="scissors" class="w-4 h-4 text-sky-600"></i> Woven Marker Consumption &amp; Sewing Line SAM Target
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch text-xs">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-3"><label for="mk-len" class="font-semibold text-slate-700 w-40 shrink-0">Marker Length (Yds)</label><input id="mk-len" type="number" step="0.01" value="" placeholder="Enter yds" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="mk-pcs" class="font-semibold text-slate-700 w-40 shrink-0">Pcs in Marker</label><input id="mk-pcs" type="number" value="" placeholder="Enter pcs" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3">
+                <label for="mk-wast" class="font-semibold text-slate-700 w-40 shrink-0">Marker Wastage</label>
+                <div class="relative w-full">
+                  <input id="mk-wast" type="number" step="0.5" value="" placeholder="Enter %" class="ext-calc-in w-full pl-3 pr-8 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3"><label for="sw-ops" class="font-semibold text-slate-700 w-40 shrink-0">Line Operators</label><input id="sw-ops" type="number" value="" placeholder="Enter operators" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3"><label for="sw-sam" class="font-semibold text-slate-700 w-40 shrink-0">Garment SAM (Min)</label><input id="sw-sam" type="number" step="0.1" value="" placeholder="Enter SAM" class="ext-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" /></div>
+              <div class="flex items-center justify-between gap-3">
+                <label for="sw-eff" class="font-semibold text-slate-700 w-40 shrink-0">Line Efficiency</label>
+                <div class="relative w-full">
+                  <input id="sw-eff" type="number" value="" placeholder="Enter %" class="ext-calc-in w-full pl-3 pr-8 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
+                </div>
+              </div>
+            </div>
+            <div class="bg-sky-50/70 border border-sky-100 p-4 rounded-2xl flex flex-col justify-center space-y-2.5 text-xs">
+              <div class="flex items-center justify-between border-b border-sky-100 pb-2"><span class="text-sky-800 font-medium">Marker Cons. / Pc (Yds)</span><strong id="mk-pc" class="text-lg font-extrabold text-sky-950">0.000</strong></div>
+              <div class="flex items-center justify-between border-b border-sky-100 pb-2"><span class="text-sky-800 font-medium">Marker Cons. / Doz (Yds)</span><strong id="mk-doz" class="text-lg font-extrabold text-sky-950">0.00</strong></div>
+              <div class="flex items-center justify-between border-b border-sky-100 pb-2"><span class="text-sky-800 font-medium">Line Target / 8h (100%)</span><strong id="sw-t100" class="text-lg font-extrabold text-sky-950">0</strong></div>
+              <div class="flex items-center justify-between"><span class="text-sky-800 font-medium">Actual Output / 8h (Pcs)</span><strong id="sw-tact" class="text-lg font-extrabold text-sky-950">0</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unified Action Bar: Customize Formula (Left) | Print Option (Center) | Print / Open PDF (Right) -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <button id="btn-customize-prod-formula" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition shrink-0">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-teal-400"></i> Customize Formula
+        </button>
+        <div class="flex items-center justify-center gap-2 text-xs">
+          <label for="print-prod-mode" class="font-bold text-slate-700 whitespace-nowrap">Print Option:</label>
+          <select id="print-prod-mode" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="all" selected>All Weaving Calculations</option>
+            <option value="loom">Only Loom Production</option>
+            <option value="reed">Only Reed &amp; Sizing</option>
+            <option value="warping">Only Warping &amp; Beam</option>
+            <option value="cover">Only Cover &amp; GSM</option>
+            <option value="beam">Only Beam &amp; Cone</option>
+          </select>
         </div>
         <button id="btn-print-prod-pdf" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm shrink-0">
           <i data-lucide="printer" class="w-4 h-4 text-teal-400"></i> Print / Open PDF
         </button>
       </div>
-
-      <!-- Customize Formula Footer Button -->
-      <div class="flex justify-end">
-        <button id="btn-customize-prod-formula" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-teal-400"></i> Customize Formula
-        </button>
-      </div>
     </section>
+    <footer class="pt-6 pb-2 text-center text-[11px] text-slate-400 select-none">
+      &copy; This App is developed by Rakibul Hasan Apu, still on experimental mode.
+    </footer>
   </main>
 
   <!-- Mobile Bottom Navigation -->
@@ -2883,7 +3078,7 @@
         showToast('Please enter Warp, Weft, EPI, PPI & Width first');
         return;
       }
-      const modeEl = document.querySelector('input[name="print-calc-mode"]:checked');
+      const modeEl = document.getElementById('print-calc-mode');
       const mode = modeEl ? modeEl.value : 'both';
 
       if (window.jspdf && window.jspdf.jsPDF) {
@@ -3167,7 +3362,7 @@
       });
 
       document.getElementById('c-unit').addEventListener('change', (e) => {
-        calcUnit = e.target.value;
+        calcUnit = e.target.checked ? 'mtr' : 'yds';
         runCalculator();
       });
       document.getElementById('btn-prod-formula-info').addEventListener('click', () => {
@@ -3262,7 +3457,7 @@
         const coverConst = Number(fc.coverConst) || 28;
         const gsmConst = Number(fc.gsmConst) || 25.537;
 
-        const unit = document.getElementById('lp-unit').value;
+        const unit = document.getElementById('lp-unit').checked ? 'mtr' : 'yds';
         const mult = unit === 'mtr' ? 0.9144 : 1;
         const uCap = unit === 'mtr' ? 'Mtr' : 'Yds';
         document.querySelectorAll('.lp-ulbl').forEach(el => el.textContent = unit.toUpperCase());
@@ -3652,34 +3847,85 @@
 
       document.getElementById('btn-print-prod-pdf').addEventListener('click', () => {
         runLoomProdPage();
-        const mode = (document.querySelector('input[name="print-prod-mode"]:checked') || {}).value || 'all';
+        runExtendedCalcs();
+        const cat = (document.getElementById('calc-category-select') || {}).value || 'weaving';
+        const mode = (document.getElementById('print-prod-mode') || {}).value || 'all';
         if (window.jspdf && window.jspdf.jsPDF) {
           const { jsPDF } = window.jspdf;
           const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-          const titles = {
-            all: 'CALCULATION REPORT (ALL)',
-            loom: 'LOOM PRODUCTION CALCULATION',
-            reed: 'REED COUNT, RS & SIZING CALCULATION',
-            warping: 'WARPING & BEAM CALCULATION',
-            cover: 'COVER FACTOR & GREIGE GSM CALCULATION',
-            beam: 'BEAM RUN-OUT & WEFT CONE CALCULATION'
+          const catTitles = {
+            weaving: { all: 'WEAVING CALCULATION REPORT (ALL)', loom: 'LOOM PRODUCTION CALCULATION', reed: 'REED COUNT, RS & SIZING CALCULATION', warping: 'WARPING & BEAM CALCULATION', cover: 'COVER FACTOR & GREIGE GSM CALCULATION', beam: 'BEAM RUN-OUT & WEFT CONE CALCULATION' },
+            spinning: { all: 'SPINNING CALCULATION REPORT (ALL)', ring: 'RING FRAME PRODUCTION CALCULATION', rotor: 'DRAFT, DOUBLING & ROTOR (OE) CALCULATION' },
+            dyeing: { all: 'DYEING & FINISHING REPORT (ALL)', liquor: 'DYEING LIQUOR & CHEMICAL RECIPE', shrink: 'SHRINKAGE & WASHED GSM CALCULATION' },
+            knitting: { all: 'CIRCULAR KNITTING PRODUCTION CALCULATION' },
+            garments: { all: 'GARMENTS & MERCHANDISING REPORT (ALL)', tshirt: 'KNIT T-SHIRT FABRIC CONSUMPTION', marker: 'WOVEN MARKER & SEWING LINE SAM' }
           };
+          const reportTitle = (catTitles[cat] && catTitles[cat][mode]) || 'CALCULATION REPORT';
           doc.setFillColor(241, 245, 249);
           doc.rect(40, 28, 515, 34, 'F');
           doc.setDrawColor(13, 148, 136);
           doc.setLineWidth(1.5);
           doc.line(40, 62, 555, 62);
           doc.setTextColor(15, 23, 42);
-          doc.setFontSize(14);
+          doc.setFontSize(13.5);
           doc.setFont(undefined, 'bold');
-          doc.text(titles[mode] || 'CALCULATION REPORT', 50, 50);
+          doc.text(reportTitle, 50, 50);
 
           const valOrDash = (id, suffix = '') => {
-            const v = document.getElementById(id).value;
+            const el = document.getElementById(id);
+            const v = el ? el.value : '';
             return v !== '' ? (v + suffix) : '—';
           };
-          const uCap = document.getElementById('lp-unit').value === 'mtr' ? 'Mtr' : 'Yds';
+          const txtOf = (id) => (document.getElementById(id) || {}).textContent || '—';
+          const uCap = document.getElementById('lp-unit').checked ? 'Mtr' : 'Yds';
           let curY = 76;
+
+          if (cat === 'spinning') {
+            if (mode === 'all' || mode === 'ring') {
+              doc.autoTable({ startY: curY, head: [['Ring Frame Inputs', 'Value', 'Ring Frame Output', 'Result']], body: [['Spindle Speed (RPM)', valOrDash('sp-rpm'), 'Prod / Spindle (g/hr)', txtOf('sp-ghr')], ['Yarn Count (Ne)', valOrDash('sp-ne'), 'Prod / Shift 8h (kg)', txtOf('sp-shift')], ['TPI (Turns / Inch)', valOrDash('sp-tpi'), 'Prod / Day 24h (kg)', txtOf('sp-day')], ['Efficiency / Spindles', `${valOrDash('sp-eff', '%')} / ${valOrDash('sp-spindles')}`, 'Twist Multiplier (TM)', txtOf('sp-tm')]], theme: 'grid', styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] }, headStyles: { fillColor: [255, 251, 235], textColor: [120, 53, 15], fontStyle: 'bold' } });
+              curY = doc.lastAutoTable.finalY + 12;
+            }
+            if (mode === 'all' || mode === 'rotor') {
+              doc.autoTable({ startY: curY, head: [['Draft & Rotor Inputs', 'Value', 'Draft & Rotor Output', 'Result']], body: [['Feed Hank (Ne)', valOrDash('oe-feed'), 'Total Draft', txtOf('oe-draft')], ['Delivery Hank (Ne)', valOrDash('oe-del'), 'Rotor Del. Speed (m/min)', txtOf('oe-spd')], ['Doublings', valOrDash('oe-dbl'), 'Prod / Rotor (g/hr)', txtOf('oe-ghr')], ['Rotor RPM / TPI', `${valOrDash('oe-rpm')} / ${valOrDash('oe-tpi')}`, '', '']], theme: 'grid', styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] }, headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' } });
+            }
+            drawTexelatorPdfSignature(doc, 555, Math.max(doc.lastAutoTable.finalY + 34, 725));
+            const win = window.open(doc.output('bloburl'), '_blank');
+            if (!win) doc.save(`Texelator_Spinning_${mode}.pdf`);
+            return;
+          }
+          if (cat === 'dyeing') {
+            if (mode === 'all' || mode === 'liquor') {
+              doc.autoTable({ startY: curY, head: [['Liquor & Recipe Inputs', 'Value', 'Recipe Output', 'Result']], body: [['Batch Weight (kg)', valOrDash('dy-wt'), 'Total Liquor (L)', txtOf('dy-liq')], ['M:L Ratio (1:X)', valOrDash('dy-ml'), 'Dye Quantity (g)', txtOf('dy-dyeg')], ['Dye Shade', valOrDash('dy-shade', '%'), 'Salt / Soda (kg)', txtOf('dy-saltkg')], ['Salt / Aux (g/L)', `${valOrDash('dy-salt')} / ${valOrDash('dy-aux')}`, 'Auxiliaries (kg)', txtOf('dy-auxkg')]], theme: 'grid', styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] }, headStyles: { fillColor: [240, 249, 255], textColor: [12, 74, 110], fontStyle: 'bold' } });
+              curY = doc.lastAutoTable.finalY + 12;
+            }
+            if (mode === 'all' || mode === 'shrink') {
+              doc.autoTable({ startY: curY, head: [['Shrinkage Inputs', 'Value', 'Shrinkage & GSM Output', 'Result']], body: [['Before / After Len (cm)', `${valOrDash('sh-bl')} / ${valOrDash('sh-al')}`, 'Length Shrinkage', txtOf('sh-lpct')], ['Before / After Width (cm)', `${valOrDash('sh-bw')} / ${valOrDash('sh-aw')}`, 'Width Shrinkage', txtOf('sh-wpct')], ['Before GSM', valOrDash('sh-gsm'), 'Est. Washed GSM', txtOf('sh-wgsm')]], theme: 'grid', styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] }, headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' } });
+            }
+            drawTexelatorPdfSignature(doc, 555, Math.max(doc.lastAutoTable.finalY + 34, 725));
+            const win = window.open(doc.output('bloburl'), '_blank');
+            if (!win) doc.save(`Texelator_Dyeing_${mode}.pdf`);
+            return;
+          }
+          if (cat === 'knitting') {
+            doc.autoTable({ startY: curY, head: [['Knitting Inputs', 'Value', 'Knitting Output', 'Result']], body: [['Machine Speed (RPM)', valOrDash('kn-rpm'), 'Yarn / Rev (m)', txtOf('kn-yrev')], ['Feeders / Stitch Len', `${valOrDash('kn-feed')} / ${valOrDash('kn-sl', ' mm')}`, 'Prod / Hour (kg)', txtOf('kn-kghr')], ['Yarn Count (Ne) / Needles', `${valOrDash('kn-ne')} / ${valOrDash('kn-dia')}`, 'Prod / Day 24h (kg)', txtOf('kn-kgday')], ['Efficiency', valOrDash('kn-eff', '%'), '', '']], theme: 'grid', styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] }, headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' } });
+            drawTexelatorPdfSignature(doc, 555, Math.max(doc.lastAutoTable.finalY + 34, 725));
+            const win = window.open(doc.output('bloburl'), '_blank');
+            if (!win) doc.save('Texelator_Knitting_Calculation.pdf');
+            return;
+          }
+          if (cat === 'garments') {
+            if (mode === 'all' || mode === 'tshirt') {
+              doc.autoTable({ startY: curY, head: [['Knit T-Shirt Inputs', 'Value', 'Fabric Cons. Output', 'Result']], body: [['Body / 1/2 Chest (cm)', `${valOrDash('gm-body')} / ${valOrDash('gm-chest')}`, 'Fabric / Pc (g)', txtOf('gm-pcg')], ['Sleeve / Armhole (cm)', `${valOrDash('gm-sleeve')} / ${valOrDash('gm-arm')}`, 'Cons. / Dozen (kg)', txtOf('gm-doz')], ['GSM / Wastage', `${valOrDash('gm-gsm')} / ${valOrDash('gm-wast', '%')}`, 'Total Fabric Req. (kg)', txtOf('gm-totkg')], ['Order Qty (Pcs)', valOrDash('gm-qty'), '', '']], theme: 'grid', styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] }, headStyles: { fillColor: [236, 253, 245], textColor: [6, 78, 59], fontStyle: 'bold' } });
+              curY = doc.lastAutoTable.finalY + 12;
+            }
+            if (mode === 'all' || mode === 'marker') {
+              doc.autoTable({ startY: curY, head: [['Marker & Sewing Inputs', 'Value', 'Marker & Target Output', 'Result']], body: [['Marker Len / Pcs', `${valOrDash('mk-len', ' yds')} / ${valOrDash('mk-pcs')}`, 'Marker Cons. / Pc', txtOf('mk-pc')], ['Marker Wastage', valOrDash('mk-wast', '%'), 'Marker Cons. / Doz', txtOf('mk-doz')], ['Operators / SAM', `${valOrDash('sw-ops')} / ${valOrDash('sw-sam', ' min')}`, 'Line Target (100%)', txtOf('sw-t100')], ['Line Efficiency', valOrDash('sw-eff', '%'), 'Actual Output / 8h', txtOf('sw-tact')]], theme: 'grid', styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] }, headStyles: { fillColor: [240, 249, 255], textColor: [12, 74, 110], fontStyle: 'bold' } });
+            }
+            drawTexelatorPdfSignature(doc, 555, Math.max(doc.lastAutoTable.finalY + 34, 725));
+            const win = window.open(doc.output('bloburl'), '_blank');
+            if (!win) doc.save(`Texelator_Garments_${mode}.pdf`);
+            return;
+          }
 
           if (mode === 'all' || mode === 'loom') {
             doc.autoTable({
@@ -3773,6 +4019,118 @@
         } else { window.print(); }
       });
       runLoomProdPage();
+
+      function runExtendedCalcs() {
+        const val = (id) => Number(document.getElementById(id)?.value) || 0;
+        // Spinning: Ring Frame
+        const spRpm = val('sp-rpm'), spNe = val('sp-ne'), spTpi = val('sp-tpi'), spEff = val('sp-eff') / 100, spSp = val('sp-spindles');
+        const spGhr = (spRpm > 0 && spNe > 0 && spTpi > 0 && spEff > 0) ? (((spRpm * 60) / (spTpi * 36 * 840 * spNe)) * 453.592 * spEff) : 0;
+        const spShift = (spGhr * spSp * 8) / 1000;
+        const spDay = (spGhr * spSp * 24) / 1000;
+        const spTm = (spTpi > 0 && spNe > 0) ? (spTpi / Math.sqrt(spNe)) : 0;
+        document.getElementById('sp-ghr').textContent = fmt(spGhr, 2);
+        document.getElementById('sp-shift').textContent = fmt(spShift, 1);
+        document.getElementById('sp-day').textContent = fmt(spDay, 1);
+        document.getElementById('sp-tm').textContent = fmt(spTm, 2);
+
+        // Spinning: Draft & Rotor
+        const oeFeed = val('oe-feed'), oeDel = val('oe-del'), oeDbl = val('oe-dbl') || 1, oeRpm = val('oe-rpm'), oeTpi = val('oe-tpi');
+        const oeDraft = (oeFeed > 0 && oeDel > 0) ? ((oeDel / oeFeed) * oeDbl) : 0;
+        const oeSpd = (oeRpm > 0 && oeTpi > 0) ? ((oeRpm * 0.0254) / oeTpi) : 0;
+        const oeGhr = (oeRpm > 0 && oeDel > 0 && oeTpi > 0) ? (((oeRpm * 60) / (oeTpi * 36 * 840 * oeDel)) * 453.592) : 0;
+        document.getElementById('oe-draft').textContent = fmt(oeDraft, 2);
+        document.getElementById('oe-spd').textContent = fmt(oeSpd, 1);
+        document.getElementById('oe-ghr').textContent = fmt(oeGhr, 1);
+
+        // Dyeing & Finishing
+        const dyWt = val('dy-wt'), dyMl = val('dy-ml'), dyShade = val('dy-shade') / 100, dySalt = val('dy-salt'), dyAux = val('dy-aux');
+        const dyLiq = dyWt * dyMl;
+        const dyDyeg = dyWt * 1000 * dyShade;
+        const dySaltKg = (dyLiq * dySalt) / 1000;
+        const dyAuxKg = (dyLiq * dyAux) / 1000;
+        document.getElementById('dy-liq').textContent = fmt(dyLiq, 0);
+        document.getElementById('dy-dyeg').textContent = fmt(dyDyeg, 1);
+        document.getElementById('dy-saltkg').textContent = fmt(dySaltKg, 2);
+        document.getElementById('dy-auxkg').textContent = fmt(dyAuxKg, 2);
+
+        const shBl = val('sh-bl'), shAl = val('sh-al'), shBw = val('sh-bw'), shAw = val('sh-aw'), shGsm = val('sh-gsm');
+        const shL = shBl > 0 && shAl > 0 ? ((shBl - shAl) / shBl) * 100 : 0;
+        const shW = shBw > 0 && shAw > 0 ? ((shBw - shAw) / shBw) * 100 : 0;
+        const denom = (1 - shL / 100) * (1 - shW / 100);
+        const shWgsm = (shGsm > 0 && denom > 0) ? (shGsm / denom) : 0;
+        document.getElementById('sh-lpct').textContent = fmt(shL, 1) + '%';
+        document.getElementById('sh-wpct').textContent = fmt(shW, 1) + '%';
+        document.getElementById('sh-wgsm').textContent = fmt(shWgsm, 1);
+
+        // Knitting
+        const knRpm = val('kn-rpm'), knFeed = val('kn-feed'), knSl = val('kn-sl'), knNe = val('kn-ne'), knDia = val('kn-dia'), knEff = val('kn-eff') / 100;
+        const knYrev = (knDia > 0 && knSl > 0) ? ((knDia * knSl) / 1000) : 0;
+        const knKghr = (knYrev > 0 && knRpm > 0 && knFeed > 0 && knNe > 0 && knEff > 0) ? ((knYrev * knRpm * knFeed * 60 * 0.5905 * knEff) / (knNe * 1000)) : 0;
+        document.getElementById('kn-yrev').textContent = fmt(knYrev, 2);
+        document.getElementById('kn-kghr').textContent = fmt(knKghr, 2);
+        document.getElementById('kn-kgday').textContent = fmt(knKghr * 24, 1);
+
+        // Garments & Merchandising
+        const gmBody = val('gm-body'), gmChest = val('gm-chest'), gmSlv = val('gm-sleeve'), gmArm = val('gm-arm'), gmGsm = val('gm-gsm'), gmWast = val('gm-wast') / 100, gmQty = val('gm-qty');
+        const gmArea = (gmBody * gmChest * 2) + (gmSlv * gmArm * 2);
+        const gmPcg = (gmArea > 0 && gmGsm > 0) ? ((gmArea * gmGsm) / 10000) * (1 + gmWast) : 0;
+        const gmDoz = (gmPcg * 12) / 1000;
+        const gmTotKg = gmQty > 0 ? (gmPcg * gmQty) / 1000 : 0;
+        document.getElementById('gm-pcg').textContent = fmt(gmPcg, 1);
+        document.getElementById('gm-doz').textContent = fmt(gmDoz, 2);
+        document.getElementById('gm-totkg').textContent = fmt(gmTotKg, 1);
+
+        const mkLen = val('mk-len'), mkPcs = val('mk-pcs'), mkWast = val('mk-wast') / 100;
+        const mkPc = (mkLen > 0 && mkPcs > 0) ? ((mkLen / mkPcs) * (1 + mkWast)) : 0;
+        document.getElementById('mk-pc').textContent = fmt(mkPc, 3);
+        document.getElementById('mk-doz').textContent = fmt(mkPc * 12, 2);
+
+        const swOps = val('sw-ops'), swSam = val('sw-sam'), swEff = val('sw-eff') / 100;
+        const swT100 = (swOps > 0 && swSam > 0) ? ((swOps * 480) / swSam) : 0;
+        const swTact = swT100 * swEff;
+        document.getElementById('sw-t100').textContent = fmt(swT100, 0);
+        document.getElementById('sw-tact').textContent = fmt(swTact, 0);
+      }
+      document.querySelectorAll('.ext-calc-in').forEach(el => el.addEventListener('input', runExtendedCalcs));
+      const prodPrintOptionsByCat = {
+        weaving: [
+          ['all', 'All Weaving Calculations'],
+          ['loom', 'Only Loom Production'],
+          ['reed', 'Only Reed & Sizing'],
+          ['warping', 'Only Warping & Beam'],
+          ['cover', 'Only Cover & GSM'],
+          ['beam', 'Only Beam & Cone']
+        ],
+        spinning: [
+          ['all', 'All Spinning Calculations'],
+          ['ring', 'Only Ring Frame Production'],
+          ['rotor', 'Only Draft & Rotor (OE)']
+        ],
+        dyeing: [
+          ['all', 'All Dyeing & Finishing'],
+          ['liquor', 'Only Liquor & Chemical Recipe'],
+          ['shrink', 'Only Shrinkage & Washed GSM']
+        ],
+        knitting: [
+          ['all', 'Circular Knitting Production']
+        ],
+        garments: [
+          ['all', 'All Garments & Merchandising'],
+          ['tshirt', 'Only Knit T-Shirt Consumption'],
+          ['marker', 'Only Woven Marker & Sewing SAM']
+        ]
+      };
+      document.getElementById('calc-category-select').addEventListener('change', (e) => {
+        const cat = e.target.value;
+        document.querySelectorAll('.calc-cat-panel').forEach(p => p.classList.add('hidden'));
+        const target = document.getElementById('calc-cat-' + cat);
+        if (target) target.classList.remove('hidden');
+        const pSel = document.getElementById('print-prod-mode');
+        if (pSel && prodPrintOptionsByCat[cat]) {
+          pSel.innerHTML = prodPrintOptionsByCat[cat].map(([v, lbl]) => `<option value="${v}">${lbl}</option>`).join('');
+        }
+        lucide.createIcons();
+      });
 
       document.querySelectorAll('.ctab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchConverterTab(btn.dataset.ctab));
