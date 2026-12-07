@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Texelator — Textile Calculation & Summary</title>
+  <title>Texelator — Textile Planning & Calculation</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -63,7 +63,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Texelator</h1>
-          <p class="text-[11px] text-slate-400 truncate">Textile Calculation</p>
+          <p class="text-[11px] text-slate-400 truncate">Textile Planning &amp; Calculation</p>
         </div>
       </div>
 
@@ -576,14 +576,19 @@
     <section id="tab-calculator" class="tab-panel hidden space-y-4">
       <div class="space-y-4">
         <!-- Top Row: Fabric Details (Left) & Costing Parameters (Right) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+        <div id="calc-top-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           <!-- Fabric Details Inputs (Ordered Vertically) -->
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-100 pb-2 mb-1">
               <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                 <i data-lucide="sliders" class="w-4 h-4 text-teal-600"></i> Fabric Details
               </h3>
-              <div class="flex items-center gap-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 cursor-pointer select-none" title="Show/Hide Costing Parameters &amp; Summary">
+                  <span class="text-[11px] font-bold text-slate-700">Costing</span>
+                  <input id="toggle-costing-panel" type="checkbox" class="sr-only peer" />
+                  <span class="w-7 h-4 bg-slate-300 rounded-full relative transition-colors peer-checked:bg-emerald-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-3"></span>
+                </label>
                 <select id="c-unit" title="Unit (Yards / Meters)" class="text-[11px] font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
                   <option value="yds" selected>YDS</option>
                   <option value="mtr">MTR</option>
@@ -654,7 +659,7 @@
           </div>
 
           <!-- Costing Inputs (Right Side, Blank by Default) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <div id="calc-costing-params-card" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-1">
               <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                 <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i> Costing Parameters
@@ -748,7 +753,7 @@
           </div>
 
           <!-- Costing Breakdown Card -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <div id="calc-costing-summary-card" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Greige Fabric Costing Summary</h3>
               <span id="res-cost-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">BDT / yd</span>
@@ -3096,6 +3101,25 @@
 
       // Supervised Loom simulator
       document.getElementById('sim-home-looms').addEventListener('input', renderDashboard);
+
+      // Costing toggle (default OFF on mobile Android/iOS, ON on desktop web)
+      const costingToggle = document.getElementById('toggle-costing-panel');
+      function syncCostingVisibility(show) {
+        const pCard = document.getElementById('calc-costing-params-card');
+        const sCard = document.getElementById('calc-costing-summary-card');
+        const grid = document.getElementById('calc-top-grid');
+        if (pCard) pCard.classList.toggle('hidden', !show);
+        if (sCard) sCard.classList.toggle('hidden', !show);
+        if (grid) {
+          grid.classList.toggle('md:grid-cols-2', show);
+          grid.classList.toggle('md:grid-cols-1', !show);
+        }
+      }
+      if (costingToggle) {
+        costingToggle.checked = window.innerWidth >= 768;
+        syncCostingVisibility(costingToggle.checked);
+        costingToggle.addEventListener('change', (e) => syncCostingVisibility(e.target.checked));
+      }
 
       // Initial render of dynamic weft inputs
       renderWeftInputs();
