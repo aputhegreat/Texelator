@@ -4839,7 +4839,7 @@
           return null;
         };
         return {
-          gd: pick([/rpl.?gd.*(no|num|#)?$/i, /^gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\bgd\b/i, /order.?no/i]),
+          gd: pick([/^(rpl|l)?\.?\s*gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\b(l?gd|rpl.?gd)\b/i, /order.?no/i]),
           customer: pick([/customer/, /buyer/, /client/, /party/, /account\s*name/, /account(?!\s*holder)/]),
           accountHolder: pick([/account\s*holder/, /holder/, /merchandiser/]),
           finishConst: pick([/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /^(?!.*(greige|grey)).*const/, /^(?!.*yarn).*quality/, /fabric\s*spec/]),
@@ -4865,8 +4865,8 @@
           currentProd: pick([/curr.*prod/, /daily\s*prod/, /prod.*day/, /^(?!.*(total|target|req)).*prod/]),
           version: pick([/^rev(\.|ision)?$/i, /^ver(\.|sion)?$/i, /gd.*(rev|ver)/i, /\b(rev|ver)\b/i]),
           costingRef: pick([/costing\s*ref/, /cost\s*ref/]),
-          greigeCost: pick([/greige\s*cost/, /grey\s*cost/, /gd\s*cost/]),
-          pickRateGd: pick([/pick\s*rate.*gd/, /gd.*pick/, /^pick\s*rate$/]),
+          greigeCost: pick([/greige\s*cost/, /grey\s*cost/, /(l?gd)\s*cost/, /fabric\s*cost/, /cost\s*\/\s*(yd|mtr)/]),
+          pickRateGd: pick([/pick\s*rate.*(gd|lgd)/, /(gd|lgd).*pick/, /^pick\s*rate$/, /pick\s*rate(?!.*app)/, /weav(e|ing)\s*rate/]),
           pickRateApp: pick([/pick\s*rate.*app/, /app.*pick/]),
           warpPrice: pick([/warp.*(price|cost|rate|kg|yarn)/, /warp\s*pick/, /^warp$/]),
           weftPrice: pick([/weft.*(price|cost|rate|kg|yarn)/, /wft.*(price|cost|rate)/, /^weft$/]),
@@ -5216,28 +5216,31 @@
           return;
         }
 
+        const matchHeaders = Array.from(new Set(matches.flatMap(m => Object.keys(m.data))));
+        const effHeaders = matchHeaders.length ? matchHeaders : headers;
+
         const UNIFIED_COLS = [
-          { label: 'GD Number', pats: [/rpl.?gd.*(no|num|#)?$/i, /^gd\s*(no|num|#)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\bgd\b/i] },
+          { label: 'GD / LGD Number', pats: [/^(rpl|l)?\.?\s*gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\b(l?gd|rpl.?gd)\b/i, /order.?no/i] },
           { label: 'Customer', pats: [/customer/, /buyer/, /client/, /party/] },
-          { label: 'Construction (Fin / Greige)', pats: [/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /^const/], fallbackPats: [/greige\s*const/, /grey\s*const/, /g\.?\s*const/] },
+          { label: 'Construction (Fin / Greige)', pats: [/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /^(?!.*(greige|grey)).*const/], fallbackPats: [/greige\s*const/, /grey\s*const/, /g\.?\s*const/, /const/] },
           { label: 'Greige Width', pats: [/greige\s*width/, /grey\s*width/, /g\.?\s*width/, /^gw$/] },
           { label: 'Finish Width', pats: [/finish\s*width/, /fin\.?\s*width/, /f\.?\s*width/, /^fw$/] },
-          { label: 'Weave', pats: [/weave/] },
-          { label: 'Composition', pats: [/comp/, /blend/] },
+          { label: 'Weave', pats: [/^weave$/, /weave\s*type/, /weave(?!.*(bal|mill|rate))/] },
+          { label: 'Composition', pats: [/comp/, /blend/, /content/] },
           { label: 'Yarn Quality', pats: [/yarn\s*qual/, /yarn\s*type/, /^quality$/] },
           { label: 'Type', pats: [/^type$/, /fabric\s*type/, /dye\s*type/] },
-          { label: 'Order Receive Date', pats: [/order\s*rec/, /rec\.?\s*date/, /rcv\s*date/] },
-          { label: 'Delivery Date', pats: [/del\.?\s*date/, /delivery\s*date/, /etd/] },
+          { label: 'Order Receive Date', pats: [/order\s*rec/, /rec\.?\s*date/, /rcv\s*date/, /po\s*date/] },
+          { label: 'Delivery / Ready Date', pats: [/ready\s*date/, /rdy\s*date/, /del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /\bdelivery\b/] },
           { label: 'Order Qty', pats: [/order\s*qty/, /ord\.?\s*qty/, /order\s*quantity/] },
           { label: 'Delivery Yds', pats: [/del\.?\s*yds/, /delivery\s*yds/, /del\.?\s*qty/, /delivery\s*qty/] },
-          { label: 'Weaving Mill', pats: [/weaving\s*mill/, /mill/, /unit/] },
-          { label: 'Present Status', pats: [/present\s*status/, /^(?!current).*status/] },
+          { label: 'Weaving Mill', pats: [/weaving\s*mill/, /via\s*mill/, /mill/, /unit/] },
+          { label: 'Present Status', pats: [/present\s*status/, /current\s*status/, /order\s*status/, /\bstatus\b/] },
           { label: 'Account Holder', pats: [/account\s*holder/, /holder/, /merchandiser/] },
-          { label: 'Remarks', pats: [/remark/] },
+          { label: 'Remarks', pats: [/remark/, /\bnote\b/, /comment/] },
           { label: 'Certification', pats: [/cert/] },
           { label: 'Costing Ref.', pats: [/costing\s*ref/, /cost\s*ref/] },
-          { label: 'Greige Cost', pats: [/greige\s*cost/, /grey\s*cost/, /gd\s*cost/] },
-          { label: 'Pick Rate (GD)', pats: [/pick\s*rate.*gd/, /gd.*pick/, /^pick\s*rate$/] },
+          { label: 'Greige Cost', pats: [/greige\s*cost/, /grey\s*cost/, /(l?gd)\s*cost/, /fabric\s*cost/] },
+          { label: 'Pick Rate (GD)', pats: [/pick\s*rate.*(gd|lgd)/, /(gd|lgd).*pick/, /^pick\s*rate$/, /pick\s*rate(?!.*app)/, /weav(e|ing)\s*rate/] },
           { label: 'Pick Rate (Approval)', pats: [/pick\s*rate.*app/, /app.*pick/] },
           { label: 'Warp Yarn Price', pats: [/warp.*(price|cost|rate|kg|yarn)/, /warp\s*pick/, /^warp$/] },
           { label: 'Weft Yarn Price', pats: [/weft.*(price|cost|rate|kg|yarn)/, /wft.*(price|cost|rate)/, /^weft$/] },
@@ -5246,18 +5249,19 @@
 
         const usedHeaders = new Set();
         const activeCols = UNIFIED_COLS.map(col => {
-          const matchedHeader = headers.find(h => !usedHeaders.has(h) && col.pats.some(p => p.test(h.toLowerCase())));
-          const fallbackHeader = col.fallbackPats ? headers.find(h => col.fallbackPats.some(p => p.test(h.toLowerCase()))) : null;
-          if (matchedHeader || fallbackHeader) {
-            if (matchedHeader) usedHeaders.add(matchedHeader);
-            return { label: col.label, key: matchedHeader || fallbackHeader, fallbackKey: fallbackHeader };
+          const matchedHeaders = effHeaders.filter(h => !usedHeaders.has(h) && col.pats.some(p => p.test(h.toLowerCase().trim())));
+          const fallbackHeaders = col.fallbackPats ? effHeaders.filter(h => col.fallbackPats.some(p => p.test(h.toLowerCase().trim()))) : [];
+          matchedHeaders.forEach(h => usedHeaders.add(h));
+          const allKeys = Array.from(new Set([...matchedHeaders, ...fallbackHeaders]));
+          if (allKeys.length > 0) {
+            return { label: col.label, keys: allKeys };
           }
           return null;
         }).filter(Boolean);
 
         const finalCols = activeCols.length >= 3
           ? activeCols
-          : headers.filter(h => !/^(sl|s\.?l\.?|#|no\.?)$/i.test(h.trim())).map(h => ({ label: h, key: h }));
+          : effHeaders.filter(h => !/^(sl|s\.?l\.?|#|no\.?)$/i.test(h.trim())).map(h => ({ label: h, keys: [h] }));
 
         const displayMatches = matches.slice(0, 200);
         wrap.innerHTML = `
@@ -5272,7 +5276,13 @@
               ${displayMatches.map((m, idx) => `
                 <tr data-ex-row="${idx}" class="hover:bg-teal-50/70 cursor-pointer transition">
                   <td class="py-2 px-2.5 text-slate-400 font-semibold">${idx + 1}</td>
-                  ${finalCols.map(c => { const v = (m.data[c.key] !== undefined && String(m.data[c.key]).trim() !== '') ? m.data[c.key] : (c.fallbackKey ? m.data[c.fallbackKey] : ''); return `<td class="py-2 px-2.5 whitespace-nowrap text-slate-700">${v !== undefined && String(v).trim() !== '' ? v : '—'}</td>`; }).join('')}
+                  ${finalCols.map(c => {
+                    let v = '';
+                    for (const k of c.keys) {
+                      if (m.data[k] !== undefined && String(m.data[k]).trim() !== '') { v = m.data[k]; break; }
+                    }
+                    return `<td class="py-2 px-2.5 whitespace-nowrap text-slate-700">${v !== undefined && String(v).trim() !== '' ? v : '—'}</td>`;
+                  }).join('')}
                 </tr>
               `).join('')}
             </tbody>
