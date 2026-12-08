@@ -5088,10 +5088,10 @@
           deliveryDate: pick([/del\.?\s*(date|dt)/i, /delivery\s*(date|dt)/i, /ship\s*(date|dt)/i, /\betd\b/i, /target\s*(date|dt)/i]),
           approvalDate: pick([/orig.*app/, /approval\s*date/, /app\.?\s*date/, /swatch\s*app/]),
           colorDesign: pick([/colou?r.*design/, /colou?r/, /design/, /shade/, /yd\s*pattern/]),
-          orderQty: pick([/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*quantity/i, /order\s*qnty/i, /order\s*yds/i, /ord\.?\s*yds/i, /order\s*mtr/i, /order\s*meter/i, /^order$/i]),
-          delQty: pick([/del\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /deliv.*meter/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /^(?!.*(date|\bdt\b|bal|status|time|rate|price|ready|rdy|etd)).*(deliv|despatch|dispatch|issue|shipped|^delivery$)/i]),
-          stock: pick([/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /stock\s*(qty|quantity|yds|mtr)/i, /^(?!.*(date|rate|price|cost|val|open)).*stock/i]),
-          weaveBalance: pick([/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i]),
+          orderQty: pick([/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*quantity/i, /order\s*qnty/i, /order\s*yds/i, /ord\.?\s*yds/i, /order\s*mtr/i, /order\s*meter/i, /total\s*order/i, /ttl\.?\s*order/i, /gd\s*qty/i, /lgd\s*qty/i, /book(ing)?\s*qty/i, /^order$/i]),
+          delQty: pick([/del\.?\s*qty/i, /delv\.?\s*qty/i, /dlv\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /delv\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /deliv.*meter/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /greige\s*del/i, /grey\s*del/i, /fin(ish)?\.?\s*del/i, /actual\s*del/i, /^(?!.*(date|\bdt\b|bal|status|time|rate|price|ready|rdy|etd|last|1st|2nd|exp|plan|sched|req)).*(deliv|despatch|dispatch|issue|shipped|^delivery$|^delivered$)/i]),
+          stock: pick([/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /inhand\s*stock/i, /ready\s*stock/i, /physical\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /cl\.?\s*stock/i, /bal(ance)?\s*stock/i, /mill\s*stock/i, /stock\s*(qty|quantity|yds|mtr|pcs)/i, /^(?!.*(date|\bdt\b|rate|price|cost|val|open)).*stock/i]),
+          weaveBalance: pick([/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^w\/bal/i, /loom\s*bal/i, /prod\.?\s*bal/i, /weav(e|ing)\s*due/i, /pending\s*qty/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i]),
           mill: pick([/weaving\s*mill/i, /^mill$/i, /mill\s*name/i, /mill/i, /unit/i, /factory/i, /project/i]),
           status: pick([/^status$/, /order\s*status/, /weave\s*status/, /status/, /state/, /stage/, /remarks/]),
           currentLoom: pick([/curr.*loom/, /alloc.*loom/, /running\s*loom/, /^(?!.*(req|need|cap|total)).*loom/]),
@@ -5483,10 +5483,10 @@
           { label: 'Type', pats: [/^type$/i, /fabric\s*type/i, /dye\s*type/i] },
           { label: 'Order Receive Date', pats: [/order\s*rec/i, /rec\.?\s*(date|dt)/i, /rcv\s*(date|dt)/i, /po\s*(date|dt)/i, /order\s*(date|dt)/i] },
           { label: 'Delivery / Ready Date', pats: [/ready\s*(date|dt)/i, /rdy\s*(date|dt)/i, /del\.?\s*(date|dt)/i, /delivery\s*(date|dt)/i, /ship\s*(date|dt)/i, /\betd\b/i, /\btarget\s*(date|dt)\b/i] },
-          { label: 'Order Qty', isQty: true, pats: [/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*quantity/i, /order\s*qnty/i, /order\s*yds/i, /ord\.?\s*yds/i, /order\s*mtr/i, /order\s*meter/i, /^order$/i] },
-          { label: 'Delivery Quantity', isQty: true, pats: [/del\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /deliv.*meter/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /^(?!.*(date|\bdt\b|bal|status|time|rate|price|ready|rdy|etd|last|1st|2nd|exp|plan|sched|req)).*(deliv.*(qty|quantity|yds|mtr|pcs)|despatch|dispatch|issue|^delivery$|^delivered$)/i] },
-          { label: 'Stock', isQty: true, pats: [/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /stock\s*(qty|quantity|yds|mtr)/i, /^(?!.*(date|rate|price|cost|val|open)).*stock/i] },
-          { label: 'Weaving Balance', isQty: true, pats: [/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i] },
+          { label: 'Order Qty', isQty: true, pats: [/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*quantity/i, /order\s*qnty/i, /order\s*yds/i, /ord\.?\s*yds/i, /order\s*mtr/i, /order\s*meter/i, /total\s*order/i, /ttl\.?\s*order/i, /gd\s*qty/i, /lgd\s*qty/i, /book(ing)?\s*qty/i, /^order$/i] },
+          { label: 'Delivery Quantity', isQty: true, pats: [/del\.?\s*qty/i, /delv\.?\s*qty/i, /dlv\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /delv\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /deliv.*meter/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /greige\s*del/i, /grey\s*del/i, /fin(ish)?\.?\s*del/i, /actual\s*del/i, /^(?!.*(date|\bdt\b|bal|status|time|rate|price|ready|rdy|etd|last|1st|2nd|exp|plan|sched|req)).*(deliv|despatch|dispatch|issue|shipped|^delivery$|^delivered$)/i] },
+          { label: 'Stock', isQty: true, pats: [/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /inhand\s*stock/i, /ready\s*stock/i, /physical\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /cl\.?\s*stock/i, /bal(ance)?\s*stock/i, /mill\s*stock/i, /stock\s*(qty|quantity|yds|mtr|pcs)/i, /^(?!.*(date|\bdt\b|rate|price|cost|val|open)).*stock/i] },
+          { label: 'Weaving Balance', isQty: true, pats: [/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^w\/bal/i, /loom\s*bal/i, /prod\.?\s*bal/i, /weav(e|ing)\s*due/i, /pending\s*qty/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i] },
           { label: 'Weaving Mill', pats: [/weaving\s*mill/i, /via\s*mill/i, /^mill$/i, /mill\s*name/i, /mill/i, /unit/i] },
           { label: 'Present Status', pats: [/present\s*status/i, /current\s*status/i, /order\s*status/i, /\bstatus\b/i] },
           { label: 'Account Holder', pats: [/account\s*holder/, /holder/, /merchandiser/] },
@@ -5626,9 +5626,23 @@
             for (let c = hdrRow.length - 1; c >= 0; c--) {
               if (hdrRow[c] && String(hdrRow[c].w ?? hdrRow[c].v ?? '').trim() !== '') { maxCol = c + 1; break; }
             }
+            const parentHdrRow = hIdx > 0 ? (rawCells[hIdx - 1] || []) : [];
+            const seenHdrNames = {};
             const rawHeaders = Array.from({ length: maxCol }, (_, i) => {
               const c = hdrRow[i];
-              return (c ? String(c.w ?? c.v ?? '').trim() : '') || `Col_${i + 1}`;
+              let hName = (c ? String(c.w ?? c.v ?? '').trim() : '');
+              if (!hName) hName = `Col_${i + 1}`;
+              if (/^(qty|quantity|qnty|yds|yard|mtr|meter|pcs|date|dt|bal|balance|stock|rate|price|amount)$/i.test(hName) && parentHdrRow[i]) {
+                const pVal = String(parentHdrRow[i].w ?? parentHdrRow[i].v ?? '').trim();
+                if (pVal && !hName.toLowerCase().includes(pVal.toLowerCase())) hName = `${pVal} ${hName}`;
+              }
+              if (seenHdrNames[hName]) {
+                seenHdrNames[hName] += 1;
+                hName = `${hName} (${seenHdrNames[hName]})`;
+              } else {
+                seenHdrNames[hName] = 1;
+              }
+              return hName;
             });
             const rows = [];
             for (let r = hIdx + 1; r < rawCells.length; r++) {
