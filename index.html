@@ -2972,17 +2972,6 @@
       `).join('');
 
       lucide.createIcons();
-      if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && typeof window.jspdf.jsPDF.API.autoTable === 'function') {
-        const _origAutoTable = window.jspdf.jsPDF.API.autoTable;
-        window.jspdf.jsPDF.API.autoTable = function(opts, ...rest) {
-          if (opts && typeof opts === 'object') {
-            opts.styles = { halign: 'center', valign: 'middle', ...(opts.styles || {}) };
-            opts.headStyles = { halign: 'center', valign: 'middle', ...(opts.headStyles || {}) };
-            opts.footStyles = { halign: 'center', valign: 'middle', ...(opts.footStyles || {}) };
-          }
-          return _origAutoTable.call(this, opts, ...rest);
-        };
-      }
     }
 
     function runCalculator() {
@@ -3484,6 +3473,18 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && typeof window.jspdf.jsPDF.API.autoTable === 'function' && !window.jspdf.jsPDF.API._texelatorPatched) {
+        window.jspdf.jsPDF.API._texelatorPatched = true;
+        const _origAutoTable = window.jspdf.jsPDF.API.autoTable;
+        window.jspdf.jsPDF.API.autoTable = function(opts, ...rest) {
+          if (opts && typeof opts === 'object') {
+            opts.styles = { halign: 'center', valign: 'middle', ...(opts.styles || {}) };
+            opts.headStyles = { halign: 'center', valign: 'middle', ...(opts.headStyles || {}) };
+            opts.footStyles = { halign: 'center', valign: 'middle', ...(opts.footStyles || {}) };
+          }
+          return _origAutoTable.call(this, opts, ...rest);
+        };
+      }
 
       // Nav clicks
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -5430,7 +5431,7 @@
                     for (const k of c.keys) {
                       if (m.data[k] !== undefined && String(m.data[k]).trim() !== '') { v = m.data[k]; break; }
                     }
-                    return `<td class="py-2 px-2.5 whitespace-nowrap text-slate-700">${v !== undefined && String(v).trim() !== '' ? v : '—'}</td>`;
+                    return `<td class="py-2 px-2.5 whitespace-nowrap text-slate-700">${v !== undefined && String(v).trim() !== '' ? esc(v) : '—'}</td>`;
                   }).join('')}
                 </tr>
               `).join('')}
