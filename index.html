@@ -5290,7 +5290,10 @@
         showToast(`Importing ${selectedSheets.length} sheet(s)...`);
         await new Promise(r => setTimeout(r, 20));
         try {
-          const wb = XLSX.read(data, { type: 'array', sheets: selectedSheets, dense: true });
+          let wb = XLSX.read(data, { type: 'array', sheets: selectedSheets });
+          if (!selectedSheets.some(n => wb.Sheets && wb.Sheets[n])) {
+            wb = XLSX.read(data, { type: 'array' });
+          }
           const parsedSheets = [];
           const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
           const formatCell = (cell, header) => {
@@ -5313,21 +5316,16 @@
           };
 
           selectedSheets.forEach(name => {
-            const ws = wb.Sheets[name];
+            const ws = wb.Sheets && wb.Sheets[name];
             if (!ws) return;
-            let rawCells = ws['!data'];
-            if (!rawCells) {
-              const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
-              rawCells = [];
-              for (let R = range.s.r; R <= Math.min(range.e.r, 25000); R++) {
-                const rowArr = [];
-                for (let C = range.s.c; C <= Math.min(range.e.c, 80); C++) {
-                  rowArr.push(ws[XLSX.utils.encode_cell({ r: R, c: C })] || null);
-                }
-                rawCells.push(rowArr);
-              }
-            }
-            if (!rawCells || !rawCells.length) return;
+            const rawCells = [];
+            Object.keys(ws).forEach(k => {
+              if (k[0] === '!') return;
+              const pos = XLSX.utils.decode_cell(k);
+              if (!rawCells[pos.r]) rawCells[pos.r] = [];
+              rawCells[pos.r][pos.c] = ws[k];
+            });
+            if (!rawCells.length) return;
             let hIdx = 0;
             let bestScore = -1;
             for (let r = 0; r < Math.min(rawCells.length, 15); r++) {
