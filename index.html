@@ -15,6 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -1826,6 +1827,18 @@
           <button id="btn-cloud-pull" type="button" class="py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">Pull Latest</button>
         </div>
         <p id="sync-status-msg" class="text-[11px] text-slate-500"></p>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
+        <h4 class="font-bold text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="upload-cloud" class="w-4 h-4 text-teal-600"></i> Auto-Upload Web Pack (.zip) to GitHub
+        </h4>
+        <p class="text-[11px] text-slate-500">Select <code>Texelator_Web_Package.zip</code> to automatically extract &amp; push <code>index.html</code>, <code>manifest.json</code>, and <code>icon.svg</code> to your GitHub repo above.</p>
+        <label class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-center cursor-pointer flex items-center justify-center gap-1.5 shadow-sm transition">
+          <i data-lucide="rocket" class="w-4 h-4"></i> Upload Web Pack (.zip) to GitHub
+          <input id="input-deploy-zip" type="file" accept=".zip" class="hidden" />
+        </label>
+        <p id="deploy-zip-status" class="text-[11px] text-slate-500"></p>
       </div>
     </div>
   </div>
@@ -4662,6 +4675,61 @@
         }
       });
       document.getElementById('btn-cloud-pull').addEventListener('click', () => cloudPull(false));
+      document.getElementById('input-deploy-zip').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const statusEl = document.getElementById('deploy-zip-status');
+        const cfg = getSyncCfg();
+        if (!cfg.repo || !cfg.token) {
+          if (statusEl) statusEl.textContent = 'Enter GitHub Repo & Token above first.';
+          showToast('Enter GitHub Repo & Token first');
+          return;
+        }
+        if (typeof JSZip === 'undefined') {
+          showToast('ZIP library loading, please try again');
+          return;
+        }
+        try {
+          if (statusEl) statusEl.textContent = 'Reading ZIP package...';
+          const zip = await JSZip.loadAsync(file);
+          const names = Object.keys(zip.files).filter(n => !zip.files[n].dir && /\.(html|json|svg)$/i.test(n));
+          if (!names.length) {
+            if (statusEl) statusEl.textContent = 'No index.html / manifest.json / icon.svg found in ZIP.';
+            showToast('Invalid Web Pack ZIP');
+            return;
+          }
+          for (let i = 0; i < names.length; i++) {
+            const fname = names[i].split('/').pop();
+            if (statusEl) statusEl.textContent = `Uploading ${fname} (${i + 1}/${names.length})...`;
+            const text = await zip.files[names[i]].async('string');
+            const b64 = btoa(unescape(encodeURIComponent(text)));
+            const apiUrl = `https://api.github.com/repos/${cfg.repo}/contents/${fname}`;
+            let sha = null;
+            const getRes = await fetch(apiUrl, { headers: { Authorization: `token ${cfg.token}` } });
+            if (getRes.ok) {
+              const meta = await getRes.json();
+              sha = meta.sha;
+            }
+            const putBody = { message: `Deploy Texelator Web Pack: ${fname}`, content: b64 };
+            if (sha) putBody.sha = sha;
+            const putRes = await fetch(apiUrl, {
+              method: 'PUT',
+              headers: { Authorization: `token ${cfg.token}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify(putBody)
+            });
+            if (!putRes.ok) {
+              const errTxt = await putRes.text();
+              throw new Error(`Failed ${fname}: ${putRes.status} ${errTxt.slice(0, 80)}`);
+            }
+          }
+          if (statusEl) statusEl.textContent = `Deployed ${names.length} file(s) to GitHub! Live site updates in ~30 seconds.`;
+          showToast('Web Pack deployed to GitHub!');
+        } catch (err) {
+          if (statusEl) statusEl.textContent = err.message || 'GitHub upload failed';
+          showToast('GitHub deploy failed');
+        }
+      });
       const initSyncCfg = getSyncCfg();
       const autoRepo = initSyncCfg.repo || detectGitHubRepoFromUrl();
       if (autoRepo) document.getElementById('sync-gh-repo').value = autoRepo;
@@ -5394,7 +5462,9 @@
           { label: 'Order Receive Date', pats: [/order\s*rec/, /rec\.?\s*date/, /rcv\s*date/, /po\s*date/] },
           { label: 'Delivery / Ready Date', pats: [/ready\s*date/, /rdy\s*date/, /del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /\bdelivery\b/] },
           { label: 'Order Qty', pats: [/order\s*qty/, /ord\.?\s*qty/, /order\s*quantity/] },
-          { label: 'Delivery Yds', pats: [/del\.?\s*yds/, /delivery\s*yds/, /del\.?\s*qty/, /delivery\s*qty/] },
+          { label: 'Delivered Qty', pats: [/del\.?\s*qty/, /delivery\s*qty/, /del\.?\s*yds/, /delivery\s*yds/, /^(?!.*(date|bal)).*(deliv|shipped)/] },
+          { label: 'Stock', pats: [/^stock$/, /greige\s*stock/, /fin.*stock/, /in\s*stock/, /avail.*stock/, /^(?!.*(date|rate|price|cost|val)).*stock/] },
+          { label: 'Weaving Balance', pats: [/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i] },
           { label: 'Weaving Mill', pats: [/weaving\s*mill/, /via\s*mill/, /mill/, /unit/] },
           { label: 'Present Status', pats: [/present\s*status/, /current\s*status/, /order\s*status/, /\bstatus\b/] },
           { label: 'Account Holder', pats: [/account\s*holder/, /holder/, /merchandiser/] },
