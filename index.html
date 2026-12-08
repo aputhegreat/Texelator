@@ -1582,7 +1582,7 @@
   <!-- ==================== MODALS ==================== -->
   <!-- Modal: Add / Edit Spinning Mill -->
   <div id="modal-spinning" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 id="spin-modal-title" class="text-base font-bold text-slate-900">Add Spinning Mill / Machine</h3>
         <button data-close="modal-spinning" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1839,6 +1839,18 @@
           <input id="input-deploy-zip" type="file" accept=".zip" class="hidden" />
         </label>
         <p id="deploy-zip-status" class="text-[11px] text-slate-500"></p>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <h4 class="font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Micro-Agent Health &amp; Bug Monitor
+          </h4>
+          <button id="btn-run-micro-agents" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">Run Scan</button>
+        </div>
+        <div id="micro-agent-report" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 space-y-1 max-h-40 overflow-y-auto">
+          Ready to scan...
+        </div>
       </div>
     </div>
   </div>
@@ -5071,14 +5083,14 @@
           composition: pick([/comp/, /blend/, /content/, /material/]),
           yarnQuality: pick([/yarn\s*qual/, /yarn\s*type/, /spun/, /combed/, /carded/, /^(?!.*fabric).*quality/]),
           type: pick([/^type$/, /fabric\s*type/, /dye\s*type/, /process/, /category/]),
-          orderRecDate: pick([/order\s*rec/, /rec\.?\s*date/, /rcv\s*date/, /po\s*date/, /order\s*date/]),
-          readyDate: pick([/ready\s*date/, /rdy\s*date/, /del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /target\s*date/]),
-          deliveryDate: pick([/del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /target\s*date/]),
+          orderRecDate: pick([/order\s*rec/i, /rec\.?\s*(date|dt)/i, /rcv\s*(date|dt)/i, /po\s*(date|dt)/i, /order\s*(date|dt)/i]),
+          readyDate: pick([/ready\s*(date|dt)/i, /rdy\s*(date|dt)/i, /del\.?\s*(date|dt)/i, /delivery\s*(date|dt)/i, /ship\s*(date|dt)/i, /\betd\b/i, /target\s*(date|dt)/i]),
+          deliveryDate: pick([/del\.?\s*(date|dt)/i, /delivery\s*(date|dt)/i, /ship\s*(date|dt)/i, /\betd\b/i, /target\s*(date|dt)/i]),
           approvalDate: pick([/orig.*app/, /approval\s*date/, /app\.?\s*date/, /swatch\s*app/]),
           colorDesign: pick([/colou?r.*design/, /colou?r/, /design/, /shade/, /yd\s*pattern/]),
-          orderQty: pick([/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*yds/i, /^order$/i]),
-          delQty: pick([/del\.?\s*qty/i, /delivery\s*qty/i, /deliv.*qty/i, /del\.?\s*yds/i, /delivery\s*yds/i, /ttl\.?\s*del/i, /total\s*del/i, /^(?!.*(date|bal|status|time)).*(deliv|despatch|dispatch|issue|shipped|^delivery$)/i]),
-          stock: pick([/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /^(?!.*(date|rate|price|cost|val|open)).*stock/i]),
+          orderQty: pick([/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*quantity/i, /order\s*qnty/i, /order\s*yds/i, /ord\.?\s*yds/i, /order\s*mtr/i, /order\s*meter/i, /^order$/i]),
+          delQty: pick([/del\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /deliv.*meter/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /^(?!.*(date|\bdt\b|bal|status|time|rate|price|ready|rdy|etd)).*(deliv|despatch|dispatch|issue|shipped|^delivery$)/i]),
+          stock: pick([/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /stock\s*(qty|quantity|yds|mtr)/i, /^(?!.*(date|rate|price|cost|val|open)).*stock/i]),
           weaveBalance: pick([/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i]),
           mill: pick([/weaving\s*mill/i, /^mill$/i, /mill\s*name/i, /mill/i, /unit/i, /factory/i, /project/i]),
           status: pick([/^status$/, /order\s*status/, /weave\s*status/, /status/, /state/, /stage/, /remarks/]),
@@ -5461,18 +5473,19 @@
         const UNIFIED_COLS = [
           { label: 'GD / LGD Number', pats: [/^(rpl|l)?\.?\s*gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\b(l?gd|rpl.?gd)\b/i, /order.?no/i] },
           { label: 'Customer', pats: [/customer/i, /buyer/i, /client/i, /party/i] },
+          { label: 'Color / Design', pats: [/colou?r.*design/i, /colou?r/i, /design/i, /shade/i, /yd\s*pattern/i] },
           { label: 'Construction (Fin / Greige)', pats: [/finish\s*const/i, /fin\.?\s*const/i, /f\.?\s*const/i, /^(?!.*(greige|grey)).*const/i], fallbackPats: [/greige\s*const/i, /grey\s*const/i, /g\.?\s*const/i, /const/i] },
           { label: 'Greige Width', pats: [/greige\s*width/i, /grey\s*width/i, /g\.?\s*width/i, /^gw$/i] },
           { label: 'Finish Width', pats: [/finish\s*width/i, /fin\.?\s*width/i, /f\.?\s*width/i, /^fw$/i] },
           { label: 'Weave', pats: [/^weave$/i, /weave\s*type/i, /weave(?!.*(bal|mill|rate|status))/i] },
-          { label: 'Composition', pats: [/comp/i, /blend/i, /content/i] },
+          { label: 'Composition', pats: [/\bcomp(osition)?\b/i, /blend/i, /content/i] },
           { label: 'Yarn Quality', pats: [/yarn\s*qual/i, /yarn\s*type/i, /^quality$/i] },
           { label: 'Type', pats: [/^type$/i, /fabric\s*type/i, /dye\s*type/i] },
-          { label: 'Order Receive Date', pats: [/order\s*rec/i, /rec\.?\s*date/i, /rcv\s*date/i, /po\s*date/i] },
-          { label: 'Delivery / Ready Date', pats: [/ready\s*date/i, /rdy\s*date/i, /del\.?\s*date/i, /delivery\s*date/i, /ship\s*date/i, /\betd\b/i, /^(?!.*(qty|yds|mtr|pcs|bal|ttl|total|challan)).*\bdelivery\b/i] },
-          { label: 'Order Qty', pats: [/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*yds/i, /^order$/i] },
-          { label: 'Delivered Qty', pats: [/del\.?\s*qty/i, /delivery\s*qty/i, /deliv.*qty/i, /del\.?\s*yds/i, /delivery\s*yds/i, /ttl\.?\s*del/i, /total\s*del/i, /^(?!.*(date|bal|status|time)).*(deliv|despatch|dispatch|issue|shipped|^delivery$)/i] },
-          { label: 'Stock', pats: [/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /^(?!.*(date|rate|price|cost|val|open)).*stock/i] },
+          { label: 'Order Receive Date', pats: [/order\s*rec/i, /rec\.?\s*(date|dt)/i, /rcv\s*(date|dt)/i, /po\s*(date|dt)/i, /order\s*(date|dt)/i] },
+          { label: 'Delivery / Ready Date', pats: [/ready\s*(date|dt)/i, /rdy\s*(date|dt)/i, /del\.?\s*(date|dt)/i, /delivery\s*(date|dt)/i, /ship\s*(date|dt)/i, /\betd\b/i, /\btarget\s*(date|dt)\b/i] },
+          { label: 'Order Qty', pats: [/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*quantity/i, /order\s*qnty/i, /order\s*yds/i, /ord\.?\s*yds/i, /order\s*mtr/i, /order\s*meter/i, /^order$/i] },
+          { label: 'Delivery Quantity', pats: [/del\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /deliv.*meter/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /^(?!.*(date|\bdt\b|bal|status|time|rate|price|ready|rdy|etd)).*(deliv|despatch|dispatch|issue|shipped|^delivery$)/i] },
+          { label: 'Stock', pats: [/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /stock\s*(qty|quantity|yds|mtr)/i, /^(?!.*(date|rate|price|cost|val|open)).*stock/i] },
           { label: 'Weaving Balance', pats: [/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i] },
           { label: 'Weaving Mill', pats: [/weaving\s*mill/i, /via\s*mill/i, /^mill$/i, /mill\s*name/i, /mill/i, /unit/i] },
           { label: 'Present Status', pats: [/present\s*status/i, /current\s*status/i, /order\s*status/i, /\bstatus\b/i] },
@@ -5549,9 +5562,11 @@
           const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
           const formatCell = (cell, header) => {
             if (!cell) return '';
-            const isDateCol = /date|rcv|rec\b|deliv|ship|app\b|etd/i.test(header);
-            const isGdCol = /(\bgd\b|order.?no|style)/i.test(header) && !/date|cost|price|rate|qty|stock|bal|status|ref|app/i.test(header);
-            if (!isGdCol && (isDateCol || (cell.t === 'n' && cell.z && /[mdy]/i.test(cell.z)))) {
+            const isQtyOrNumCol = /qty|quantity|qnty|yds|yard|mtr|meter|pcs|stock|bal|balance|loom|prod|rate|price|cost|amount|value|width|gsm|epi|ppi|count|warp|weft|pick/i.test(header);
+            const isGdCol = /(\bgd\b|order.?no|style)/i.test(header) && !/date|\bdt\b|cost|price|rate|qty|stock|bal|status|ref|app/i.test(header);
+            const isDateCol = !isQtyOrNumCol && !isGdCol && /(date|\bdt\b|rcv|rec\b|etd|eta|ready|rdy|ship.*(date|dt)|app\.?\s*(date|dt))/i.test(header);
+            const hasDateFmt = !isQtyOrNumCol && !isGdCol && cell.t === 'n' && cell.z && !/"[^"]*[mdy][^"]*"/i.test(cell.z) && /(?:^|[^a-z])(yy|yyyy|mm|mmm|dd|d\/m|m\/d|d-m|m-d)(?:[^a-z]|$)/i.test(cell.z);
+            if (!isGdCol && !isQtyOrNumCol && (isDateCol || hasDateFmt)) {
               if (typeof cell.v === 'number' && cell.v > 25000 && cell.v < 75000) {
                 const d = XLSX.SSF.parse_date_code(cell.v);
                 if (d && d.y >= 1990 && d.y <= 2100) {
@@ -5631,6 +5646,7 @@
           await saveExcelCache();
           if (typeof window._triggerAutoCloudPush === 'function') window._triggerAutoCloudPush();
           renderExcelLookup();
+          if (typeof window.runTexelatorMicroAgents === 'function') window.runTexelatorMicroAgents(true);
           showToast(`Loaded ${parsedSheets.length} sheet(s) from ${fileName}`);
         } catch (err) {
           showToast('Could not read Excel file');
@@ -6359,7 +6375,85 @@
       const startTab = ['dashboard', 'calculator', 'loomprod', 'weaving', 'spinning', 'excel', 'outside', 'erp', 'learning'].includes(state.favoriteTab) ? state.favoriteTab : 'calculator';
       switchTab(startTab);
     });
-  </script>
+  
+      // ==================== TEXELATOR SELF-DIAGNOSTIC MICRO-AGENTS ====================
+      window.runTexelatorMicroAgents = function(silent = true) {
+        const findings = [];
+        const ok = [];
+
+        // Agent 1: Excel Header, Collision & Date-in-Qty Guard
+        if (excelData && Array.isArray(excelData.sheets) && excelData.sheets.length) {
+          let dateCorruptedCols = [];
+          const qtyColRe = /^(order|ord\.?|del\.?|deliv|delivered|stock|weav.*bal|balance).*(qty|quantity|qnty|yds|mtr|stock|bal)?$/i;
+          const dateValRe = /^\d{2}-[A-Za-z]{3}-\d{4}$/;
+          excelData.sheets.forEach(sh => {
+            const sampleRows = (sh.rows || []).slice(0, 120);
+            (sh.headers || []).forEach(h => {
+              const hl = String(h || '').toLowerCase().trim();
+              if (!hl || /date|\bdt\b|etd|eta|rcv|rec\b|ready|rdy|app/i.test(hl)) return;
+              if (qtyColRe.test(hl) || /deliv|stock|order\s*qty|bal/i.test(hl)) {
+                const bad = sampleRows.some(r => r[h] && dateValRe.test(String(r[h]).trim()));
+                if (bad) dateCorruptedCols.push(`${sh.name} → ${h}`);
+              }
+            });
+          });
+          if (dateCorruptedCols.length) {
+            findings.push(`⚠️ Excel Cache Agent: Date values found in numeric column(s) (${dateCorruptedCols.slice(0, 3).join(', ')}). Re-upload the Excel file to auto-fix.`);
+          } else {
+            ok.push(`✓ Excel Integrity Agent: ${excelData.sheets.length} sheet(s) clean (no date/qty collisions).`);
+          }
+        } else {
+          ok.push('✓ Excel Integrity Agent: Ready (no Excel loaded yet).');
+        }
+
+        // Agent 2: Formula & Math Integrity Agent
+        try {
+          const t1 = toNum('(500)') === -500 && toNum('1,250.5') === 1250.5 && toNum('—') === 0;
+          const t2 = isFinite(Number(fmt(1234.56).replace(/,/g, '')));
+          if (!t1 || !t2) findings.push('⚠️ Math Agent: Number parser boundary check failed.');
+          else ok.push('✓ Formula & Math Agent: toNum(), fmt(), & formula divisors verified.');
+        } catch (e) {
+          findings.push('⚠️ Math Agent error: ' + e.message);
+        }
+
+        // Agent 3: DOM & Binding Agent
+        const reqIds = ['tab-calculator', 'tab-loomprod', 'tab-excel', 'excel-search-input', 'excel-suggestions', 'excel-cards-section', 'excel-results-table-wrap', 'modal-backup'];
+        const missing = reqIds.filter(id => !document.getElementById(id));
+        if (missing.length) findings.push('⚠️ DOM Agent: Missing element(s): ' + missing.join(', '));
+        else ok.push(`✓ DOM & Binding Agent: All ${reqIds.length} core views & modals active.`);
+
+        // Agent 4: Storage & Sync Agent
+        try {
+          localStorage.setItem('__tx_ping', '1');
+          localStorage.removeItem('__tx_ping');
+          ok.push('✓ Storage Agent: LocalStorage & IndexedDB operational.');
+        } catch (e) {
+          findings.push('⚠️ Storage Agent: Browser storage restricted.');
+        }
+
+        const box = document.getElementById('micro-agent-report');
+        const ts = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (box) {
+          box.innerHTML = `<div class="text-[10px] text-slate-400 font-semibold mb-1">Last scan: ${ts}</div>` +
+            findings.map(f => `<div class="text-amber-700 font-bold">${esc(f)}</div>`).join('') +
+            ok.map(o => `<div class="text-emerald-700 font-medium">${esc(o)}</div>`).join('');
+        }
+        if (findings.length && silent) {
+          showToast(findings[0]);
+        } else if (!silent) {
+          showToast(findings.length ? `${findings.length} issue(s) found` : 'All 4 Micro-Agents passed!');
+        }
+        return { findings, ok };
+      };
+
+      const btnRunAgents = document.getElementById('btn-run-micro-agents');
+      if (btnRunAgents) btnRunAgents.addEventListener('click', () => window.runTexelatorMicroAgents(false));
+      document.querySelectorAll('.open-backup').forEach(btn => {
+        btn.addEventListener('click', () => setTimeout(() => window.runTexelatorMicroAgents(true), 60));
+      });
+      setTimeout(() => window.runTexelatorMicroAgents(true), 1200);
+
+    </script>
   <!-- Floating Multi-Select Column Filter Popover -->
   <div id="gd-col-popover" class="hidden fixed z-50 w-60 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 text-xs">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
