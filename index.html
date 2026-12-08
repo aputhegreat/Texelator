@@ -32,7 +32,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="manifest.json" />
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-24 md:pb-8">
 
@@ -5076,11 +5076,11 @@
           deliveryDate: pick([/del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /target\s*date/]),
           approvalDate: pick([/orig.*app/, /approval\s*date/, /app\.?\s*date/, /swatch\s*app/]),
           colorDesign: pick([/colou?r.*design/, /colou?r/, /design/, /shade/, /yd\s*pattern/]),
-          orderQty: pick([/order\s*qty/, /ord\.?\s*qty/, /order\s*quantity/, /^order$/]),
-          delQty: pick([/del\.?\s*qty/, /delivery\s*qty/, /^(?!.*(date|bal)).*(deliv|shipped)/]),
-          stock: pick([/^stock$/, /greige\s*stock/, /fin.*stock/, /in\s*stock/, /avail.*stock/, /^(?!.*(date|rate|price|cost|val)).*stock/]),
+          orderQty: pick([/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*yds/i, /^order$/i]),
+          delQty: pick([/del\.?\s*qty/i, /delivery\s*qty/i, /deliv.*qty/i, /del\.?\s*yds/i, /delivery\s*yds/i, /ttl\.?\s*del/i, /total\s*del/i, /^(?!.*(date|bal|status|time)).*(deliv|despatch|dispatch|issue|shipped|^delivery$)/i]),
+          stock: pick([/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /^(?!.*(date|rate|price|cost|val|open)).*stock/i]),
           weaveBalance: pick([/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i]),
-          mill: pick([/^mill$/, /mill\s*name/, /mill/, /unit/, /factory/, /project/]),
+          mill: pick([/weaving\s*mill/i, /^mill$/i, /mill\s*name/i, /mill/i, /unit/i, /factory/i, /project/i]),
           status: pick([/^status$/, /order\s*status/, /weave\s*status/, /status/, /state/, /stage/, /remarks/]),
           currentLoom: pick([/curr.*loom/, /alloc.*loom/, /running\s*loom/, /^(?!.*(req|need|cap|total)).*loom/]),
           currentProd: pick([/curr.*prod/, /daily\s*prod/, /prod.*day/, /^(?!.*(total|target|req)).*prod/]),
@@ -5116,6 +5116,7 @@
         const rawGdBase = group.gdKey && !group.gdKey.startsWith('__ROW_') ? String(group.gdKey).split(' • ')[0] : '';
         const title = rawGdBase ? `GD #${rawGdBase}` : (primary.finishConst || primary.greigeConst || 'Record');
         const designBadge = group.designName || primary.colorDesign || '';
+        const millBadge = group.millName || '';
         let totOrd = 0, totDel = 0, totStock = 0, totBal = 0, totLoom = 0, totProd = 0;
         const millsSet = new Set();
         group.items.forEach(item => {
@@ -5136,6 +5137,7 @@
             <div class="px-4 py-2.5 ${isSimilar ? 'bg-amber-900' : 'bg-slate-900'} text-white flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-extrabold">${title}</span>
+                ${millBadge ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/25 text-emerald-200 text-[10px] font-bold">${esc(millBadge)}</span>` : ''}
                 ${designBadge ? `<span class="px-2 py-0.5 rounded-md bg-indigo-500/30 text-indigo-200 text-[10px] font-bold">${esc(designBadge)}</span>` : ''}
                 ${primary.version ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/25 text-amber-300 text-[10px] font-extrabold">${esc(primary.version)}</span>` : ''}
                 ${primary.customer ? `<span class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-bold">${esc(primary.customer)}</span>` : ''}
@@ -5300,7 +5302,11 @@
         const constSumTable = document.getElementById('excel-const-summary-table');
         window._gdColFilters = window._gdColFilters || { gd: [], customer: [], const: [], mill: [], status: [] };
 
-        const isSpecificGdSearch = q.length > 0 && groupedMatches.length === 1 && !groupedMatches[0].gdKey.startsWith('__ROW_');
+        const exactGdGroup = q.length > 0 ? groupedMatches.find(g => !g.gdKey.startsWith('__ROW_') && g.gdKey.toLowerCase() === q) : null;
+        const targetCardGroup = (q.length > 0 && groupedMatches.length === 1 && !groupedMatches[0].gdKey.startsWith('__ROW_'))
+          ? groupedMatches[0]
+          : exactGdGroup;
+        const isSpecificGdSearch = Boolean(targetCardGroup && groupedMatches.length === 1);
 
         if (q.length > 0 && groupedMatches.length > 0 && !isSpecificGdSearch) {
           const baseRows = groupedMatches.map(g => {
@@ -5399,29 +5405,32 @@
           constSumSec.classList.add('hidden');
         }
 
-        // Show Compact GD Profile Card(s) ONLY when searching a specific GD (split by design if multiple designs exist!)
+        // Show Compact GD Profile Card(s) when searching a specific/exact GD (split per Color/Design AND per Weaving Mill!)
         const cardsSec = document.getElementById('excel-cards-section');
         const cardsGrid = document.getElementById('excel-cards-grid');
-        if (isSpecificGdSearch) {
-          const g = groupedMatches[0];
-          const designMap = new Map();
+        if (targetCardGroup) {
+          const g = targetCardGroup;
+          const cardMap = new Map();
           g.items.forEach(it => {
-            const d = extractGdFields(it.data, it.headers).colorDesign;
-            const dKey = d ? String(d).trim() : '__NO_DESIGN__';
-            if (!designMap.has(dKey)) designMap.set(dKey, []);
-            designMap.get(dKey).push(it);
+            const f = extractGdFields(it.data, it.headers);
+            const dKey = f.colorDesign ? String(f.colorDesign).trim() : '';
+            const mKey = f.mill ? String(f.mill).trim() : (it.sheet || '');
+            const compositeKey = `${dKey}|||${mKey}`;
+            if (!cardMap.has(compositeKey)) cardMap.set(compositeKey, { dKey, mKey, items: [] });
+            cardMap.get(compositeKey).items.push(it);
           });
-          const realDesigns = Array.from(designMap.keys()).filter(k => k !== '__NO_DESIGN__');
           cardsSec.classList.remove('hidden');
-          if (realDesigns.length > 1) {
+          if (cardMap.size > 1) {
             cardsGrid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-4';
-            cardsGrid.innerHTML = Array.from(designMap.entries()).map(([dKey, items], idx) => {
-              const subGroup = { gdKey: g.gdKey, designName: dKey === '__NO_DESIGN__' ? '' : dKey, items };
+            cardsGrid.innerHTML = Array.from(cardMap.values()).map((entry, idx) => {
+              const subGroup = { gdKey: g.gdKey, designName: entry.dKey, millName: entry.mKey, items: entry.items };
               return renderGdGroupCardHtml(subGroup, idx, false);
             }).join('');
           } else {
+            const onlyEntry = Array.from(cardMap.values())[0];
+            const subGroup = { gdKey: g.gdKey, designName: onlyEntry ? onlyEntry.dKey : '', millName: onlyEntry ? onlyEntry.mKey : '', items: g.items };
             cardsGrid.className = 'grid grid-cols-1 gap-4';
-            cardsGrid.innerHTML = renderGdGroupCardHtml(g, 0, false);
+            cardsGrid.innerHTML = renderGdGroupCardHtml(subGroup, 0, false);
           }
           if (typeof lucide !== 'undefined') lucide.createIcons();
         } else {
@@ -5447,26 +5456,26 @@
         }
 
         const matchHeaders = Array.from(new Set(matches.flatMap(m => Object.keys(m.data))));
-        const effHeaders = matchHeaders.length ? matchHeaders : headers;
+        const effHeaders = headers.length ? Array.from(new Set([...headers, ...matchHeaders])) : matchHeaders;
 
         const UNIFIED_COLS = [
           { label: 'GD / LGD Number', pats: [/^(rpl|l)?\.?\s*gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\b(l?gd|rpl.?gd)\b/i, /order.?no/i] },
-          { label: 'Customer', pats: [/customer/, /buyer/, /client/, /party/] },
-          { label: 'Construction (Fin / Greige)', pats: [/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /^(?!.*(greige|grey)).*const/], fallbackPats: [/greige\s*const/, /grey\s*const/, /g\.?\s*const/, /const/] },
-          { label: 'Greige Width', pats: [/greige\s*width/, /grey\s*width/, /g\.?\s*width/, /^gw$/] },
-          { label: 'Finish Width', pats: [/finish\s*width/, /fin\.?\s*width/, /f\.?\s*width/, /^fw$/] },
-          { label: 'Weave', pats: [/^weave$/, /weave\s*type/, /weave(?!.*(bal|mill|rate))/] },
-          { label: 'Composition', pats: [/comp/, /blend/, /content/] },
-          { label: 'Yarn Quality', pats: [/yarn\s*qual/, /yarn\s*type/, /^quality$/] },
-          { label: 'Type', pats: [/^type$/, /fabric\s*type/, /dye\s*type/] },
-          { label: 'Order Receive Date', pats: [/order\s*rec/, /rec\.?\s*date/, /rcv\s*date/, /po\s*date/] },
-          { label: 'Delivery / Ready Date', pats: [/ready\s*date/, /rdy\s*date/, /del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /\bdelivery\b/] },
-          { label: 'Order Qty', pats: [/order\s*qty/, /ord\.?\s*qty/, /order\s*quantity/] },
-          { label: 'Delivered Qty', pats: [/del\.?\s*qty/, /delivery\s*qty/, /del\.?\s*yds/, /delivery\s*yds/, /^(?!.*(date|bal)).*(deliv|shipped)/] },
-          { label: 'Stock', pats: [/^stock$/, /greige\s*stock/, /fin.*stock/, /in\s*stock/, /avail.*stock/, /^(?!.*(date|rate|price|cost|val)).*stock/] },
+          { label: 'Customer', pats: [/customer/i, /buyer/i, /client/i, /party/i] },
+          { label: 'Construction (Fin / Greige)', pats: [/finish\s*const/i, /fin\.?\s*const/i, /f\.?\s*const/i, /^(?!.*(greige|grey)).*const/i], fallbackPats: [/greige\s*const/i, /grey\s*const/i, /g\.?\s*const/i, /const/i] },
+          { label: 'Greige Width', pats: [/greige\s*width/i, /grey\s*width/i, /g\.?\s*width/i, /^gw$/i] },
+          { label: 'Finish Width', pats: [/finish\s*width/i, /fin\.?\s*width/i, /f\.?\s*width/i, /^fw$/i] },
+          { label: 'Weave', pats: [/^weave$/i, /weave\s*type/i, /weave(?!.*(bal|mill|rate|status))/i] },
+          { label: 'Composition', pats: [/comp/i, /blend/i, /content/i] },
+          { label: 'Yarn Quality', pats: [/yarn\s*qual/i, /yarn\s*type/i, /^quality$/i] },
+          { label: 'Type', pats: [/^type$/i, /fabric\s*type/i, /dye\s*type/i] },
+          { label: 'Order Receive Date', pats: [/order\s*rec/i, /rec\.?\s*date/i, /rcv\s*date/i, /po\s*date/i] },
+          { label: 'Delivery / Ready Date', pats: [/ready\s*date/i, /rdy\s*date/i, /del\.?\s*date/i, /delivery\s*date/i, /ship\s*date/i, /\betd\b/i, /^(?!.*(qty|yds|mtr|pcs|bal|ttl|total|challan)).*\bdelivery\b/i] },
+          { label: 'Order Qty', pats: [/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*yds/i, /^order$/i] },
+          { label: 'Delivered Qty', pats: [/del\.?\s*qty/i, /delivery\s*qty/i, /deliv.*qty/i, /del\.?\s*yds/i, /delivery\s*yds/i, /ttl\.?\s*del/i, /total\s*del/i, /^(?!.*(date|bal|status|time)).*(deliv|despatch|dispatch|issue|shipped|^delivery$)/i] },
+          { label: 'Stock', pats: [/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /^(?!.*(date|rate|price|cost|val|open)).*stock/i] },
           { label: 'Weaving Balance', pats: [/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i] },
-          { label: 'Weaving Mill', pats: [/weaving\s*mill/, /via\s*mill/, /mill/, /unit/] },
-          { label: 'Present Status', pats: [/present\s*status/, /current\s*status/, /order\s*status/, /\bstatus\b/] },
+          { label: 'Weaving Mill', pats: [/weaving\s*mill/i, /via\s*mill/i, /^mill$/i, /mill\s*name/i, /mill/i, /unit/i] },
+          { label: 'Present Status', pats: [/present\s*status/i, /current\s*status/i, /order\s*status/i, /\bstatus\b/i] },
           { label: 'Account Holder', pats: [/account\s*holder/, /holder/, /merchandiser/] },
           { label: 'Remarks', pats: [/remark/, /\bnote\b/, /comment/] },
           { label: 'Certification', pats: [/cert/] },
@@ -5683,6 +5692,15 @@
         reader.readAsArrayBuffer(file);
       });
 
+      function scrollToExcelResultTarget() {
+        const cardsSec = document.getElementById('excel-cards-section');
+        const sumSec = document.getElementById('excel-const-summary');
+        const target = (cardsSec && !cardsSec.classList.contains('hidden'))
+          ? cardsSec
+          : ((sumSec && !sumSec.classList.contains('hidden')) ? sumSec : document.getElementById('excel-results-card'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
       function updateExcelSuggestions() {
         const sugBox = document.getElementById('excel-suggestions');
         const q = (document.getElementById('excel-search-input').value || '').trim().toLowerCase();
@@ -5692,31 +5710,45 @@
         }
         const tokens = q.split(/[\s,]+/).filter(Boolean);
         const sheetFilter = document.getElementById('excel-sheet-filter').value;
-        const found = [];
+        const exactFound = [];
+        const nearFound = [];
+        const seenSug = new Set();
         excelData.sheets.forEach(sh => {
           if (sheetFilter !== '__ALL__' && sh.name !== sheetFilter) return;
           sh.rows.forEach(rowObj => {
-            if (found.length >= 12) return;
+            if (exactFound.length >= 25 && nearFound.length >= 15) return;
             const rowText = Object.values(rowObj).join(' ').toLowerCase();
-            if (tokens.every(t => rowText.includes(t))) found.push({ sheet: sh.name, data: rowObj });
+            const isExact = tokens.every(t => rowText.includes(t));
+            const isNear = !isExact && tokens.some(t => t.length >= 2 && rowText.includes(t));
+            if (!isExact && !isNear) return;
+            const f = extractGdFields(rowObj, sh.headers);
+            const dedupeKey = `${f.gd || ''}|${f.customer || ''}|${f.mill || ''}|${f.colorDesign || ''}|${f.finishConst || f.greigeConst || ''}`;
+            if (seenSug.has(dedupeKey)) return;
+            seenSug.add(dedupeKey);
+            const item = { sheet: sh.name, headers: sh.headers, data: rowObj, f };
+            if (isExact) exactFound.push(item);
+            else nearFound.push(item);
           });
         });
-        const combined = found.slice(0, 10);
+        const combined = [...exactFound, ...nearFound].slice(0, 12);
         if (!combined.length) {
           sugBox.classList.add('hidden');
           return;
         }
-        sugBox.innerHTML = combined.map((m, idx) => {
-          const f = extractGdFields(m.data);
-          const keyVal = f.gd || f.finishConst || f.customer || Object.values(m.data)[0] || '';
+        sugBox.innerHTML = combined.map(m => {
+          const f = m.f;
+          const constStr = f.finishConst || f.greigeConst || '';
+          const keyVal = f.gd || f.customer || constStr || Object.values(m.data)[0] || '';
           return `
-            <button type="button" data-pick-sug="${String(keyVal).replace(/"/g, '&quot;')}" class="w-full text-left px-3 py-2 hover:bg-teal-50 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <span class="font-bold text-slate-900">${f.gd ? 'GD ' + f.gd : (f.finishConst || keyVal)}</span>
-                ${f.finishConst && f.gd ? `<span class="text-teal-700 ml-1.5 font-semibold">${f.finishConst}</span>` : ''}
-                ${f.customer ? `<span class="text-slate-500 ml-1.5">• ${f.customer}</span>` : ''}
+            <button type="button" data-pick-sug="${esc(String(keyVal))}" class="w-full text-left px-3 py-2 hover:bg-teal-50 flex items-center justify-between gap-2">
+              <div class="min-w-0 truncate">
+                <span class="font-bold text-slate-900">${f.gd ? 'GD ' + esc(f.gd) : esc(constStr || keyVal)}</span>
+                ${f.mill ? `<span class="text-emerald-700 ml-1.5 font-semibold">[${esc(f.mill)}]</span>` : ''}
+                ${f.colorDesign ? `<span class="text-indigo-600 ml-1.5 font-semibold">${esc(f.colorDesign)}</span>` : ''}
+                ${constStr && f.gd ? `<span class="text-teal-700 ml-1.5 font-semibold">${esc(constStr)}</span>` : ''}
+                ${f.customer ? `<span class="text-slate-500 ml-1.5">• ${esc(f.customer)}</span>` : ''}
               </div>
-              <span class="text-[11px] font-bold text-teal-700 shrink-0">${f.stock ? 'Stock: ' + f.stock : m.sheet}</span>
+              <span class="text-[11px] font-bold text-teal-700 shrink-0">${f.stock ? 'Stock: ' + esc(f.stock) : esc(m.sheet)}</span>
             </button>
           `;
         }).join('');
@@ -5743,6 +5775,7 @@
         document.getElementById('excel-search-input').value = btn.dataset.pickSug;
         document.getElementById('excel-suggestions').classList.add('hidden');
         filterAndRenderExcelRows();
+        scrollToExcelResultTarget();
       });
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#excel-search-input') && !e.target.closest('#excel-suggestions')) {
@@ -5811,6 +5844,7 @@
         if (!gdKey || gdKey.startsWith('__ROW_')) return;
         document.getElementById('excel-search-input').value = gdKey;
         filterAndRenderExcelRows();
+        scrollToExcelResultTarget();
       });
       function drawTexelatorPdfSignature(doc, rx, sy) {
         doc.setFontSize(10.5);
