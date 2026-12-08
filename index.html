@@ -4808,8 +4808,10 @@
         };
         return {
           gd: pick([/rpl.?gd.*(no|num|#)?$/i, /^gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\bgd\b/i, /order.?no/i]),
-          customer: pick([/customer/, /buyer/, /client/, /party/, /account\s*name/, /holder/, /account/]),
-          finishConst: pick([/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /const/, /^(?!.*yarn).*quality/, /fabric\s*spec/]),
+          customer: pick([/customer/, /buyer/, /client/, /party/, /account\s*name/, /account(?!\s*holder)/]),
+          accountHolder: pick([/account\s*holder/, /holder/, /merchandiser/]),
+          finishConst: pick([/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /^(?!.*(greige|grey)).*const/, /^(?!.*yarn).*quality/, /fabric\s*spec/]),
+          greigeConst: pick([/greige\s*const/, /grey\s*const/, /g\.?\s*const/]),
           greigeWidth: pick([/greige\s*width/, /grey\s*width/, /g\.?\s*width/, /^gw$/]),
           finishWidth: pick([/finish\s*width/, /fin\.?\s*width/, /f\.?\s*width/, /^fw$/]),
           weave: pick([/^weave$/, /weave\s*type/, /weave(?!.*bal)/, /structure/]),
@@ -4817,6 +4819,7 @@
           yarnQuality: pick([/yarn\s*qual/, /yarn\s*type/, /spun/, /combed/, /carded/, /^(?!.*fabric).*quality/]),
           type: pick([/^type$/, /fabric\s*type/, /dye\s*type/, /process/, /category/]),
           orderRecDate: pick([/order\s*rec/, /rec\.?\s*date/, /rcv\s*date/, /po\s*date/, /order\s*date/]),
+          readyDate: pick([/ready\s*date/, /rdy\s*date/, /del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /target\s*date/]),
           deliveryDate: pick([/del\.?\s*date/, /delivery\s*date/, /ship\s*date/, /etd/, /target\s*date/]),
           approvalDate: pick([/orig.*app/, /approval\s*date/, /app\.?\s*date/, /swatch\s*app/]),
           colorDesign: pick([/colou?r.*design/, /colou?r/, /design/, /shade/, /yd\s*pattern/]),
@@ -4844,7 +4847,7 @@
 
       function renderGdGroupCardHtml(group, gIdx, isSimilar) {
         const primary = extractGdFields(group.items[0].data);
-        const title = group.gdKey && !group.gdKey.startsWith('__ROW_') ? `GD #${group.gdKey}` : (primary.finishConst || 'Record');
+        const title = group.gdKey && !group.gdKey.startsWith('__ROW_') ? `GD #${group.gdKey}` : (primary.finishConst || primary.greigeConst || 'Record');
         let totOrd = 0, totDel = 0, totStock = 0, totBal = 0, totLoom = 0, totProd = 0;
         const millsSet = new Set();
         group.items.forEach(item => {
@@ -4867,7 +4870,7 @@
                 ${primary.customer ? `<span class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-bold">${primary.customer}</span>` : ''}
               </div>
               <div class="flex items-center gap-2">
-                ${primary.status ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">${primary.status}</span>` : ''}
+                ${primary.accountHolder ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 text-[10px] font-bold">${primary.accountHolder}</span>` : ''}
                 <button data-ex-row-ref="${group.items[0].flatIdx}" class="text-[11px] text-sky-300 hover:underline font-semibold">All Columns</button>
               </div>
             </div>
@@ -4875,13 +4878,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 text-xs">
               <!-- Left Column: Fabric Specs -->
               <div class="p-3.5 space-y-1.5 bg-slate-50/50">
-                <div class="flex justify-between gap-2"><span class="text-slate-500">Finish Construction</span><strong class="text-slate-900 text-right">${primary.finishConst ?? '—'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">${primary.finishConst ? 'Finish Construction' : (primary.greigeConst ? 'Greige Construction' : 'Construction')}</span><strong class="text-slate-900 text-right">${primary.finishConst || primary.greigeConst || '—'}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Greige Width</span><strong class="text-slate-800">${primary.greigeWidth ?? '—'}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Finish Width</span><strong class="text-slate-800">${primary.finishWidth ?? '—'}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Weave</span><strong class="text-slate-800">${primary.weave ?? '—'}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Composition</span><strong class="text-slate-800">${primary.composition ?? '—'}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Yarn Type / Quality</span><strong class="text-slate-800">${primary.yarnQuality ?? primary.type ?? '—'}</strong></div>
-                <div class="flex justify-between gap-2"><span class="text-slate-500">Rec. / Ready Date</span><strong class="text-slate-800">${primary.orderRecDate ?? primary.deliveryDate ?? '—'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Receive Date</span><strong class="text-slate-800">${primary.orderRecDate ?? '—'}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Ready Date</span><strong class="text-slate-800">${primary.readyDate ?? primary.deliveryDate ?? '—'}</strong></div>
               </div>
 
               <!-- Right Column: Quantities & Mill Status -->
@@ -5005,7 +5009,7 @@
             const gdLoom = fieldsList.reduce((s, f) => s + toNum(f.currentLoom), 0);
             const gdProd = fieldsList.reduce((s, f) => s + toNum(f.currentProd), 0);
             const mills = g.items.map((it, idx) => fieldsList[idx].mill || it.sheet).filter((v, i, a) => a.indexOf(v) === i).join(', ');
-            return { g, gd: g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey, customer: firstNonEmpty('customer') || '—', construction: firstNonEmpty('finishConst') || '—', mills, gdStock, gdBal, status: firstNonEmpty('status') || '—', gdLoom, gdProd };
+            return { g, gd: g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey, customer: firstNonEmpty('customer') || '—', construction: firstNonEmpty('finishConst') || firstNonEmpty('greigeConst') || '—', mills, gdStock, gdBal, status: firstNonEmpty('status') || '—', gdLoom, gdProd };
           });
 
           const uniq = (arr) => Array.from(new Set(arr)).filter(x => x && x !== '—').sort();
@@ -5134,7 +5138,7 @@
         const UNIFIED_COLS = [
           { label: 'GD Number', pats: [/rpl.?gd.*(no|num|#)?$/i, /^gd\s*(no|num|#)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\bgd\b/i] },
           { label: 'Customer', pats: [/customer/, /buyer/, /client/, /party/] },
-          { label: 'Finish Construction', pats: [/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /^const/] },
+          { label: 'Construction (Fin / Greige)', pats: [/finish\s*const/, /fin\.?\s*const/, /f\.?\s*const/, /^const/], fallbackPats: [/greige\s*const/, /grey\s*const/, /g\.?\s*const/] },
           { label: 'Greige Width', pats: [/greige\s*width/, /grey\s*width/, /g\.?\s*width/, /^gw$/] },
           { label: 'Finish Width', pats: [/finish\s*width/, /fin\.?\s*width/, /f\.?\s*width/, /^fw$/] },
           { label: 'Weave', pats: [/weave/] },
@@ -5162,9 +5166,10 @@
         const usedHeaders = new Set();
         const activeCols = UNIFIED_COLS.map(col => {
           const matchedHeader = headers.find(h => !usedHeaders.has(h) && col.pats.some(p => p.test(h.toLowerCase())));
-          if (matchedHeader) {
-            usedHeaders.add(matchedHeader);
-            return { label: col.label, key: matchedHeader };
+          const fallbackHeader = col.fallbackPats ? headers.find(h => col.fallbackPats.some(p => p.test(h.toLowerCase()))) : null;
+          if (matchedHeader || fallbackHeader) {
+            if (matchedHeader) usedHeaders.add(matchedHeader);
+            return { label: col.label, key: matchedHeader || fallbackHeader, fallbackKey: fallbackHeader };
           }
           return null;
         }).filter(Boolean);
@@ -5186,7 +5191,7 @@
               ${displayMatches.map((m, idx) => `
                 <tr data-ex-row="${idx}" class="hover:bg-teal-50/70 cursor-pointer transition">
                   <td class="py-2 px-2.5 text-slate-400 font-semibold">${idx + 1}</td>
-                  ${finalCols.map(c => `<td class="py-2 px-2.5 whitespace-nowrap text-slate-700">${m.data[c.key] !== undefined && m.data[c.key] !== '' ? m.data[c.key] : '—'}</td>`).join('')}
+                  ${finalCols.map(c => { const v = (m.data[c.key] !== undefined && String(m.data[c.key]).trim() !== '') ? m.data[c.key] : (c.fallbackKey ? m.data[c.fallbackKey] : ''); return `<td class="py-2 px-2.5 whitespace-nowrap text-slate-700">${v !== undefined && String(v).trim() !== '' ? v : '—'}</td>`; }).join('')}
                 </tr>
               `).join('')}
             </tbody>
