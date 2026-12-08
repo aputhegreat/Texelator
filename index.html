@@ -613,18 +613,11 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-3">
-              <label for="c-warp" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Warp Count (Ne)</label>
-              <input id="c-warp" type="number" step="0.1" value="" placeholder="Enter warp count" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            </div>
+            <!-- Dynamic Warp Rows (+ button inline next to Warp Count) -->
+            <div id="warp-rows-container" class="space-y-2"></div>
 
-            <!-- Dynamic Weft Rows -->
+            <!-- Dynamic Weft Rows (+ button inline next to Weft Count) -->
             <div id="weft-rows-container" class="space-y-2"></div>
-            <div class="flex justify-end">
-              <button type="button" id="btn-add-weft" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1 transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Weft
-              </button>
-            </div>
 
             <div class="flex items-center justify-between gap-3">
               <label for="c-epi" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Greige EPI</label>
@@ -675,10 +668,7 @@
               </select>
             </div>
 
-            <div class="flex items-center justify-between gap-3">
-              <label for="c-warp-price" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Warp Yarn Price / kg</label>
-              <input id="c-warp-price" type="number" step="0.01" value="" placeholder="Enter price" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
+            <div id="costing-warp-prices-container" class="space-y-2.5"></div>
 
             <div id="costing-weft-prices-container" class="space-y-2.5"></div>
 
@@ -700,8 +690,9 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
               <span class="text-[11px] text-slate-400 font-medium">Warp Consumption</span>
-              <p id="res-warp-total" class="text-xl sm:text-2xl font-extrabold text-teal-400 mt-1">116.15 kg</p>
-              <p id="res-warp-per" class="text-xs text-slate-300 mt-1">0.1162 kg / yd</p>
+              <p id="res-warp-total" class="text-xl sm:text-2xl font-extrabold text-teal-400 mt-1">0.00 kg</p>
+              <p id="res-warp-split" class="hidden text-[11px] font-semibold text-teal-200 mt-1 leading-snug"></p>
+              <p id="res-warp-per" class="text-xs text-slate-300 mt-1">0.0000 kg / yd</p>
             </div>
 
             <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
@@ -2182,6 +2173,7 @@
     let state = loadState();
     let calcUnit = 'yds';
     let spinningEditMode = false;
+    let warps = [{ count: '', ratio: '1', price: '' }];
     let wefts = [{ count: '', ratio: '1', price: '' }];
     let chartDivision = null;
     let chartMills = null;
@@ -2898,6 +2890,46 @@
 
     // ==================== DYNAMIC WEFT & CALCULATOR ====================
     function renderWeftInputs() {
+      const multiWarp = warps.length > 1;
+      const wpContainer = document.getElementById('warp-rows-container');
+      let wpHtml = warps.map((w, idx) => `
+        <div class="flex items-center justify-between gap-3">
+          <label for="c-warp-${idx}" class="text-xs font-semibold text-slate-700 w-40 shrink-0">
+            ${multiWarp ? `Warp ${idx + 1} Count (Ne)` : 'Warp Count (Ne)'}
+          </label>
+          <div class="flex items-center gap-1.5 w-full">
+            <input id="c-warp-${idx}" data-warp-idx="${idx}" data-warp-field="count" type="number" step="0.1" value="${w.count}" placeholder="Enter warp ${multiWarp ? idx + 1 : 'count'}" class="calc-in warp-dyn-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            ${idx === 0
+              ? `<button type="button" id="btn-add-warp" title="Add Warp (+)" class="p-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 rounded-lg shrink-0 transition"><i data-lucide="plus" class="w-4 h-4"></i></button>`
+              : `<button type="button" data-rem-warp="${idx}" title="Remove Warp ${idx + 1}" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>`}
+          </div>
+        </div>
+      `).join('');
+      if (multiWarp) {
+        wpHtml += `
+          <div class="flex items-center justify-between gap-3 pt-0.5">
+            <label class="text-xs font-semibold text-teal-700 w-40 shrink-0">Warp Ratio (${warps.map((_, i) => 'W' + (i + 1)).join(' : ')})</label>
+            <div class="flex items-center gap-1.5 w-full">
+              ${warps.map((w, idx) => `
+                ${idx > 0 ? '<span class="text-xs font-bold text-teal-400">:</span>' : ''}
+                <input id="c-warp-ratio-${idx}" data-warp-idx="${idx}" data-warp-field="ratio" type="number" step="1" min="1" value="${w.ratio}" placeholder="W${idx + 1}" class="calc-in warp-dyn-in w-full px-2 py-1.5 rounded-xl border border-teal-200 bg-teal-50/60 text-sm font-bold text-center focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      wpContainer.innerHTML = wpHtml;
+
+      const cpWarpContainer = document.getElementById('costing-warp-prices-container');
+      cpWarpContainer.innerHTML = warps.map((w, idx) => `
+        <div class="flex items-center justify-between gap-3">
+          <label for="c-warp-price-${idx}" class="text-xs font-semibold ${idx > 0 ? 'text-teal-700' : 'text-slate-700'} w-40 shrink-0">
+            ${multiWarp ? `Warp ${idx + 1} Price / kg` : 'Warp Yarn Price / kg'}
+          </label>
+          <input id="c-warp-price-${idx}" data-warp-idx="${idx}" data-warp-field="price" type="number" step="0.01" value="${w.price}" placeholder="Enter price" class="calc-in warp-dyn-in w-full px-3 py-1.5 rounded-xl border ${idx > 0 ? 'border-teal-200 bg-teal-50/40' : 'border-slate-200 bg-slate-50'} text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      `).join('');
+
       const multi = wefts.length > 1;
       const wContainer = document.getElementById('weft-rows-container');
       let rowsHtml = wefts.map((w, idx) => `
@@ -2907,14 +2939,16 @@
           </label>
           <div class="flex items-center gap-1.5 w-full">
             <input id="c-weft-${idx}" data-weft-idx="${idx}" data-weft-field="count" type="number" step="0.1" value="${w.count}" placeholder="Enter weft ${multi ? idx + 1 : 'count'}" class="calc-in weft-dyn-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            ${idx > 0 ? `<button type="button" data-rem-weft="${idx}" title="Remove Weft ${idx + 1}" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+            ${idx === 0
+              ? `<button type="button" id="btn-add-weft" title="Add Weft (+)" class="p-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg shrink-0 transition"><i data-lucide="plus" class="w-4 h-4"></i></button>`
+              : `<button type="button" data-rem-weft="${idx}" title="Remove Weft ${idx + 1}" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>`}
           </div>
         </div>
       `).join('');
 
       if (multi) {
         rowsHtml += `
-          <div class="flex items-center justify-between gap-3 pt-1">
+          <div class="flex items-center justify-between gap-3 pt-0.5">
             <label class="text-xs font-semibold text-indigo-700 w-40 shrink-0">Weft Ratio (${wefts.map((_, i) => 'W' + (i + 1)).join(' : ')})</label>
             <div class="flex items-center gap-1.5 w-full">
               ${wefts.map((w, idx) => `
@@ -2952,7 +2986,9 @@
     }
 
     function runCalculator() {
-      const warp = Number(document.getElementById('c-warp').value) || 0;
+      const warpCounts = warps.map(w => Number(w.count) || 0);
+      const warpRatios = warps.map(w => Math.max(0, Number(w.ratio) || 0));
+      const warpPrices = warps.map(w => Number(w.price) || 0);
       const epi = Number(document.getElementById('c-epi').value) || 0;
       const ppi = Number(document.getElementById('c-ppi').value) || 0;
       const width = Number(document.getElementById('c-width').value) || 0;
@@ -2962,15 +2998,15 @@
 
       const curr = document.getElementById('c-currency').value;
       const sym = curr === 'USD' ? '$' : '৳';
-      const warpPrice = Number(document.getElementById('c-warp-price').value) || 0;
       const pickRate = Number(document.getElementById('c-pick-rate').value) || 0;
       const gdCost = Number(document.getElementById('c-gd-cost').value) || 0;
 
       const weftCounts = wefts.map(w => Number(w.count) || 0);
       const weftRatios = wefts.map(w => Math.max(0, Number(w.ratio) || 0));
       const weftPrices = wefts.map(w => Number(w.price) || 0);
+      const allWarpsValid = warpCounts.length > 0 && warpCounts.every(c => c > 0);
       const allWeftsValid = weftCounts.length > 0 && weftCounts.every(c => c > 0);
-      const isReady = warp > 0 && allWeftsValid && epi > 0 && ppi > 0 && width > 0;
+      const isReady = allWarpsValid && allWeftsValid && epi > 0 && ppi > 0 && width > 0;
 
       const fc = state.formulaConfig || DEFAULT_DATA.formulaConfig;
       const fWarpEnds = Number(fc.warpEnds) || 0;
@@ -2982,13 +3018,31 @@
       const fGsmConst = Number(fc.gsmConst) || 25.537;
       const fFinishMult = Number(fc.finishMult) || 1.07;
 
-      // Exact TEXELATOR-APUV3 formulas (with customizable constants)
+      // Exact TEXELATOR-APUV3 formulas (with multi-warp & multi-weft support)
       const totalEnds = isReady ? (epi * width) : 0;
       const rs = isReady ? (epi > fRsEpiOff ? ((epi * width) / (epi - fRsEpiOff)) + fRsExtra : (width + fRsExtra)) : 0;
       const reedCount = (rs * 2) / 3;
 
       const divConst = calcUnit === 'mtr' ? fMtrDiv : fYdsDiv;
-      const warpPerUnit = isReady ? ((totalEnds + fWarpEnds) / divConst / warp * (1 + warpPct) / fLbsKg) : 0;
+
+      const totalWarpRatio = warpRatios.reduce((a, b) => a + b, 0);
+      let warpPerUnit = 0;
+      let warpEachPerUnit = warpCounts.map(() => 0);
+      let warpYarnCostPerUnit = 0;
+      let epiOverWarpSum = 0;
+      let weightedWarpCount = 0;
+
+      if (isReady) {
+        warpCounts.forEach((wc, idx) => {
+          const share = totalWarpRatio > 0 ? (warpRatios[idx] / totalWarpRatio) : (1 / warpCounts.length);
+          const wCons = ((totalEnds + fWarpEnds) / divConst / wc * (1 + warpPct) / fLbsKg) * share;
+          warpEachPerUnit[idx] = wCons;
+          warpPerUnit += wCons;
+          warpYarnCostPerUnit += wCons * (warpPrices[idx] || 0);
+          epiOverWarpSum += (epi * share) / wc;
+          weightedWarpCount += wc * share;
+        });
+      }
 
       const totalRatio = weftRatios.reduce((a, b) => a + b, 0);
       let weftPerUnit = 0;
@@ -3019,16 +3073,16 @@
       const weftPerYd = calcUnit === 'yds' ? weftPerUnit : (weftPerUnit / 1.09361);
       const totalPerMtr = totalPerYd * 1.09361;
 
-      const greigeGsm = isReady ? (fGsmConst * (((epi / warp) * (1 + warpPct / 100)) + (ppiOverWeftSum * (1 + weftPct / 100)))) : 0;
+      const greigeGsm = isReady ? (fGsmConst * ((epiOverWarpSum * (1 + warpPct / 100)) + (ppiOverWeftSum * (1 + weftPct / 100)))) : 0;
       const finishGsm = greigeGsm * fFinishMult;
 
       const ydsPerKg = totalPerYd > 0 ? (1 / totalPerYd) : 0;
-      const cw = isReady ? (epi / Math.sqrt(warp)) : 0;
-      const cf = isReady && weightedWeftCount > 0 ? (ppi / Math.sqrt(weightedWeftCount)) : 0;
+      const cw = (isReady && weightedWarpCount > 0) ? (epi / Math.sqrt(weightedWarpCount)) : 0;
+      const cf = (isReady && weightedWeftCount > 0) ? (ppi / Math.sqrt(weightedWeftCount)) : 0;
       const coverFactor = isReady ? (cw + cf - ((cw * cf) / 28)) : 0;
 
       // Costing
-      const yarnCostPerUnit = (warpPerUnit * warpPrice) + weftYarnCostPerUnit;
+      const yarnCostPerUnit = warpYarnCostPerUnit + weftYarnCostPerUnit;
       const weaveCostPerUnit = pickRate * ppi;
       const greigeCostPerUnit = yarnCostPerUnit + weaveCostPerUnit;
 
@@ -3039,7 +3093,16 @@
       document.getElementById('res-cost-badge').textContent = `${curr} / ${uLbl}`;
 
       document.getElementById('res-warp-total').textContent = `${fmt(warpTotal, 2)} kg`;
-      document.getElementById('res-warp-per').textContent = `${fmt(warpPerUnit, 4)} kg / ${uLbl}`;
+      const warpSplitEl = document.getElementById('res-warp-split');
+      if (warps.length > 1) {
+        warpSplitEl.classList.remove('hidden');
+        warpSplitEl.textContent = warpEachPerUnit.map((v, i) => `W${i + 1}: ${fmt(v * qty, 2)}`).join(' + ') + ' kg';
+      } else {
+        warpSplitEl.classList.add('hidden');
+      }
+      document.getElementById('res-warp-per').textContent = warps.length > 1
+        ? warpEachPerUnit.map(v => fmt(v, 4)).join(' + ') + ` kg / ${uLbl}`
+        : `${fmt(warpPerUnit, 4)} kg / ${uLbl}`;
       document.getElementById('res-weft-total').textContent = `${fmt(weftTotal, 2)} kg`;
       const splitEl = document.getElementById('res-weft-split');
       if (wefts.length > 1) {
@@ -3085,8 +3148,12 @@
 
       return {
         valid: isReady,
-        label: `${warp}x${weftCounts.join('+')} / ${epi}x${ppi} (${width}")`,
+        label: `${warpCounts.join('+')}x${weftCounts.join('+')} / ${epi}x${ppi} (${width}")`,
         qty: `${fmt(qty)} ${uLbl}`,
+        qtyNum: qty,
+        uLbl,
+        warpEachPerUnit,
+        weftEachPerUnit,
         warpCons: `${fmt(warpTotal, 2)} kg`,
         weftCons: `${fmt(weftTotal, 2)} kg`,
         yarnCost: `${sym} ${fmt(yarnCostPerUnit * qty, 2)}`,
@@ -3211,19 +3278,27 @@
         doc.text(title, 52, 51);
         doc.setFont(undefined, 'normal');
 
-        const warpVal = document.getElementById('c-warp').value;
-        const weftStr = wefts.map((w, i) => wefts.length > 1 ? `W${i+1}: ${w.count} (R:${w.ratio})` : w.count).join(', ');
+        const warpCountsStr = warps.map(w => w.count || '0').join(' + ');
+        const warpRatioStr = warps.map(w => w.ratio || '1').join(':');
+        const weftCountsStr = wefts.map(w => w.count || '0').join(' + ');
+        const weftRatioStr = wefts.map(w => w.ratio || '1').join(':');
         const epiVal = document.getElementById('c-epi').value;
         const ppiVal = document.getElementById('c-ppi').value;
         const widthVal = document.getElementById('c-width').value;
         const warpPctVal = document.getElementById('c-warp-pct').value || '13';
         const weftPctVal = document.getElementById('c-weft-pct').value || '2';
+        const ratioParts = [];
+        if (warps.length > 1) ratioParts.push(`Warp Ratio = ${warpRatioStr}`);
+        if (wefts.length > 1) ratioParts.push(`Weft Ratio = ${weftRatioStr}`);
+        const constDisplay = ratioParts.length
+          ? `${warpCountsStr} x ${weftCountsStr} / ${epiVal} x ${ppiVal} (${ratioParts.join(', ')})`
+          : `${warpCountsStr} x ${weftCountsStr} / ${epiVal} x ${ppiVal}`;
 
         doc.autoTable({
           startY: 78,
           head: [['Fabric Construction', 'Details']],
           body: [
-            ['Construction', `${warpVal} x ${weftStr} / ${epiVal} x ${ppiVal}`],
+            ['Construction', constDisplay],
             ['Width (Inch)', `${widthVal}"`],
             ['Quantity', summary.qty],
             ['Warp / Weft Allowance', `${warpPctVal}% / ${weftPctVal}%`]
@@ -3234,14 +3309,51 @@
           columnStyles: { 0: { fontStyle: 'bold', cellWidth: 220 } }
         });
 
+        const yarnRows = [];
+        if (warps.length > 1) {
+          warps.forEach((w, idx) => {
+            const perU = (summary.warpEachPerUnit && summary.warpEachPerUnit[idx]) || 0;
+            const totU = perU * (summary.qtyNum || 1);
+            yarnRows.push([
+              `Warp ${idx + 1} Consumption (${w.count || '0'})`,
+              `${fmt(perU, 4)} kg / ${summary.uLbl}`,
+              `${fmt(totU, 2)} kg`
+            ]);
+          });
+        } else {
+          yarnRows.push([
+            `Warp Consumption (${warps[0]?.count || '0'})`,
+            document.getElementById('res-warp-per').textContent,
+            document.getElementById('res-warp-total').textContent
+          ]);
+        }
+        if (wefts.length > 1) {
+          wefts.forEach((w, idx) => {
+            const perU = (summary.weftEachPerUnit && summary.weftEachPerUnit[idx]) || 0;
+            const totU = perU * (summary.qtyNum || 1);
+            yarnRows.push([
+              `Weft ${idx + 1} Consumption (${w.count || '0'})`,
+              `${fmt(perU, 4)} kg / ${summary.uLbl}`,
+              `${fmt(totU, 2)} kg`
+            ]);
+          });
+        } else {
+          yarnRows.push([
+            `Weft Consumption (${wefts[0]?.count || '0'})`,
+            document.getElementById('res-weft-per').textContent,
+            document.getElementById('res-weft-total').textContent
+          ]);
+        }
+        yarnRows.push([
+          { content: 'Total Yarn Requirement', styles: { fillColor: [204, 251, 241], textColor: [19, 78, 74], fontStyle: 'bold' } },
+          { content: document.getElementById('res-total-per').textContent, styles: { fillColor: [204, 251, 241], textColor: [19, 78, 74], fontStyle: 'bold' } },
+          { content: document.getElementById('res-total-cons').textContent, styles: { fillColor: [204, 251, 241], textColor: [19, 78, 74], fontStyle: 'bold' } }
+        ]);
+
         doc.autoTable({
           startY: doc.lastAutoTable.finalY + 14,
           head: [['Yarn Consumption Summary', 'Per Unit', 'Total Required']],
-          body: [
-            ['Warp Consumption', document.getElementById('res-warp-per').textContent, document.getElementById('res-warp-total').textContent],
-            ['Weft Consumption', document.getElementById('res-weft-per').textContent, document.getElementById('res-weft-total').textContent],
-            ['Total Yarn Requirement', document.getElementById('res-total-per').textContent, document.getElementById('res-total-cons').textContent]
-          ],
+          body: yarnRows,
           theme: 'grid',
           styles: { halign: 'center', valign: 'middle', fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
           headStyles: { halign: 'center', valign: 'middle', fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', lineColor: [203, 213, 225], lineWidth: 0.7 },
@@ -3255,7 +3367,10 @@
             body: [
               ['Yarn Cost', document.getElementById('res-yarn-cost-per').textContent],
               ['Weaving Charge', document.getElementById('res-weave-cost-per').textContent],
-              ['Total Greige Fabric Cost', document.getElementById('res-greige-cost-per').textContent]
+              [
+                { content: 'Total Greige Fabric Cost', styles: { fillColor: [209, 250, 229], textColor: [6, 78, 59], fontStyle: 'bold' } },
+                { content: document.getElementById('res-greige-cost-per').textContent, styles: { fillColor: [209, 250, 229], textColor: [6, 78, 59], fontStyle: 'bold' } }
+              ]
             ],
             theme: 'grid',
             styles: { halign: 'center', valign: 'middle', fontSize: 9.5, cellPadding: 5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
@@ -3435,7 +3550,27 @@
 
       // Delegated input & click handling inside Calculator
       const calcTab = document.getElementById('tab-calculator');
+      function addNewWarp() {
+        warps.push({ count: '', ratio: '1', price: '' });
+        renderWeftInputs();
+        runCalculator();
+        const lastInput = document.getElementById(`c-warp-${warps.length - 1}`);
+        if (lastInput) lastInput.focus();
+      }
+      function addNewWeft() {
+        wefts.push({ count: '', ratio: '1', price: '' });
+        renderWeftInputs();
+        runCalculator();
+        const lastInput = document.getElementById(`c-weft-${wefts.length - 1}`);
+        if (lastInput) lastInput.focus();
+      }
+
       calcTab.addEventListener('input', (e) => {
+        if (e.target.classList.contains('warp-dyn-in')) {
+          const idx = Number(e.target.dataset.warpIdx);
+          const field = e.target.dataset.warpField;
+          if (warps[idx]) warps[idx][field] = e.target.value;
+        }
         if (e.target.classList.contains('weft-dyn-in')) {
           const idx = Number(e.target.dataset.weftIdx);
           const field = e.target.dataset.weftField;
@@ -3445,6 +3580,16 @@
       });
 
       calcTab.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-add-warp')) { addNewWarp(); return; }
+        if (e.target.closest('#btn-add-weft')) { addNewWeft(); return; }
+        const remWarpBtn = e.target.closest('[data-rem-warp]');
+        if (remWarpBtn) {
+          const idx = Number(remWarpBtn.dataset.remWarp);
+          warps.splice(idx, 1);
+          renderWeftInputs();
+          runCalculator();
+          return;
+        }
         const remBtn = e.target.closest('[data-rem-weft]');
         if (remBtn) {
           const idx = Number(remBtn.dataset.remWeft);
@@ -3454,16 +3599,20 @@
         }
       });
 
-      document.getElementById('btn-add-weft').addEventListener('click', () => {
-        wefts.push({ count: '', ratio: '1', price: '' });
-        renderWeftInputs();
-        runCalculator();
-        const lastInput = document.getElementById(`c-weft-${wefts.length - 1}`);
-        if (lastInput) lastInput.focus();
-      });
-
-      // Enter key moves focus to the next calculator input field
+      // '+' key inside Warp/Weft count adds next Warp/Weft; Enter key moves focus to next input
       calcTab.addEventListener('keydown', (e) => {
+        if (e.key === '+' && e.target.tagName === 'INPUT') {
+          if (e.target.classList.contains('warp-dyn-in') && e.target.dataset.warpField === 'count') {
+            e.preventDefault();
+            addNewWarp();
+            return;
+          }
+          if (e.target.classList.contains('weft-dyn-in') && e.target.dataset.weftField === 'count') {
+            e.preventDefault();
+            addNewWeft();
+            return;
+          }
+        }
         if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
           e.preventDefault();
           const inputs = Array.from(calcTab.querySelectorAll('input.calc-in')).filter(el => el.offsetParent !== null);
