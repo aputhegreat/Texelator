@@ -4976,14 +4976,17 @@
       }
       loadExcelCache();
 
-      function extractGdFields(rowObj) {
-        const entries = Object.entries(rowObj);
+      function extractGdFields(rowObj, sheetHeaders) {
+        const entries = Object.entries(rowObj || {});
+        const hdrList = Array.isArray(sheetHeaders) && sheetHeaders.length ? sheetHeaders : entries.map(([k]) => k);
         const pick = (patterns) => {
           for (const pat of patterns) {
-            const matchedCols = entries.filter(([k]) => pat.test(k.toLowerCase().trim()));
-            if (matchedCols.length > 0) {
-              const nonEmpty = matchedCols.find(([, v]) => String(v ?? '').trim() !== '');
-              return nonEmpty ? nonEmpty[1] : null;
+            const matchedHdrs = hdrList.filter(h => pat.test(String(h || '').toLowerCase().trim()));
+            if (matchedHdrs.length > 0) {
+              for (const h of matchedHdrs) {
+                if (rowObj[h] !== undefined && String(rowObj[h] ?? '').trim() !== '') return rowObj[h];
+              }
+              return null;
             }
           }
           return null;
@@ -5008,7 +5011,7 @@
           orderQty: pick([/order\s*qty/, /ord\.?\s*qty/, /order\s*quantity/, /^order$/]),
           delQty: pick([/del\.?\s*qty/, /delivery\s*qty/, /^(?!.*(date|bal)).*(deliv|shipped)/]),
           stock: pick([/^stock$/, /greige\s*stock/, /fin.*stock/, /in\s*stock/, /avail.*stock/, /^(?!.*(date|rate|price|cost|val)).*stock/]),
-          weaveBalance: pick([/weav(e|ing)\s*bal/, /^w\.?\s*bal/, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open)).*(weav.*bal|bal.*weav)/, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open)).*\b(bal\.?\s*qty|balance)\b/]),
+          weaveBalance: pick([/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i]),
           mill: pick([/^mill$/, /mill\s*name/, /mill/, /unit/, /factory/, /project/]),
           status: pick([/^status$/, /order\s*status/, /weave\s*status/, /status/, /state/, /stage/, /remarks/]),
           currentLoom: pick([/curr.*loom/, /alloc.*loom/, /running\s*loom/, /^(?!.*(req|need|cap|total)).*loom/]),
@@ -5030,23 +5033,25 @@
       const toNum = (v) => {
         if (typeof v === 'number') return isFinite(v) ? v : 0;
         if (v === null || v === undefined) return 0;
-        const s = String(v).replace(/,/g, '').trim();
+        let s = String(v).replace(/,/g, '').trim();
         if (!s || /^[-–—]+$/.test(s)) return 0;
-        const m = s.match(/^-?\d+(\.\d+)?/);
-        if (m) return Number(m[0]) || 0;
-        const m2 = s.match(/\d+(\.\d+)?/);
-        return m2 ? (Number(m2[0]) || 0) : 0;
+        const isParenNeg = /^\(([^)]+)\)$/.test(s);
+        if (isParenNeg) s = s.slice(1, -1).trim();
+        const m = s.match(/^-?\d+(\.\d+)?/) || s.match(/\d+(\.\d+)?/);
+        if (!m) return 0;
+        const n = Number(m[0]) || 0;
+        return isParenNeg ? -Math.abs(n) : n;
       };
 
       function renderGdGroupCardHtml(group, gIdx, isSimilar) {
-        const primary = extractGdFields(group.items[0].data);
+        const primary = extractGdFields(group.items[0].data, group.items[0].headers);
         const rawGdBase = group.gdKey && !group.gdKey.startsWith('__ROW_') ? String(group.gdKey).split(' • ')[0] : '';
         const title = rawGdBase ? `GD #${rawGdBase}` : (primary.finishConst || primary.greigeConst || 'Record');
         const designBadge = group.designName || primary.colorDesign || '';
         let totOrd = 0, totDel = 0, totStock = 0, totBal = 0, totLoom = 0, totProd = 0;
         const millsSet = new Set();
         group.items.forEach(item => {
-          const r = extractGdFields(item.data);
+          const r = extractGdFields(item.data, item.headers);
           totOrd += toNum(r.orderQty);
           totDel += toNum(r.delQty);
           totStock += toNum(r.stock);
@@ -5186,7 +5191,7 @@
             const rowText = Object.values(rowObj).join(' ').toLowerCase();
             const isMatch = tokens.length === 0 || tokens.every(t => rowText.includes(t));
             if (isMatch) {
-              matches.push({ sheet: sh.name, data: rowObj, flatIdx: matches.length });
+              matches.push({ sheet: sh.name, headers: sh.headers, data: rowObj, flatIdx: matches.length });
               Object.keys(rowObj).forEach(k => allHeadersSet.add(k));
             } else if (numTokens.length >= 2) {
               const rowNums = (rowText.match(/\d+(\.\d+)?/g) || []).map(Number);
@@ -5195,7 +5200,7 @@
                 if (rowNums.some(rn => Math.abs(rn - nt) <= Math.max(2, nt * 0.08))) score++;
               });
               if (score >= Math.max(2, Math.ceil(numTokens.length * 0.6))) {
-                similar.push({ sheet: sh.name, data: rowObj, score, flatIdx: 'sim_' + similar.length });
+                similar.push({ sheet: sh.name, headers: sh.headers, data: rowObj, score, flatIdx: 'sim_' + similar.length });
               }
             }
           });
@@ -5208,7 +5213,7 @@
         const groupByGd = (list) => {
           const map = new Map();
           list.forEach((item, idx) => {
-            const f = extractGdFields(item.data);
+            const f = extractGdFields(item.data, item.headers);
             const key = f.gd ? String(f.gd).trim() : `__ROW_${idx}`;
             if (!map.has(key)) map.set(key, { gdKey: key, items: [] });
             map.get(key).items.push(item);
@@ -5225,13 +5230,13 @@
         // Construction -> GD & Stock Summary (with Icon-only Inline Column Dropdowns, Loom Run, Prod/Day, Total & Print)
         const constSumSec = document.getElementById('excel-const-summary');
         const constSumTable = document.getElementById('excel-const-summary-table');
-        window._gdColFilters = window._gdColFilters || { gd: '', customer: '', const: '', mill: '', status: '' };
+        window._gdColFilters = window._gdColFilters || { gd: [], customer: [], const: [], mill: [], status: [] };
 
         const isSpecificGdSearch = q.length > 0 && groupedMatches.length === 1 && !groupedMatches[0].gdKey.startsWith('__ROW_');
 
         if (q.length > 0 && groupedMatches.length > 0 && !isSpecificGdSearch) {
           const baseRows = groupedMatches.map(g => {
-            const fieldsList = g.items.map(it => extractGdFields(it.data));
+            const fieldsList = g.items.map(it => extractGdFields(it.data, it.headers));
             const firstNonEmpty = (key) => { const f = fieldsList.find(x => x[key] !== null && String(x[key]).trim() !== ''); return f ? f[key] : null; };
             const gdStock = fieldsList.reduce((s, f) => s + toNum(f.stock), 0);
             const gdBal = fieldsList.reduce((s, f) => s + toNum(f.weaveBalance), 0);
@@ -5243,12 +5248,13 @@
 
           const uniq = (arr) => Array.from(new Set(arr)).filter(x => x && x !== '—').sort();
           const cf = window._gdColFilters;
+          const hasAny = (arr) => Array.isArray(arr) && arr.length > 0;
           const filteredSummary = baseRows.filter(r => {
-            if (cf.gd && r.gd !== cf.gd) return false;
-            if (cf.customer && r.customer !== cf.customer) return false;
-            if (cf.const && r.construction !== cf.const) return false;
-            if (cf.mill && r.mills !== cf.mill) return false;
-            if (cf.status && r.status !== cf.status) return false;
+            if (hasAny(cf.gd) && !cf.gd.includes(r.gd)) return false;
+            if (hasAny(cf.customer) && !cf.customer.includes(r.customer)) return false;
+            if (hasAny(cf.const) && !cf.const.includes(r.construction)) return false;
+            if (hasAny(cf.mill) && !cf.mill.includes(r.mills)) return false;
+            if (hasAny(cf.status) && !cf.status.includes(r.status)) return false;
             return true;
           });
           window._lastGdSummaryRows = filteredSummary.map(r => r.g);
@@ -5276,15 +5282,21 @@
             `;
           }).join('');
 
-          const mkIconSel = (key, label, vals) => `
-            <span class="relative inline-flex items-center justify-center w-4 h-4 ml-1 rounded ${cf[key] ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'} hover:bg-teal-500 hover:text-white cursor-pointer align-middle">
-              <span class="text-[9px] leading-none pointer-events-none">&#9662;</span>
-              <select data-gd-col-filter="${key}" title="Filter ${label}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                <option value="">All ${label}</option>
-                ${vals.map(v => `<option value="${String(v).replace(/"/g, '&quot;')}" ${cf[key] === v ? 'selected' : ''}>${v}</option>`).join('')}
-              </select>
-            </span>
-          `;
+          window._gdFilterVals = {
+            gd: { label: 'GD No', vals: uniq(baseRows.map(r => r.gd)) },
+            customer: { label: 'Customer', vals: uniq(baseRows.map(r => r.customer)) },
+            const: { label: 'Construction', vals: uniq(baseRows.map(r => r.construction)) },
+            mill: { label: 'Mill(s)', vals: uniq(baseRows.map(r => r.mills)) },
+            status: { label: 'Status', vals: uniq(baseRows.map(r => r.status)) }
+          };
+          const mkIconSel = (key, label) => {
+            const cnt = Array.isArray(cf[key]) ? cf[key].length : 0;
+            return `
+              <button type="button" data-gd-col-btn="${key}" title="Filter ${label} (Multi-select)" class="inline-flex items-center justify-center min-w-[16px] h-4 px-1 ml-1 rounded ${cnt ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'} hover:bg-teal-500 hover:text-white cursor-pointer align-middle text-[9px] font-extrabold leading-none">
+                ${cnt ? cnt + '▾' : '&#9662;'}
+              </button>
+            `;
+          };
 
           constSumTable.innerHTML = `
             <table class="w-full text-left text-xs">
@@ -5326,7 +5338,7 @@
           const g = groupedMatches[0];
           const designMap = new Map();
           g.items.forEach(it => {
-            const d = extractGdFields(it.data).colorDesign;
+            const d = extractGdFields(it.data, it.headers).colorDesign;
             const dKey = d ? String(d).trim() : '__NO_DESIGN__';
             if (!designMap.has(dKey)) designMap.set(dKey, []);
             designMap.get(dKey).push(it);
@@ -5535,7 +5547,7 @@
             sheets: mergedSheets
           };
           const stockSheet = parsedSheets.find(sh => /stock/i.test(sh.name)) || parsedSheets[0];
-          window._gdColFilters = { gd: '', customer: '', const: '', mill: '', status: '' };
+          window._gdColFilters = { gd: [], customer: [], const: [], mill: [], status: [] };
           window._preferredExcelSheet = stockSheet ? stockSheet.name : '__ALL__';
           await saveExcelCache();
           if (typeof window._triggerAutoCloudPush === 'function') window._triggerAutoCloudPush();
@@ -5668,15 +5680,61 @@
         }
       });
       document.getElementById('excel-sheet-filter').addEventListener('change', filterAndRenderExcelRows);
-      document.getElementById('excel-const-summary-table').addEventListener('change', (e) => {
-        const sel = e.target.closest('[data-gd-col-filter]');
-        if (!sel) return;
-        window._gdColFilters = window._gdColFilters || {};
-        window._gdColFilters[sel.dataset.gdColFilter] = sel.value;
-        filterAndRenderExcelRows();
+      let _activeGdPopKey = null;
+      const gdPop = document.getElementById('gd-col-popover');
+      function openGdColPopover(key, anchorBtn) {
+        const meta = (window._gdFilterVals || {})[key];
+        if (!meta) return;
+        _activeGdPopKey = key;
+        const selected = Array.isArray((window._gdColFilters || {})[key]) ? window._gdColFilters[key] : [];
+        document.getElementById('gd-pop-title').textContent = `Filter ${meta.label}`;
+        document.getElementById('gd-pop-list').innerHTML = meta.vals.length
+          ? meta.vals.map(v => `
+              <label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-teal-50 cursor-pointer text-slate-800 font-medium">
+                <input type="checkbox" value="${esc(v)}" ${selected.includes(v) ? 'checked' : ''} class="accent-teal-600 w-3.5 h-3.5 shrink-0" />
+                <span class="truncate">${esc(v)}</span>
+              </label>
+            `).join('')
+          : '<div class="text-slate-400 py-2 text-center">No values</div>';
+        const rect = anchorBtn.getBoundingClientRect();
+        gdPop.classList.remove('hidden');
+        const popW = 240;
+        const left = Math.min(Math.max(8, rect.left), window.innerWidth - popW - 8);
+        const top = Math.min(rect.bottom + 6, window.innerHeight - 300);
+        gdPop.style.left = left + 'px';
+        gdPop.style.top = top + 'px';
+      }
+      document.getElementById('gd-pop-close').addEventListener('click', () => gdPop.classList.add('hidden'));
+      document.getElementById('gd-pop-clear').addEventListener('click', () => {
+        if (_activeGdPopKey) {
+          window._gdColFilters = window._gdColFilters || { gd: [], customer: [], const: [], mill: [], status: [] };
+          window._gdColFilters[_activeGdPopKey] = [];
+          gdPop.classList.add('hidden');
+          filterAndRenderExcelRows();
+        }
       });
+      document.getElementById('gd-pop-apply').addEventListener('click', () => {
+        if (_activeGdPopKey) {
+          const checked = Array.from(document.querySelectorAll('#gd-pop-list input[type="checkbox"]:checked')).map(cb => cb.value);
+          window._gdColFilters = window._gdColFilters || { gd: [], customer: [], const: [], mill: [], status: [] };
+          window._gdColFilters[_activeGdPopKey] = checked;
+          gdPop.classList.add('hidden');
+          filterAndRenderExcelRows();
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!gdPop.classList.contains('hidden') && !e.target.closest('#gd-col-popover') && !e.target.closest('[data-gd-col-btn]')) {
+          gdPop.classList.add('hidden');
+        }
+      });
+
       document.getElementById('excel-const-summary-table').addEventListener('click', (e) => {
-        if (e.target.closest('select')) return;
+        const colBtn = e.target.closest('[data-gd-col-btn]');
+        if (colBtn) {
+          e.stopPropagation();
+          openGdColPopover(colBtn.dataset.gdColBtn, colBtn);
+          return;
+        }
         const tr = e.target.closest('[data-pick-gd-card]');
         if (!tr) return;
         const gdKey = tr.dataset.pickGdCard;
@@ -5726,12 +5784,12 @@
           const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
           let totS = 0, totB = 0, totL = 0, totP = 0;
           const rows = list.map(g => {
-            const p = extractGdFields(g.items[0].data);
-            const s = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).stock), 0);
-            const b = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).weaveBalance), 0);
-            const l = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).currentLoom), 0);
-            const pr = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data).currentProd), 0);
-            const m = g.items.map(it => extractGdFields(it.data).mill || it.sheet).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
+            const p = extractGdFields(g.items[0].data, g.items[0].headers);
+            const s = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data, it.headers).stock), 0);
+            const b = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data, it.headers).weaveBalance), 0);
+            const l = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data, it.headers).currentLoom), 0);
+            const pr = g.items.reduce((a, it) => a + toNum(extractGdFields(it.data, it.headers).currentProd), 0);
+            const m = g.items.map(it => extractGdFields(it.data, it.headers).mill || it.sheet).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
             totS += s; totB += b; totL += l; totP += pr;
             return [g.gdKey.startsWith('__ROW_') ? '—' : g.gdKey, p.customer || '—', p.finishConst || '—', m, fmt(s), fmt(b), p.status || '—', fmt(l), fmt(pr)];
           });
@@ -5779,7 +5837,7 @@
         saveExcelCache();
         renderExcelLookup();
         if (typeof window._triggerAutoCloudPush === 'function') window._triggerAutoCloudPush();
-        window._gdColFilters = { gd: '', customer: '', const: '', mill: '', status: '' };
+        window._gdColFilters = { gd: [], customer: [], const: [], mill: [], status: [] };
         document.getElementById('excel-search-input').value = '';
         showToast('Data Lookup reset successfully');
       });
@@ -6198,5 +6256,19 @@
       switchTab(startTab);
     });
   </script>
+  <!-- Floating Multi-Select Column Filter Popover -->
+  <div id="gd-col-popover" class="hidden fixed z-50 w-60 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 text-xs">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+      <span id="gd-pop-title" class="font-bold text-slate-900">Filter</span>
+      <div class="flex items-center gap-2">
+        <button id="gd-pop-clear" type="button" class="text-[11px] font-semibold text-rose-600 hover:underline">Clear</button>
+        <button id="gd-pop-close" type="button" class="text-slate-400 hover:text-slate-700 font-bold">&times;</button>
+      </div>
+    </div>
+    <div id="gd-pop-list" class="max-h-52 overflow-y-auto space-y-1 pr-1"></div>
+    <div class="pt-2 mt-2 border-t border-slate-100 flex justify-end gap-2">
+      <button id="gd-pop-apply" type="button" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-[11px]">Apply Filter</button>
+    </div>
+  </div>
 </body>
 </html>
