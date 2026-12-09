@@ -3661,11 +3661,11 @@
       if (tabName === 'weaving') renderWeaving();
       if (tabName === 'spinning') renderSpinning();
       if (tabName === 'calculator') { runCalculator(); renderCalcLogs(); }
-      if (tabName === 'excel') renderExcelLookup();
-      if (tabName === 'outside') renderOutsideWeaving();
-      if (tabName === 'learning') renderLearningHub();
-      if (tabName === 'loomprod') runLoomProdPage();
-      if (tabName === 'erp') renderErpPortal();
+      if (tabName === 'excel' && typeof window.renderExcelLookup === 'function') window.renderExcelLookup();
+      if (tabName === 'outside' && typeof window.renderOutsideWeaving === 'function') window.renderOutsideWeaving();
+      if (tabName === 'learning' && typeof window.renderLearningHub === 'function') window.renderLearningHub();
+      if (tabName === 'loomprod' && typeof window.runLoomProdPage === 'function') window.runLoomProdPage();
+      if (tabName === 'erp' && typeof window.renderErpPortal === 'function') window.renderErpPortal();
       document.getElementById('desktop-more-menu').classList.add('hidden');
       document.getElementById('mobile-more-menu').classList.add('hidden');
     }
@@ -3729,32 +3729,30 @@
         });
       });
 
-      document.addEventListener('click', (e) => {
-        const calcNavMenu = document.getElementById('calc-nav-menu');
-        const mobCalcMenu = document.getElementById('mobile-calc-menu');
+      const _btnCalcDd = document.getElementById('btn-calc-nav-dd');
+      const _calcNavMenu = document.getElementById('calc-nav-menu');
+      const _btnMobCalcDd = document.getElementById('btn-mob-calc-dd');
+      const _mobCalcMenu = document.getElementById('mobile-calc-menu');
 
-        if (e.target.closest('#btn-calc-nav-dd')) {
+      if (_btnCalcDd && _calcNavMenu) {
+        _btnCalcDd.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (calcNavMenu) calcNavMenu.classList.toggle('hidden');
-          return;
-        }
-        if (e.target.closest('#btn-mob-calc-dd')) {
+          _calcNavMenu.classList.toggle('hidden');
+        });
+      }
+      if (_btnMobCalcDd && _mobCalcMenu) {
+        _btnMobCalcDd.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (mobCalcMenu) mobCalcMenu.classList.toggle('hidden');
-          return;
+          _mobCalcMenu.classList.toggle('hidden');
+        });
+      }
+      document.addEventListener('click', (e) => {
+        if (_calcNavMenu && !e.target.closest('#calc-nav-menu') && !e.target.closest('#btn-calc-nav-dd')) {
+          _calcNavMenu.classList.add('hidden');
         }
-        const catBtn = e.target.closest('.calc-cat-nav-item');
-        if (catBtn) {
-          e.stopPropagation();
-          const cat = catBtn.dataset.calcCat || 'weaving';
-          if (calcNavMenu) calcNavMenu.classList.add('hidden');
-          if (mobCalcMenu) mobCalcMenu.classList.add('hidden');
-          switchTab('loomprod');
-          setCalcCategory(cat);
-          return;
+        if (_mobCalcMenu && !e.target.closest('#mobile-calc-menu') && !e.target.closest('#btn-mob-calc-dd')) {
+          _mobCalcMenu.classList.add('hidden');
         }
-        if (calcNavMenu && !e.target.closest('#calc-nav-wrap')) calcNavMenu.classList.add('hidden');
-        if (mobCalcMenu && !e.target.closest('#btn-mob-calc-dd') && !e.target.closest('#mobile-calc-menu')) mobCalcMenu.classList.add('hidden');
       });
       document.querySelectorAll('.sum-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchSummaryView(btn.dataset.sumtab));
@@ -3991,6 +3989,7 @@
         if (badge) badge.classList.toggle('hidden', !u);
         return u;
       }
+      window.renderErpPortal = renderErpPortal;
       function renderErpPortal() {
         const erp = state.erpUrls || { production: '', mis: '' };
         const pIn = document.getElementById('erp-prod-url');
@@ -4039,6 +4038,7 @@
       });
 
 
+      window.runLoomProdPage = runLoomProdPage;
       function runLoomProdPage() {
         const fc = state.formulaConfig || DEFAULT_DATA.formulaConfig;
         const shiftHrs = Number(fc.shiftHrs) || 8;
@@ -5465,6 +5465,7 @@
         `;
       }
 
+      window.renderExcelLookup = renderExcelLookup;
       function renderExcelLookup() {
         const ctrl = document.getElementById('excel-controls');
         const resCard = document.getElementById('excel-results-card');
@@ -6343,6 +6344,7 @@
         return map;
       }
 
+      window.renderOutsideWeaving = renderOutsideWeaving;
       function renderOutsideWeaving() {
         const map = getOutsideMillsMap();
         const cardsEl = document.getElementById('outside-mill-cards');
@@ -6564,6 +6566,7 @@
       // ==================== LEARNING HUB (EN / BN) ====================
       let learnLang = 'en';
       let learnCat = 'all';
+      window.renderLearningHub = renderLearningHub;
       function renderLearningHub() {
         const customItems = (state.learningItems || []).filter(it => it.custom);
         const allItems = [...customItems, ...DEFAULT_DATA.learningItems];
