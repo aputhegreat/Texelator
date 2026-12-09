@@ -3827,7 +3827,7 @@
         document.getElementById('lp-hr').textContent = fmt(outHr, 2);
         document.getElementById('lp-sh').textContent = fmt(outSh, 2);
         document.getElementById('lp-dy').textContent = fmt(outDy, 2);
-        document.getElementById('lp-days').textContent = (order > 0 && outDy > 0) ? fmt(order / outDy, 1) + ' d' : '—';
+        document.getElementById('lp-days').textContent = (order > 0 && outDy > 0) ? fmt(order / outDy, 1) + ' Day' : '—';
 
         // Warping Calc
         const wEnds = Number(document.getElementById('wp-ends').value) || 0;
