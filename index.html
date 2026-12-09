@@ -641,7 +641,10 @@
             </div>
 
             <div class="flex items-center justify-between gap-3">
-              <label for="c-warp-pct" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Warp Allowance</label>
+              <label for="c-warp-pct" class="text-xs font-semibold text-slate-700 w-40 shrink-0 flex items-center gap-1.5 whitespace-nowrap">
+                <span>Warp Allowance</span>
+                <button id="btn-allowance-guide-inline" type="button" title="Warp Allowance % Guide" class="p-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition"><i data-lucide="book-open" class="w-3.5 h-3.5"></i></button>
+              </label>
               <div class="relative w-full">
                 <input id="c-warp-pct" type="number" step="0.5" value="13" class="calc-in w-full pl-3 pr-8 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
                 <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">%</span>
@@ -674,8 +677,11 @@
             <div id="costing-weft-prices-container" class="space-y-2.5"></div>
 
             <div class="flex items-center justify-between gap-3">
-              <label for="c-pick-rate" class="text-xs font-semibold text-slate-700 w-40 shrink-0">Pick Rate (per Pick)</label>
-              <input id="c-pick-rate" type="number" step="0.001" value="" placeholder="Enter pick rate" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <label for="c-pick-rate" class="text-xs font-semibold text-slate-700 w-40 shrink-0 flex items-center gap-1.5 whitespace-nowrap">
+                <span>Pick Rate (per Pick)</span>
+                <button id="btn-pick-rate-guide" type="button" title="Pick Rate Guide (Fashion &amp; ZnZ Home)" class="p-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"><i data-lucide="book-open" class="w-3.5 h-3.5"></i></button>
+              </label>
+              <input id="c-pick-rate" type="number" step="0.0001" value="" placeholder="Enter pick rate" class="calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
 
             <div class="flex items-center justify-between gap-3">
@@ -1292,6 +1298,114 @@
 
       <!-- ==================== DYEING & FINISHING ==================== -->
       <div id="calc-cat-dyeing" class="calc-cat-panel hidden space-y-4">
+        <!-- Yarn Dyed Order Price Calculation (Single Unified Box) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="palette" class="w-4 h-4 text-teal-600"></i> Yarn Dyed Order Price Calculation
+            </h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 cursor-pointer select-none" title="Show BDT alongside fixed USD">
+                <span class="text-[11px] font-bold text-teal-700">USD ($)</span>
+                <input id="yd-bdt-toggle" type="checkbox" class="sr-only peer" />
+                <span class="w-7 h-4 bg-slate-300 rounded-full relative transition-colors peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-3"></span>
+                <span class="text-[11px] font-bold text-slate-500 peer-checked:text-amber-700">+ BDT (৳)</span>
+              </label>
+              <button id="btn-yd-clear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Clear</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div>
+              <label for="yd-gd" class="block font-semibold text-slate-600 mb-1">GD No</label>
+              <input id="yd-gd" type="text" placeholder="Optional GD" class="yd-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="yd-buyer" class="block font-semibold text-slate-600 mb-1">Buyer</label>
+              <input id="yd-buyer" type="text" placeholder="Optional Buyer" class="yd-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="yd-mill-input" class="block font-semibold text-slate-600 mb-1">Mill Name (Auto Rate)</label>
+              <input id="yd-mill-input" type="text" list="yd-mill-datalist" placeholder="Type e.g. Hameem, Purbani..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-teal-50/50 text-teal-900 font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <datalist id="yd-mill-datalist"></datalist>
+            </div>
+            <div>
+              <label for="yd-exrate" class="block font-semibold text-slate-600 mb-1">Ex. Rate (৳/$)</label>
+              <input id="yd-exrate" type="number" step="0.1" value="122.5" class="yd-calc-in w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+
+          <!-- Single Unified Table: Category -> Color(s) (+) -> Total (kg) -> Shade % -> Dyeing Price -> Actual YD Cost -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table id="yd-unified-table" class="w-full text-xs text-left border-collapse"></table>
+          </div>
+
+          <!-- Bottom Summary Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white rounded-xl p-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 flex-1">
+              <div>
+                <span class="text-[11px] text-slate-400 font-medium block">Total Yarn (kg)</span>
+                <strong id="yd-res-totkg" class="text-lg font-extrabold text-white">0.00 kg</strong>
+              </div>
+              <div>
+                <span id="yd-res-avgusd-lbl" class="text-[11px] text-slate-400 font-medium block">Avg. Dyeing Cost ($ / kg)</span>
+                <strong id="yd-res-avgusd" class="text-xl font-extrabold text-teal-400">$0.0000 / kg</strong>
+              </div>
+              <div id="yd-bdt-summary-wrap" class="hidden">
+                <span class="text-[11px] text-slate-400 font-medium block">Avg. Dyeing Cost (BDT / kg)</span>
+                <strong id="yd-res-avgbdt" class="text-xl font-extrabold text-amber-300">৳ 0.00 / kg</strong>
+              </div>
+            </div>
+            <button id="btn-print-yd-cost-pdf" type="button" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Yarn Dyeing Approval & Offer Price Comparison Sheet (DYEING CS) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="table-2" class="w-4 h-4 text-indigo-600"></i> Yarn Dyeing Mill Comparison Sheet
+              </h3>
+              <p class="text-[11px] text-slate-500">Click any mill column to apply its rates above, or upload a Mill PDF / Excel quote to auto-update or add it.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <label class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer flex items-center gap-1 shadow-sm transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Mill PDF / Excel
+                <input id="input-yd-cs-upload" type="file" accept=".xlsx,.xls,.csv,.pdf" class="hidden" />
+              </label>
+              <button id="btn-yd-add-mill" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">+ Add / Edit Mill</button>
+              <button id="btn-print-yd-cs-pdf" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center gap-1 shadow-sm">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / PDF
+              </button>
+            </div>
+          </div>
+
+          <div id="yd-add-mill-box" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div class="font-bold text-slate-800">Add or Update Mill in Comparison Sheet</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <input id="ydm-name" type="text" placeholder="Mill Name (e.g. Hameem)" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+              <input id="ydm-pay" type="text" placeholder="Payment Mode (e.g. LC)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+              <input id="ydm-cap" type="text" placeholder="Capacity (e.g. 15 TON)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+              <input id="ydm-white" type="text" placeholder="White ($ or TK)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+              <input id="ydm-light" type="text" placeholder="Light ($ or TK)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+              <input id="ydm-med" type="text" placeholder="Medium ($ or TK)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+              <input id="ydm-dark" type="text" placeholder="Dark ($ or TK)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+              <input id="ydm-sdark" type="text" placeholder="Special Dark ($ or TK)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+              <div class="col-span-2 sm:col-span-3 flex items-center justify-end gap-2">
+                <button id="btn-ydm-cancel" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-semibold">Cancel</button>
+                <button id="btn-ydm-save" type="button" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold">Save Mill</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table id="yd-cs-table" class="w-full text-xs text-left border-collapse"></table>
+          </div>
+        </div>
+
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
           <h3 class="text-sm sm:text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
             <i data-lucide="droplets" class="w-4 h-4 text-sky-600"></i> Dyeing Liquor &amp; Chemical Recipe Calculator
@@ -1714,6 +1828,20 @@
         </tbody>
       </table>
       <p class="text-[11px] text-amber-700 bg-amber-50 p-2 rounded-lg">Note: For <strong>Yarn Dyed (YD)</strong>, add an additional <strong>+4%</strong> to warp allowance.</p>
+    </div>
+  </div>
+
+  <!-- Modal: Pick Rate Guide (Fashion & ZnZ Home Tables) -->
+  <div id="modal-pick-rate" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Pick Rate Guide (USD) — Click any rate to apply</h3>
+          <p id="pick-guide-context" class="text-[11px] text-slate-500 mt-0.5">Matched by Weft Count &amp; Greige Width</p>
+        </div>
+        <button data-close="modal-pick-rate" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="pick-guide-tables" class="space-y-4"></div>
     </div>
   </div>
 
@@ -4208,7 +4336,7 @@
           const catTitles = {
             weaving: { all: 'WEAVING CALCULATION REPORT (ALL)', loom: 'LOOM PRODUCTION CALCULATION', reed: 'REED COUNT, RS & SIZING CALCULATION', warping: 'WARPING & BEAM CALCULATION', cover: 'COVER FACTOR & GREIGE GSM CALCULATION', beam: 'BEAM RUN-OUT & WEFT CONE CALCULATION' },
             spinning: { all: 'SPINNING CALCULATION REPORT (ALL)', ring: 'RING FRAME PRODUCTION CALCULATION', rotor: 'DRAFT, DOUBLING & ROTOR (OE) CALCULATION' },
-            dyeing: { all: 'DYEING & FINISHING REPORT (ALL)', liquor: 'DYEING LIQUOR & CHEMICAL RECIPE', shrink: 'SHRINKAGE & WASHED GSM CALCULATION' },
+            dyeing: { all: 'DYEING & FINISHING REPORT (ALL)', ydcost: 'YARN DYED ORDER PRICE CALCULATION', ydcs: 'YARN DYEING MILL COMPARISON SHEET', liquor: 'DYEING LIQUOR & CHEMICAL RECIPE', shrink: 'SHRINKAGE & WASHED GSM CALCULATION' },
             knitting: { all: 'CIRCULAR KNITTING PRODUCTION CALCULATION' },
             garments: { all: 'GARMENTS & MERCHANDISING REPORT (ALL)', tshirt: 'KNIT T-SHIRT FABRIC CONSUMPTION', marker: 'WOVEN MARKER & SEWING LINE SAM' }
           };
@@ -4246,6 +4374,13 @@
             return;
           }
           if (cat === 'dyeing') {
+            if (mode === 'ydcs') {
+              if (typeof window.printYdComparisonPdf === 'function') window.printYdComparisonPdf();
+              return;
+            }
+            if ((mode === 'all' || mode === 'ydcost') && typeof window.appendYdCostingToPdf === 'function') {
+              curY = window.appendYdCostingToPdf(doc, curY);
+            }
             if (mode === 'all' || mode === 'liquor') {
               doc.autoTable({ startY: curY, head: [['Liquor & Recipe Inputs', 'Value', 'Recipe Output', 'Result']], body: [['Batch Weight (kg)', valOrDash('dy-wt'), 'Total Liquor (L)', txtOf('dy-liq')], ['M:L Ratio (1:X)', valOrDash('dy-ml'), 'Dye Quantity (g)', txtOf('dy-dyeg')], ['Dye Shade', valOrDash('dy-shade', '%'), 'Salt / Soda (kg)', txtOf('dy-saltkg')], ['Salt / Aux (g/L)', `${valOrDash('dy-salt')} / ${valOrDash('dy-aux')}`, 'Auxiliaries (kg)', txtOf('dy-auxkg')]], theme: 'grid', styles: { fontSize: 9, cellPadding: 4.5, textColor: [30, 41, 59], lineColor: [203, 213, 225] }, headStyles: { fillColor: [240, 249, 255], textColor: [12, 74, 110], fontStyle: 'bold' } });
               curY = doc.lastAutoTable.finalY + 12;
@@ -4460,6 +4595,8 @@
         ],
         dyeing: [
           ['all', 'All Dyeing & Finishing'],
+          ['ydcost', 'Only Yarn Dyed Order Costing'],
+          ['ydcs', 'Only YD Mill Comparison Sheet'],
           ['liquor', 'Only Liquor & Chemical Recipe'],
           ['shrink', 'Only Shrinkage & Washed GSM']
         ],
@@ -6484,6 +6621,766 @@
         btn.addEventListener('click', () => setTimeout(() => window.runTexelatorMicroAgents(true), 60));
       });
       setTimeout(() => window.runTexelatorMicroAgents(true), 1200);
+
+    
+      // ==================== PICK RATE GUIDE MODAL (FASHION <=78" & ZNZ HOME TABLES) ====================
+      const FASHION_PICK_GUIDE = [
+        { min: 0, maxCount: 12, label: 'Up to 12', solid: 0.0035, yd: 0.0040, spandex: 0.0040, dobby: 0.0055 },
+        { min: 12, maxCount: 20, label: 'Up to 20', solid: 0.0040, yd: 0.0045, spandex: 0.0045, dobby: 0.0060 },
+        { min: 20, maxCount: 30, label: 'Up to 30', solid: 0.0040, yd: 0.0045, spandex: 0.0045, dobby: 0.0060 },
+        { min: 30, maxCount: 40, label: 'Up to 40', solid: 0.0045, yd: 0.0050, spandex: 0.0050, dobby: 0.0065 },
+        { min: 40, maxCount: 50, label: 'Up to 50', solid: 0.0055, yd: 0.0060, spandex: 0.0060, dobby: 0.0075 },
+        { min: 50, maxCount: 60, label: 'Up to 60', solid: 0.0065, yd: 0.0070, spandex: 0.0070, dobby: 0.0085 },
+        { min: 60, maxCount: 999, label: 'Up to 80', solid: 0.0085, yd: 0.0090, spandex: 0.0090, dobby: 0.0105 }
+      ];
+      const ZNZ_HOME_PICK_GUIDE = [
+        { min: 0, maxCount: 20, label: '06 - 20', sol60: 0.0036, sol105: 0.0049, sol126: 0.0054, yd105: 0.0054, yd126: 0.0060 },
+        { min: 20, maxCount: 30, label: '21 - 30', sol60: 0.0036, sol105: 0.0049, sol126: 0.0054, yd105: 0.0054, yd126: 0.0065 },
+        { min: 30, maxCount: 45, label: '36 - 45', sol60: 0.0038, sol105: 0.0054, sol126: 0.0060, yd105: 0.0060, yd126: 0.0071 },
+        { min: 45, maxCount: 60, label: '50 - 60', sol60: 0.0043, sol105: 0.0076, sol126: 0.0082, yd105: 0.0087, yd126: 0.0092 },
+        { min: 60, maxCount: 999, label: '80', sol60: 0.0060, sol105: 0.0103, sol126: 0.0114, yd105: 0.0109, yd126: 0.0120 }
+      ];
+
+      function openPickRateGuideModal() {
+        const weftInputs = Array.from(document.querySelectorAll('.c-weft-count')).map(el => parseFloat(el.value) || 0).filter(v => v > 0);
+        const weftVal = weftInputs.length ? Math.max(...weftInputs) : 0;
+        const width = parseFloat((document.getElementById('c-width') || {}).value) || 0;
+        const ctxEl = document.getElementById('pick-guide-context');
+        if (ctxEl) {
+          ctxEl.textContent = `Current Weft Count: ${weftVal ? weftVal + ' Ne' : 'Not set'} • Greige Width: ${width ? width + '"' : 'Not set'}`;
+        }
+
+        const matchedFashion = weftVal ? FASHION_PICK_GUIDE.find(r => weftVal > r.min && weftVal <= r.maxCount) : null;
+        const matchedHome = weftVal ? ZNZ_HOME_PICK_GUIDE.find(r => weftVal > r.min && weftVal <= r.maxCount) : null;
+        const isNarrow = !width || width <= 78;
+        const homeTier = width <= 60 ? '60' : (width <= 105 ? '105' : '126');
+
+        const mkCellBtn = (val, cls, isHi) => `
+          <button type="button" class="apply-pick-rate px-2 py-1 rounded ${isHi ? 'bg-teal-600 text-white ring-2 ring-teal-300' : cls} font-bold transition" data-val="${val.toFixed(4)}">$${val.toFixed(4)}</button>
+        `;
+
+        const container = document.getElementById('pick-guide-tables');
+        if (container) {
+          container.innerHTML = `
+            <!-- Table 1: Fashion Quality -->
+            <div class="rounded-xl border ${isNarrow ? 'border-sky-200' : 'border-slate-200'} overflow-hidden">
+              <div class="px-3 py-2 bg-sky-50 border-b border-sky-100 flex items-center justify-between">
+                <span class="text-xs font-extrabold text-sky-900">1. Fashion Quality Pick Rate Guideline (Narrow Width up to 78")</span>
+                ${isNarrow && width ? '<span class="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">Width Matched</span>' : ''}
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-slate-600 border-b border-slate-100">
+                    <tr>
+                      <th class="p-2">Weft Count</th>
+                      <th class="p-2 text-center">Solid Dyed</th>
+                      <th class="p-2 text-center">Yarn Dyed</th>
+                      <th class="p-2 text-center">Spandex</th>
+                      <th class="p-2 text-center">Dobby (&le;10F)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${FASHION_PICK_GUIDE.map(r => {
+                      const isRow = matchedFashion === r;
+                      return `
+                        <tr class="${isRow ? 'bg-sky-50/80' : ''}">
+                          <td class="p-2 font-semibold text-slate-900 whitespace-nowrap">${r.label} Ne ${isRow ? '<span class="ml-1 text-[9px] text-sky-700 font-extrabold">(Match)</span>' : ''}</td>
+                          <td class="p-2 text-center">${mkCellBtn(r.solid, 'bg-teal-50 hover:bg-teal-100 text-teal-800', isRow && isNarrow)}</td>
+                          <td class="p-2 text-center">${mkCellBtn(r.yd, 'bg-sky-50 hover:bg-sky-100 text-sky-800', false)}</td>
+                          <td class="p-2 text-center">${mkCellBtn(r.spandex, 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800', false)}</td>
+                          <td class="p-2 text-center">${mkCellBtn(r.dobby, 'bg-amber-50 hover:bg-amber-100 text-amber-800', false)}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-[10px] text-slate-500 bg-slate-50 px-3 py-1.5 border-t border-slate-100">Notes: Above 78" pro-rata increase • High GSM/EPI-PPI +$0.05–$0.25 • Linen blend +$0.20–$0.50 • Sample 2x pick rate.</p>
+            </div>
+
+            <!-- Table 2: ZnZ Home -->
+            <div class="rounded-xl border ${!isNarrow ? 'border-emerald-200' : 'border-slate-200'} overflow-hidden">
+              <div class="px-3 py-2 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
+                <span class="text-xs font-extrabold text-emerald-900">2. ZnZ Home Pick Rate (USD, In Meter — Wider / Export)</span>
+                ${!isNarrow ? '<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Width Matched</span>' : ''}
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-slate-600 border-b border-slate-100">
+                    <tr>
+                      <th class="p-2">Weft Count</th>
+                      <th class="p-2 text-center">Solid &le;60" (2P)</th>
+                      <th class="p-2 text-center">Solid &le;105"</th>
+                      <th class="p-2 text-center">Solid &le;126"</th>
+                      <th class="p-2 text-center">YD &le;105"</th>
+                      <th class="p-2 text-center">YD &le;126"</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${ZNZ_HOME_PICK_GUIDE.map(r => {
+                      const isRow = matchedHome === r;
+                      return `
+                        <tr class="${isRow ? 'bg-emerald-50/80' : ''}">
+                          <td class="p-2 font-semibold text-slate-900 whitespace-nowrap">${r.label} Ne ${isRow ? '<span class="ml-1 text-[9px] text-emerald-700 font-extrabold">(Match)</span>' : ''}</td>
+                          <td class="p-2 text-center">${mkCellBtn(r.sol60, 'bg-teal-50 hover:bg-teal-100 text-teal-800', isRow && !isNarrow && homeTier === '60')}</td>
+                          <td class="p-2 text-center">${mkCellBtn(r.sol105, 'bg-teal-50 hover:bg-teal-100 text-teal-800', isRow && !isNarrow && homeTier === '105')}</td>
+                          <td class="p-2 text-center">${mkCellBtn(r.sol126, 'bg-teal-50 hover:bg-teal-100 text-teal-800', isRow && !isNarrow && homeTier === '126')}</td>
+                          <td class="p-2 text-center">${mkCellBtn(r.yd105, 'bg-sky-50 hover:bg-sky-100 text-sky-800', false)}</td>
+                          <td class="p-2 text-center">${mkCellBtn(r.yd126, 'bg-sky-50 hover:bg-sky-100 text-sky-800', false)}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-[10px] text-slate-500 bg-slate-50 px-3 py-1.5 border-t border-slate-100">Upcharges: Dobby/Stripe/Rev. Sateen (&le;60" +$0.0009, 105" +$0.0011, 125" +$0.0016) • Cotton Linen +$0.0011–$0.0043 • DPI: (Single/2)+20%.</p>
+            </div>
+
+            <!-- Table 3: Jacquard Pick Rate -->
+            <div class="rounded-xl border border-slate-200 overflow-hidden">
+              <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 text-xs font-extrabold text-slate-800">3. Jacquard Pick Rate (USD)</div>
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr><th class="p-2">Width</th><th class="p-2 text-center">Solid Dyed</th><th class="p-2 text-center">Yarn Dyed</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="p-2 font-semibold">Up to 61" (Two Part)</td><td class="p-2 text-center">${mkCellBtn(0.0070, 'bg-teal-50 hover:bg-teal-100 text-teal-800', false)}</td><td class="p-2 text-center">${mkCellBtn(0.0080, 'bg-sky-50 hover:bg-sky-100 text-sky-800', false)}</td></tr>
+                  <tr><td class="p-2 font-semibold">Up to 124"</td><td class="p-2 text-center">${mkCellBtn(0.0140, 'bg-teal-50 hover:bg-teal-100 text-teal-800', false)}</td><td class="p-2 text-center">${mkCellBtn(0.0150, 'bg-sky-50 hover:bg-sky-100 text-sky-800', false)}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+        const modal = document.getElementById('modal-pick-rate');
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      const allowInlineBtn = document.getElementById('btn-allowance-guide-inline');
+      const allowModalEl = document.getElementById('modal-allowance');
+      if (allowInlineBtn && allowModalEl) {
+        allowInlineBtn.addEventListener('click', () => allowModalEl.classList.remove('hidden'));
+      }
+      if (allowModalEl) {
+        allowModalEl.addEventListener('click', (e) => {
+          if (e.target === allowModalEl) allowModalEl.classList.add('hidden');
+        });
+      }
+      const pickGuideBtn = document.getElementById('btn-pick-rate-guide');
+      if (pickGuideBtn) pickGuideBtn.addEventListener('click', openPickRateGuideModal);
+      const pickModalEl = document.getElementById('modal-pick-rate');
+      if (pickModalEl) {
+        pickModalEl.addEventListener('click', (e) => {
+          if (e.target === pickModalEl) {
+            pickModalEl.classList.add('hidden');
+            return;
+          }
+          const btn = e.target.closest('.apply-pick-rate');
+          if (!btn) return;
+          const inp = document.getElementById('c-pick-rate');
+          if (inp) inp.value = btn.dataset.val;
+          pickModalEl.classList.add('hidden');
+          if (typeof calcConsumption === 'function') calcConsumption();
+          showToast(`Applied $${btn.dataset.val} Pick Rate`);
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (pickModalEl) pickModalEl.classList.add('hidden');
+          if (allowModalEl) allowModalEl.classList.add('hidden');
+        }
+      });
+
+    
+      // ==================== YARN DYED ORDER PRICE CALCULATION & COMPARISON SHEET ====================
+      const DEFAULT_YD_MILLS = [
+        { name: 'NTTML Approval For Home', white: '0.80', light: '1.25', medium: '1.40', dark: '1.85', sdark: '1.95', payment: '—', capacity: '25 TON' },
+        { name: 'NTTML Approval For NFPL', white: 'Avg. $1.32', light: '', medium: '', dark: '', sdark: '', payment: '—', capacity: '—' },
+        { name: 'Dong Bang Approval', white: 'Avg. 140 TK', light: '', medium: '', dark: '', sdark: '', payment: 'CASH/AC PAYEE CHECK', capacity: '10 TON' },
+        { name: 'Paramount Approval', white: '0.80', light: '1.20', medium: '1.25', dark: '1.85', sdark: '1.95', payment: 'LC', capacity: '32 TON' },
+        { name: 'JK Approval', white: '88 TK', light: '132 TK', medium: '157 TK', dark: '194 TK', sdark: '216 TK', payment: 'CASH/AC PAYEE CHECK', capacity: '15 TON' },
+        { name: 'Sawftex Proposal Price', white: '90 TK', light: '135 TK', medium: '160 TK', dark: '195 TK', sdark: '220 TK', payment: 'CASH/AC PAYEE CHECK/ LC', capacity: '5 TON' },
+        { name: 'Silverline Approval Price', white: '0.77', light: '1.16', medium: '1.30', dark: '1.83', sdark: '2.03', payment: 'CASH/AC PAYEE CHECK/ LC', capacity: '18 TON' },
+        { name: 'Shamree Proposal Price', white: '0.80', light: '1.20', medium: '1.30', dark: '1.85', sdark: '1.95', payment: 'LC WITH UD', capacity: '50 TON' },
+        { name: 'Hameem Approval Price', white: '0.80', light: '1.15', medium: '1.25', dark: '1.75', sdark: '1.90', payment: 'LC WITH UD', capacity: '10 TON' },
+        { name: 'TexEurope Proposal Price', white: '95 TK', light: '165 TK', medium: '185 TK', dark: '220 TK', sdark: '250 TK', payment: 'CASH', capacity: '8 TON' },
+        { name: 'Mega Proposal Price', white: '0.90', light: '1.35', medium: '1.55', dark: '2.20', sdark: '2.40', payment: 'LC WITH UD', capacity: '20 TON' },
+        { name: 'Purbani Proposal Price', white: '0.85', light: '1.35', medium: '1.70', dark: '2.00', sdark: '2.25', payment: 'CASH/AC PAYEE CHECK', capacity: '5 TON' },
+        { name: 'Unicom Proposal Price', white: '110 TK', light: '145 TK', medium: '175 TK', dark: '220 TK', sdark: '280 TK', payment: 'CASH/AC PAYEE CHECK', capacity: '10 TON' },
+        { name: 'Pakiza Proposal Price', white: '0.80', light: '1.25', medium: '1.45', dark: '1.90', sdark: '2.10', payment: 'CASH/AC PAYEE CHECK', capacity: '—' }
+      ];
+      if (!Array.isArray(state.ydMills) || !state.ydMills.length) {
+        state.ydMills = JSON.parse(JSON.stringify(DEFAULT_YD_MILLS));
+      }
+
+      const YD_CATS = [
+        { key: 'white', label: 'White' },
+        { key: 'light', label: 'Light' },
+        { key: 'medium', label: 'Medium' },
+        { key: 'dark', label: 'Dark' },
+        { key: 'sdark', label: 'Special Dark' }
+      ];
+      let ydColorNames = [''];
+      let ydWeights = { white: [''], light: [''], medium: [''], dark: [''], sdark: [''] };
+      let ydCustomPrices = { white: '', light: '', medium: '', dark: '', sdark: '' };
+      let ydActiveMillName = '';
+
+      function parseYdRateToUsd(raw, exRate) {
+        if (raw === null || raw === undefined) return 0;
+        const s = String(raw).trim();
+        if (!s || s === '—') return 0;
+        const m = s.match(/\d+(\.\d+)?/);
+        if (!m) return 0;
+        const num = Number(m[0]) || 0;
+        if (/tk|bdt|৳/i.test(s) || num >= 15) {
+          return exRate > 0 ? (num / exRate) : 0;
+        }
+        return num;
+      }
+
+      function applyYdMillToPrices(millName) {
+        const exRate = Number((document.getElementById('yd-exrate') || {}).value) || 122.5;
+        const q = String(millName || '').trim().toLowerCase();
+        if (!q) return false;
+        const mill = state.ydMills.find(m => m.name.toLowerCase() === q)
+          || state.ydMills.find(m => m.name.toLowerCase().includes(q));
+        if (!mill) return false;
+        ydActiveMillName = mill.name;
+        const avgFallback = /avg/i.test(String(mill.white || '')) ? parseYdRateToUsd(mill.white, exRate) : 0;
+        YD_CATS.forEach(c => {
+          const val = parseYdRateToUsd(mill[c.key], exRate);
+          const fin = val > 0 ? Number(val.toFixed(4)) : Number(avgFallback.toFixed(4));
+          ydCustomPrices[c.key] = fin > 0 ? String(fin) : '';
+        });
+        return true;
+      }
+
+      function renderYdMillDropdown() {
+        const dl = document.getElementById('yd-mill-datalist');
+        if (!dl) return;
+        dl.innerHTML = state.ydMills.map(m => `<option value="${esc(m.name)}"></option>`).join('');
+      }
+
+      function renderYdTables() {
+        const exRate = Number((document.getElementById('yd-exrate') || {}).value) || 122.5;
+        const showBdt = Boolean((document.getElementById('yd-bdt-toggle') || {}).checked);
+        const tbl = document.getElementById('yd-unified-table');
+        if (!tbl) return;
+
+        const cwCount = ydColorNames.length;
+        const rowTotals = {};
+        let grandTotal = 0;
+        const cwTotals = Array(cwCount).fill(0);
+        YD_CATS.forEach(c => {
+          const arr = ydWeights[c.key] || [];
+          let rTot = 0;
+          for (let i = 0; i < cwCount; i++) {
+            const v = parseFloat(arr[i]) || 0;
+            rTot += v;
+            cwTotals[i] += v;
+          }
+          rowTotals[c.key] = rTot;
+          grandTotal += rTot;
+        });
+
+        let avgUsd = 0;
+        const rowsHtml = YD_CATS.map(c => {
+          const rTot = rowTotals[c.key];
+          const share = grandTotal > 0 ? (rTot / grandTotal) : 0;
+          const rawP = ydCustomPrices[c.key];
+          const price = parseFloat(rawP) || 0;
+          const actual = share * price;
+          avgUsd += actual;
+          return `
+            <tr>
+              <td class="p-2 font-bold text-slate-900 whitespace-nowrap">${c.label}</td>
+              ${Array.from({ length: cwCount }, (_, i) => `
+                <td class="p-1 text-center">
+                  <input type="number" step="0.1" min="0" data-yd-cat="${c.key}" data-yd-cw="${i}" value="${(ydWeights[c.key] && ydWeights[c.key][i] !== undefined) ? esc(ydWeights[c.key][i]) : ''}" placeholder="0" class="yd-cw-in w-20 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-right font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-500" />
+                </td>
+              `).join('')}
+              <td class="p-2 text-right font-extrabold text-teal-800 bg-teal-50/40 whitespace-nowrap">${rTot > 0 ? fmt(rTot, 1) : '0'}</td>
+              <td class="p-2 text-right font-bold text-sky-800 bg-sky-50/40 whitespace-nowrap">${(share * 100).toFixed(2)}%</td>
+              <td class="p-1 text-right">
+                <input type="number" step="0.0001" min="0" data-yd-price="${c.key}" value="${rawP !== undefined && rawP !== '' ? esc(rawP) : ''}" placeholder="0.00" class="yd-price-in w-24 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-right font-bold focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+              </td>
+              <td class="p-2 text-right font-extrabold text-emerald-800 bg-emerald-50/40 whitespace-nowrap">
+                $${actual.toFixed(4)}${showBdt ? `<span class="block text-[10px] text-amber-700">৳ ${fmt(actual * exRate, 2)}</span>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbl.innerHTML = `
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="p-2 font-bold whitespace-nowrap">Category</th>
+              ${ydColorNames.map((cn, i) => `
+                <th class="p-1.5 text-center font-bold whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1">
+                    <input type="text" data-yd-cname="${i}" value="${esc(cn)}" placeholder="Color ${i + 1}" class="yd-cname-in w-20 px-1.5 py-1 rounded-md border border-slate-200 bg-white text-center text-[11px] font-bold text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+                    ${i === cwCount - 1 ? `<button type="button" id="btn-yd-add-cw" title="Add Color" class="w-5 h-5 rounded-md bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs inline-flex items-center justify-center shrink-0">+</button>` : ''}
+                  </div>
+                </th>
+              `).join('')}
+              <th class="p-2 text-right font-bold whitespace-nowrap bg-teal-50 text-teal-900">Total (kg)</th>
+              <th class="p-2 text-right font-bold whitespace-nowrap bg-sky-50 text-sky-900">Shade %</th>
+              <th class="p-2 text-right font-bold whitespace-nowrap">Dyeing Price ($)</th>
+              <th class="p-2 text-right font-bold whitespace-nowrap bg-emerald-50 text-emerald-900">Actual YD Cost</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+          <tfoot>
+            <tr class="bg-slate-900 text-white font-extrabold">
+              <td class="p-2">TOTAL</td>
+              ${cwTotals.map(t => `<td class="p-2 text-center">${t > 0 ? fmt(t, 1) : '0'}</td>`).join('')}
+              <td class="p-2 text-right text-teal-300">${fmt(grandTotal, 1)}</td>
+              <td class="p-2 text-right text-sky-300">${grandTotal > 0 ? '100.00%' : '0.00%'}</td>
+              <td class="p-2 text-right text-slate-400">Avg.</td>
+              <td class="p-2 text-right text-emerald-300">$${avgUsd.toFixed(4)}</td>
+            </tr>
+          </tfoot>
+        `;
+
+        const avgBdt = avgUsd * exRate;
+        const activeMillLbl = ydActiveMillName || ((document.getElementById('yd-mill-input') || {}).value || '').trim();
+        const totEl = document.getElementById('yd-res-totkg');
+        const usdLblEl = document.getElementById('yd-res-avgusd-lbl');
+        const usdEl = document.getElementById('yd-res-avgusd');
+        const bdtEl = document.getElementById('yd-res-avgbdt');
+        const bdtWrap = document.getElementById('yd-bdt-summary-wrap');
+        if (totEl) totEl.textContent = `${fmt(grandTotal, 2)} kg`;
+        if (usdLblEl) usdLblEl.textContent = activeMillLbl ? `Avg. Dyeing Cost (${activeMillLbl})` : 'Avg. Dyeing Cost ($ / kg)';
+        if (usdEl) usdEl.textContent = `$${avgUsd.toFixed(4)} / kg`;
+        if (bdtEl) bdtEl.textContent = `৳ ${fmt(avgBdt, 2)} / kg`;
+        if (bdtWrap) bdtWrap.classList.toggle('hidden', !showBdt);
+        window._lastYdSummary = { grandTotal, avgUsd, avgBdt, exRate, rowTotals, activeMillLbl };
+      }
+
+      function renderYdComparisonTable() {
+        const tbl = document.getElementById('yd-cs-table');
+        if (!tbl) return;
+        const mills = state.ydMills || [];
+        const selMill = ydActiveMillName;
+        tbl.innerHTML = `
+          <thead class="bg-slate-900 text-white">
+            <tr>
+              <th class="p-2 font-bold whitespace-nowrap sticky left-0 bg-slate-900 z-10">Shade Category</th>
+              ${mills.map(m => `
+                <th class="p-2 text-center font-bold whitespace-nowrap cursor-pointer hover:bg-teal-700 transition ${selMill === m.name ? 'bg-teal-700 text-teal-100' : ''}" data-pick-yd-mill="${esc(m.name)}" title="Click to apply ${esc(m.name)}">
+                  ${esc(m.name)}
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${YD_CATS.map(c => `
+              <tr>
+                <td class="p-2 font-bold text-slate-900 whitespace-nowrap sticky left-0 bg-slate-50 z-10 border-r border-slate-200">${c.label}</td>
+                ${mills.map(m => {
+                  const v = m[c.key] || '—';
+                  const display = (/^\d+(\.\d+)?$/.test(String(v).trim())) ? ('$' + Number(v).toFixed(2)) : v;
+                  return `<td class="p-2 text-center whitespace-nowrap font-semibold ${selMill === m.name ? 'bg-teal-50/70 text-teal-900' : 'text-slate-700'}">${esc(display)}</td>`;
+                }).join('')}
+              </tr>
+            `).join('')}
+            <tr class="bg-amber-50/60">
+              <td class="p-2 font-bold text-slate-800 whitespace-nowrap sticky left-0 bg-amber-50 z-10 border-r border-slate-200">Mode of Payment</td>
+              ${mills.map(m => `<td class="p-2 text-center whitespace-nowrap text-[11px] font-medium text-slate-700">${esc(m.payment || '—')}</td>`).join('')}
+            </tr>
+            <tr class="bg-sky-50/60">
+              <td class="p-2 font-bold text-slate-800 whitespace-nowrap sticky left-0 bg-sky-50 z-10 border-r border-slate-200">Capacity</td>
+              ${mills.map(m => `<td class="p-2 text-center whitespace-nowrap text-[11px] font-extrabold text-sky-900">${esc(m.capacity || '—')}</td>`).join('')}
+            </tr>
+          </tbody>
+        `;
+      }
+
+      window.appendYdCostingToPdf = function(doc, startY) {
+        const s = window._lastYdSummary || { grandTotal: 0, avgUsd: 0, avgBdt: 0, exRate: 122.5, rowTotals: {} };
+        const gd = (document.getElementById('yd-gd') || {}).value || '—';
+        const buyer = (document.getElementById('yd-buyer') || {}).value || '—';
+        const mill = ydActiveMillName || (document.getElementById('yd-mill-input') || {}).value || 'Manual';
+        const rows = YD_CATS.map(c => {
+          const wt = s.rowTotals[c.key] || 0;
+          const pct = s.grandTotal > 0 ? (wt / s.grandTotal) : 0;
+          const pr = parseFloat(ydCustomPrices[c.key]) || 0;
+          return [c.label, fmt(wt, 1) + ' kg', (pct * 100).toFixed(2) + '%', '$' + pr.toFixed(4), '$' + (pct * pr).toFixed(4)];
+        });
+        rows.push(['TOTAL / AVG', fmt(s.grandTotal, 1) + ' kg', '100.00%', `Ex: ${s.exRate}`, `$${s.avgUsd.toFixed(4)} (৳ ${fmt(s.avgBdt, 2)})`]);
+        doc.autoTable({
+          startY,
+          head: [[`YD Costing (GD: ${gd} | Buyer: ${buyer} | Mill: ${mill})`, 'Weight (kg)', 'Shade %', 'Rate ($/kg)', 'Actual Cost ($)']],
+          body: rows,
+          theme: 'grid',
+          styles: { fontSize: 8.5, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+          headStyles: { fillColor: [240, 253, 250], textColor: [15, 23, 42], fontStyle: 'bold' }
+        });
+        return doc.lastAutoTable.finalY + 12;
+      };
+
+      window.printYdComparisonPdf = function() {
+        if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF library loading...'); return; }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+        doc.setFillColor(241, 245, 249);
+        doc.rect(30, 22, 782, 30, 'F');
+        doc.setDrawColor(13, 148, 136);
+        doc.setLineWidth(1.5);
+        doc.line(30, 52, 812, 52);
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(13);
+        doc.setFont(undefined, 'bold');
+        doc.text('YARN DYEING APPROVAL & OFFER PRICE COMPARISON SHEET', 40, 42);
+
+        const mills = state.ydMills || [];
+        const head = [['Shade Category', ...mills.map(m => m.name)]];
+        const body = YD_CATS.map(c => [c.label, ...mills.map(m => {
+          const v = m[c.key] || '—';
+          return (/^\d+(\.\d+)?$/.test(String(v).trim())) ? ('$' + Number(v).toFixed(2)) : v;
+        })]);
+        body.push(['Mode of Payment', ...mills.map(m => m.payment || '—')]);
+        body.push(['Capacity', ...mills.map(m => m.capacity || '—')]);
+
+        doc.autoTable({
+          startY: 62,
+          margin: { left: 25, right: 25 },
+          head,
+          body,
+          theme: 'grid',
+          styles: { fontSize: 6.5, cellPadding: 3, textColor: [30, 41, 59], lineColor: [203, 213, 225], overflow: 'linebreak' },
+          headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' }
+        });
+        drawTexelatorPdfSignature(doc, 812, Math.min(doc.lastAutoTable.finalY + 20, 535));
+        const win = window.open(doc.output('bloburl'), '_blank');
+        if (!win) doc.save('Texelator_Yarn_Dyeing_Comparison_Sheet.pdf');
+      };
+
+      function upsertYdMill(millObj) {
+        const cleanName = String(millObj.name || '').trim();
+        if (!cleanName) return false;
+        const idx = state.ydMills.findIndex(m => m.name.toLowerCase() === cleanName.toLowerCase());
+        if (idx >= 0) {
+          state.ydMills[idx] = { ...state.ydMills[idx], ...millObj, name: state.ydMills[idx].name };
+        } else {
+          state.ydMills.push(millObj);
+        }
+        saveState();
+        renderYdMillDropdown();
+        renderYdComparisonTable();
+        return idx >= 0 ? 'updated' : 'added';
+      }
+
+      // Event bindings for Single Unified Yarn Dyed Costing Table
+      window.printYdCostingPdf = function() {
+        if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF library loading...'); return; }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+        doc.setFillColor(241, 245, 249);
+        doc.rect(40, 28, 515, 34, 'F');
+        doc.setDrawColor(13, 148, 136);
+        doc.setLineWidth(1.5);
+        doc.line(40, 62, 555, 62);
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(13.5);
+        doc.setFont(undefined, 'bold');
+        doc.text('YARN DYED ORDER PRICE CALCULATION', 50, 50);
+
+        const s = window._lastYdSummary || { grandTotal: 0, avgUsd: 0, avgBdt: 0, exRate: 122.5, rowTotals: {} };
+        const gd = (document.getElementById('yd-gd') || {}).value || '—';
+        const buyer = (document.getElementById('yd-buyer') || {}).value || '—';
+        const mill = s.activeMillLbl || 'Manual Rate';
+        const showBdt = Boolean((document.getElementById('yd-bdt-toggle') || {}).checked);
+        const cwHeaders = ydColorNames.map((cn, i) => (cn && cn.trim()) ? cn.trim() : `Color ${i + 1}`);
+        const head = [['Category', ...cwHeaders, 'Total (kg)', 'Shade %', 'Price ($)', 'Actual Cost ($)']];
+        const body = YD_CATS.map(c => {
+          const cwVals = ydColorNames.map((_, i) => {
+            const v = parseFloat((ydWeights[c.key] || [])[i]) || 0;
+            return v > 0 ? fmt(v, 1) : '—';
+          });
+          const wt = s.rowTotals[c.key] || 0;
+          const pct = s.grandTotal > 0 ? (wt / s.grandTotal) : 0;
+          const pr = parseFloat(ydCustomPrices[c.key]) || 0;
+          return [c.label, ...cwVals, fmt(wt, 1), (pct * 100).toFixed(2) + '%', '$' + pr.toFixed(4), '$' + (pct * pr).toFixed(4)];
+        });
+        const cwTotals = ydColorNames.map((_, i) => {
+          const sum = YD_CATS.reduce((acc, c) => acc + (parseFloat((ydWeights[c.key] || [])[i]) || 0), 0);
+          return sum > 0 ? fmt(sum, 1) : '0';
+        });
+        body.push(['TOTAL / AVG', ...cwTotals, fmt(s.grandTotal, 1) + ' kg', '100.00%', 'Avg.', `$${s.avgUsd.toFixed(4)}`]);
+
+        doc.autoTable({
+          startY: 74,
+          head: [[`GD: ${gd}`, `Buyer: ${buyer}`, `Dyeing Mill: ${mill}`, `Ex. Rate: ${s.exRate}`]],
+          body: [],
+          theme: 'grid',
+          headStyles: { fillColor: [248, 250, 252], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 9 }
+        });
+        doc.autoTable({
+          startY: doc.lastAutoTable.finalY + 8,
+          head,
+          body,
+          theme: 'grid',
+          styles: { fontSize: 8.5, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225] },
+          headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold' }
+        });
+        doc.autoTable({
+          startY: doc.lastAutoTable.finalY + 10,
+          head: [['Total Yarn (kg)', `Avg. Dyeing Cost (${mill})`, ...(showBdt ? ['Avg. Dyeing Cost (BDT)'] : [])]],
+          body: [[`${fmt(s.grandTotal, 2)} kg`, `$${s.avgUsd.toFixed(4)} / kg`, ...(showBdt ? [`৳ ${fmt(s.avgBdt, 2)} / kg`] : [])]],
+          theme: 'grid',
+          styles: { fontSize: 10, fontStyle: 'bold', cellPadding: 5, textColor: [15, 23, 42], fillColor: [240, 253, 250] },
+          headStyles: { fillColor: [13, 148, 136], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 }
+        });
+        drawTexelatorPdfSignature(doc, 555, Math.max(doc.lastAutoTable.finalY + 34, 725));
+        const win = window.open(doc.output('bloburl'), '_blank');
+        if (!win) doc.save(`Texelator_YD_Costing_${gd !== '—' ? gd : 'Report'}.pdf`);
+      };
+
+      const btnPrintYdCost = document.getElementById('btn-print-yd-cost-pdf');
+      if (btnPrintYdCost) btnPrintYdCost.addEventListener('click', window.printYdCostingPdf);
+
+      const ydUniTbl = document.getElementById('yd-unified-table');
+      if (ydUniTbl) {
+        ydUniTbl.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          const cwin = e.target.closest('.yd-cw-in');
+          if (cwin) {
+            e.preventDefault();
+            const catIdx = YD_CATS.findIndex(c => c.key === cwin.dataset.ydCat);
+            const cwIdx = Number(cwin.dataset.ydCw);
+            if (catIdx >= 0 && catIdx < YD_CATS.length - 1) {
+              const nxt = ydUniTbl.querySelector(`.yd-cw-in[data-yd-cat="${YD_CATS[catIdx + 1].key}"][data-yd-cw="${cwIdx}"]`);
+              if (nxt) { nxt.focus(); nxt.select(); }
+            } else if (cwIdx < ydColorNames.length - 1) {
+              const nxt = ydUniTbl.querySelector(`.yd-cw-in[data-yd-cat="${YD_CATS[0].key}"][data-yd-cw="${cwIdx + 1}"]`);
+              if (nxt) { nxt.focus(); nxt.select(); }
+            } else {
+              const nxtP = ydUniTbl.querySelector(`.yd-price-in[data-yd-price="${YD_CATS[0].key}"]`);
+              if (nxtP) { nxtP.focus(); nxtP.select(); }
+            }
+            return;
+          }
+          const pin = e.target.closest('.yd-price-in');
+          if (pin) {
+            e.preventDefault();
+            const catIdx = YD_CATS.findIndex(c => c.key === pin.dataset.ydPrice);
+            if (catIdx >= 0 && catIdx < YD_CATS.length - 1) {
+              const nxt = ydUniTbl.querySelector(`.yd-price-in[data-yd-price="${YD_CATS[catIdx + 1].key}"]`);
+              if (nxt) { nxt.focus(); nxt.select(); }
+            }
+          }
+        });
+        ydUniTbl.addEventListener('click', (e) => {
+          if (e.target.closest('#btn-yd-add-cw')) {
+            ydColorNames.push('');
+            YD_CATS.forEach(c => ydWeights[c.key].push(''));
+            renderYdTables();
+          }
+        });
+        ydUniTbl.addEventListener('input', (e) => {
+          const cname = e.target.closest('.yd-cname-in');
+          if (cname) {
+            ydColorNames[Number(cname.dataset.ydCname)] = cname.value;
+            return;
+          }
+          const cwin = e.target.closest('.yd-cw-in');
+          if (cwin) {
+            const cat = cwin.dataset.ydCat;
+            const cw = Number(cwin.dataset.ydCw);
+            if (!ydWeights[cat]) ydWeights[cat] = [];
+            ydWeights[cat][cw] = cwin.value;
+            renderYdTables();
+            // restore focus to edited input
+            const ref = ydUniTbl.querySelector(`.yd-cw-in[data-yd-cat="${cat}"][data-yd-cw="${cw}"]`);
+            if (ref) { ref.focus(); try { ref.setSelectionRange(ref.value.length, ref.value.length); } catch (_) {} }
+            return;
+          }
+          const pin = e.target.closest('.yd-price-in');
+          if (pin) {
+            const cat = pin.dataset.ydPrice;
+            ydCustomPrices[cat] = pin.value;
+            ydActiveMillName = '';
+            renderYdTables();
+            renderYdComparisonTable();
+            const ref = ydUniTbl.querySelector(`.yd-price-in[data-yd-price="${cat}"]`);
+            if (ref) { ref.focus(); try { ref.setSelectionRange(ref.value.length, ref.value.length); } catch (_) {} }
+          }
+        });
+      }
+      const ydMillInp = document.getElementById('yd-mill-input');
+      if (ydMillInp) {
+        ydMillInp.addEventListener('input', () => {
+          if (applyYdMillToPrices(ydMillInp.value)) {
+            renderYdTables();
+            renderYdComparisonTable();
+          }
+        });
+      }
+      const ydExRate = document.getElementById('yd-exrate');
+      if (ydExRate) {
+        ydExRate.addEventListener('input', () => {
+          if (ydActiveMillName) applyYdMillToPrices(ydActiveMillName);
+          renderYdTables();
+        });
+      }
+      const ydBdtToggle = document.getElementById('yd-bdt-toggle');
+      if (ydBdtToggle) ydBdtToggle.addEventListener('change', renderYdTables);
+      const btnYdClear = document.getElementById('btn-yd-clear');
+      if (btnYdClear) btnYdClear.addEventListener('click', () => {
+        ydColorNames = [''];
+        YD_CATS.forEach(c => { ydWeights[c.key] = ['']; ydCustomPrices[c.key] = ''; });
+        ydActiveMillName = '';
+        if (ydMillInp) ydMillInp.value = '';
+        renderYdTables();
+        renderYdComparisonTable();
+      });
+
+      const ydCsTbl = document.getElementById('yd-cs-table');
+      if (ydCsTbl) {
+        ydCsTbl.addEventListener('click', (e) => {
+          const th = e.target.closest('[data-pick-yd-mill]');
+          if (!th) return;
+          const mName = th.dataset.pickYdMill;
+          if (ydMillInp) ydMillInp.value = mName;
+          applyYdMillToPrices(mName);
+          renderYdTables();
+          renderYdComparisonTable();
+          showToast(`Applied ${mName} rates`);
+        });
+      }
+      const btnPrintYdCs = document.getElementById('btn-print-yd-cs-pdf');
+      if (btnPrintYdCs) btnPrintYdCs.addEventListener('click', window.printYdComparisonPdf);
+
+      const addMillBox = document.getElementById('yd-add-mill-box');
+      const btnAddMill = document.getElementById('btn-yd-add-mill');
+      const btnCancelMill = document.getElementById('btn-ydm-cancel');
+      const btnSaveMill = document.getElementById('btn-ydm-save');
+      if (btnAddMill && addMillBox) btnAddMill.addEventListener('click', () => addMillBox.classList.toggle('hidden'));
+      if (btnCancelMill && addMillBox) btnCancelMill.addEventListener('click', () => addMillBox.classList.add('hidden'));
+      if (btnSaveMill) {
+        btnSaveMill.addEventListener('click', () => {
+          const name = (document.getElementById('ydm-name').value || '').trim();
+          if (!name) { showToast('Enter Mill Name'); return; }
+          const res = upsertYdMill({
+            name,
+            white: document.getElementById('ydm-white').value.trim() || '—',
+            light: document.getElementById('ydm-light').value.trim() || '—',
+            medium: document.getElementById('ydm-med').value.trim() || '—',
+            dark: document.getElementById('ydm-dark').value.trim() || '—',
+            sdark: document.getElementById('ydm-sdark').value.trim() || '—',
+            payment: document.getElementById('ydm-pay').value.trim() || '—',
+            capacity: document.getElementById('ydm-cap').value.trim() || '—'
+          });
+          if (addMillBox) addMillBox.classList.add('hidden');
+          showToast(res === 'updated' ? `Updated ${name}` : `Added ${name}`);
+        });
+      }
+
+      const ydCsUpload = document.getElementById('input-yd-cs-upload');
+      if (ydCsUpload) {
+        ydCsUpload.addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          e.target.value = '';
+          const ext = file.name.split('.').pop().toLowerCase();
+          try {
+            if (ext === 'pdf') {
+              if (typeof pdfjsLib === 'undefined') { showToast('PDF parser not ready'); return; }
+              if (pdfjsLib.GlobalWorkerOptions) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+              const buf = await file.arrayBuffer();
+              const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+              let fullText = '';
+              for (let p = 1; p <= Math.min(pdf.numPages, 5); p++) {
+                const page = await pdf.getPage(p);
+                const tc = await page.getTextContent();
+                fullText += tc.items.map(it => it.str).join(' ') + '\n';
+              }
+              const pickPrice = (pat) => {
+                const m = fullText.match(pat);
+                return m ? m[1].trim() : '';
+              };
+              const millGuess = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+              const white = pickPrice(/white[^\d$]*(?:\$\s*)?(\d+(?:\.\d+)?(?:\s*tk)?)/i);
+              const light = pickPrice(/light[^\d$]*(?:\$\s*)?(\d+(?:\.\d+)?(?:\s*tk)?)/i);
+              const medium = pickPrice(/medium[^\d$]*(?:\$\s*)?(\d+(?:\.\d+)?(?:\s*tk)?)/i);
+              const dark = pickPrice(/(?<!special\s)dark[^\d$]*(?:\$\s*)?(\d+(?:\.\d+)?(?:\s*tk)?)/i);
+              const sdark = pickPrice(/special\s*dark[^\d$]*(?:\$\s*)?(\d+(?:\.\d+)?(?:\s*tk)?)/i);
+              const cap = pickPrice(/capacity[^\d]*(\d+\s*ton)/i);
+              if (white || light || medium || dark || sdark) {
+                const res = upsertYdMill({ name: millGuess, white: white || '—', light: light || '—', medium: medium || '—', dark: dark || '—', sdark: sdark || '—', payment: '—', capacity: cap || '—' });
+                showToast(`PDF ${res}: ${millGuess}`);
+              } else {
+                if (addMillBox) addMillBox.classList.remove('hidden');
+                document.getElementById('ydm-name').value = millGuess;
+                showToast('Could not auto-detect all rates from PDF — verify & save');
+              }
+            } else {
+              if (typeof XLSX === 'undefined') { showToast('Excel parser not ready'); return; }
+              const data = new Uint8Array(await file.arrayBuffer());
+              const wb = XLSX.read(data, { type: 'array' });
+              let updatedCount = 0;
+              wb.SheetNames.forEach(sName => {
+                const ws = wb.Sheets[sName];
+                const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                const hdrRowIdx = aoa.findIndex(r => r.some(c => /shade|category/i.test(String(c))) && r.filter(c => String(c).trim() !== '').length >= 2);
+                if (hdrRowIdx >= 0) {
+                  const hdr = aoa[hdrRowIdx].map(c => String(c || '').trim());
+                  const rowMap = {};
+                  for (let r = hdrRowIdx + 1; r < aoa.length; r++) {
+                    const lbl = String(aoa[r][0] || '').trim().toLowerCase();
+                    if (lbl) rowMap[lbl] = aoa[r];
+                  }
+                  const findRow = (pat) => {
+                    const k = Object.keys(rowMap).find(x => pat.test(x));
+                    return k ? rowMap[k] : [];
+                  };
+                  const rW = findRow(/^white/i), rL = findRow(/^light/i), rM = findRow(/^medium/i), rD = findRow(/^dark/i), rSD = findRow(/special.*dark/i), rP = findRow(/payment/i), rC = findRow(/cap/i);
+                  for (let col = 1; col < hdr.length; col++) {
+                    if (!hdr[col]) continue;
+                    upsertYdMill({
+                      name: hdr[col],
+                      white: rW[col] !== undefined && String(rW[col]).trim() !== '' ? String(rW[col]).trim() : '—',
+                      light: rL[col] !== undefined && String(rL[col]).trim() !== '' ? String(rL[col]).trim() : '—',
+                      medium: rM[col] !== undefined && String(rM[col]).trim() !== '' ? String(rM[col]).trim() : '—',
+                      dark: rD[col] !== undefined && String(rD[col]).trim() !== '' ? String(rD[col]).trim() : '—',
+                      sdark: rSD[col] !== undefined && String(rSD[col]).trim() !== '' ? String(rSD[col]).trim() : '—',
+                      payment: rP[col] !== undefined && String(rP[col]).trim() !== '' ? String(rP[col]).trim() : '—',
+                      capacity: rC[col] !== undefined && String(rC[col]).trim() !== '' ? String(rC[col]).trim() : '—'
+                    });
+                    updatedCount++;
+                  }
+                }
+              });
+              showToast(updatedCount ? `Updated/Added ${updatedCount} mill(s) from Excel` : 'No comparison table found in Excel');
+            }
+          } catch (err) {
+            showToast('Could not parse uploaded mill file');
+          }
+        });
+      }
+
+      renderYdMillDropdown();
+      renderYdTables();
+      renderYdComparisonTable();
+
+    
+      // Global Enter-to-next-input navigation inside calculators (Consumption & Calculation)
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const el = e.target;
+        if (!el || el.tagName !== 'INPUT') return;
+        if (el.id === 'excel-search-input' || el.closest('#yd-unified-table') || el.closest('form')) return;
+        const container = el.closest('#tab-calculator, #tab-loomprod');
+        if (!container) return;
+        const inputs = Array.from(container.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([disabled])'))
+          .filter(x => x.offsetParent !== null);
+        const idx = inputs.indexOf(el);
+        if (idx >= 0 && idx < inputs.length - 1) {
+          e.preventDefault();
+          inputs[idx + 1].focus();
+          try { inputs[idx + 1].select(); } catch (_) {}
+        }
+      });
 
     </script>
   <!-- Floating Multi-Select Column Filter Popover -->
