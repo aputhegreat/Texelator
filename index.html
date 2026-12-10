@@ -5610,17 +5610,15 @@
         const colorVal = group.designName || firstVal(f => f.colorDesign) || '—';
         const reqDateVal = firstVal(f => f.reqDate) || '—';
 
-        let totDel = 0, totOrd = 0, totReq = 0, totBal = 0;
+        let totDel = 0, totReq = 0, totBal = 0;
         const millsSet = new Set();
         const delEntries = [];
         group.items.forEach(it => {
           const f = extractGdFields(it.data, it.headers);
           const dQty = getDeliveryRowQty(it.data, it.headers, f);
-          const oQty = toNum(f.orderQty);
-          const rQty = toNum(f.reqQty);
+          const rQty = toNum(f.reqQty) || toNum(f.orderQty);
           const bQty = toNum(f.delBalance);
           totDel += dQty;
-          totOrd += oQty;
           totReq += rQty;
           totBal += bQty;
           const mName = resolveMillName(f) || (f.mill && String(f.mill).trim()) || '—';
@@ -5629,6 +5627,7 @@
           const dDateStr = dInfo.dateLabel || (f.deliveryDate ? String(f.deliveryDate).trim() : '—');
           if (dQty > 0 || (dDateStr && dDateStr !== '—')) {
             delEntries.push({
+              sortKey: dInfo.dateKey || '9999-99-99',
               date: dDateStr,
               qty: dQty,
               mill: mName,
@@ -5636,6 +5635,7 @@
             });
           }
         });
+        delEntries.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
         const millSummary = group.millName || Array.from(millsSet).join(', ') || '—';
         const cardUid = `del_${gIdx}`;
 
@@ -5679,9 +5679,8 @@
                       <i data-lucide="calendar" class="w-3 h-3"></i> Date-wise &rarr;
                     </button>
                   </div>
-                  <div class="flex justify-between gap-2 pt-1"><span class="text-slate-500">Requisition Date</span><strong class="text-slate-900 text-right">${esc(reqDateVal)}</strong></div>
-                  <div class="flex justify-between gap-2"><span class="text-slate-500">Total Order Qty</span><strong class="text-slate-900 text-right">${totOrd ? fmt(totOrd) : '—'}</strong></div>
-                  <div class="flex justify-between gap-2"><span class="text-slate-500">Total Requisition Qty</span><strong class="text-indigo-800 text-right">${totReq ? fmt(totReq) : '—'}</strong></div>
+                  <div class="flex justify-between gap-2 pt-1"><span class="text-slate-500">${isLocalDel ? 'DO Date' : 'Requisition Date'}</span><strong class="text-slate-900 text-right">${esc(reqDateVal)}</strong></div>
+                  <div class="flex justify-between gap-2"><span class="text-slate-500">${isLocalDel ? 'Total DO Qty' : 'Total Requisition Qty'}</span><strong class="text-indigo-800 text-right">${totReq ? fmt(totReq) : '—'}</strong></div>
                   <div class="flex justify-between gap-2"><span class="text-slate-500">Total Delivery Qty</span><strong class="text-teal-700 text-sm font-extrabold text-right">${fmt(totDel)}</strong></div>
                   <div class="flex justify-between gap-2"><span class="text-slate-500">Delivery Balance</span><strong class="text-rose-700 font-extrabold text-right">${fmt(totBal)}</strong></div>
                   <div class="flex justify-between gap-2"><span class="text-slate-500">Weaving Mill</span><strong class="text-emerald-800 text-right">${esc(millSummary)}</strong></div>
@@ -6685,7 +6684,7 @@
           const cardMap = new Map();
           g.items.forEach(it => {
             const f = extractGdFields(it.data, it.headers);
-            const dKey = f.colorDesign ? String(f.colorDesign).trim() : '';
+            const dKey = dMode === 'delivery' ? (String(activeExcelScope === 'local' ? (f.doNo || f.ppNo || f.planningWo || f.colorDesign || '') : (f.ppNo || f.planningWo || f.doNo || f.colorDesign || '')).trim()) : (f.colorDesign ? String(f.colorDesign).trim() : '');
             const mKey = dMode === 'delivery' ? (resolveMillName(f) || '') : (f.mill ? String(f.mill).trim() : (it.sheet || ''));
             const compositeKey = `${dKey}|||${mKey}`;
             if (!cardMap.has(compositeKey)) cardMap.set(compositeKey, { dKey, mKey, items: [] });
@@ -6730,7 +6729,25 @@
         const matchHeaders = Array.from(new Set(matches.flatMap(m => Object.keys(m.data))));
         const effHeaders = headers.length ? Array.from(new Set([...headers, ...matchHeaders])) : matchHeaders;
 
-        const UNIFIED_COLS = [
+        const DELIVERY_UNIFIED_COLS = [
+          { label: activeExcelScope === 'local' ? 'DO No' : 'PP No', pats: activeExcelScope === 'local' ? [/\bdo\s*(no|num|#|number)?\b/i, /d\.o\.?\s*(no|num|#|number)?/i, /delivery\s*order/i, /planning\s*w\s*\/?\s*o/i, /\bpp\s*(no|num|#|number)?\b/i] : [/marketing\s*pp/i, /mkt\.?\s*pp/i, /process(ing)?\s*pp/i, /\bpp\s*(no|num|#|number)?\b/i, /^pp$/i, /planning\s*w\s*\/?\s*o/i, /planning\s*(work\s*)?order/i, /work\s*order/i] },
+          { label: 'GD / LGD Number', pats: [/^(rpl|l)?\.?\s*gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\b(l?gd|rpl.?gd)\b/i, /order.?no/i] },
+          { label: 'Customer', pats: [/customer/i, /buyer/i, /client/i, /party/i] },
+          { label: 'Color / Design', pats: [/colou?r.*design/i, /colou?r/i, /design/i, /shade/i, /yd\s*pattern/i] },
+          { label: 'Construction (Fin / Greige)', pats: [/finish\s*const/i, /fin\.?\s*const/i, /f\.?\s*const/i, /^(?!.*(greige|grey)).*const/i], fallbackPats: [/greige\s*const/i, /grey\s*const/i, /g\.?\s*const/i, /const/i] },
+          { label: 'Greige Width', pats: [/greige\s*width/i, /grey\s*width/i, /g\.?\s*width/i, /^gw$/i] },
+          { label: 'Finish Width', pats: [/finish\s*width/i, /fin\.?\s*width/i, /f\.?\s*width/i, /^fw$/i] },
+          { label: 'Composition', pats: [/\bcomp(osition)?\b/i, /blend/i, /content/i] },
+          { label: 'PP Receive Date', pats: [/pp\s*rec/i, /req(uisition)?\.?\s*(date|dt)/i, /order\s*rec/i, /rec\.?\s*(date|dt)/i, /rcv\s*(date|dt)/i] },
+          { label: activeExcelScope === 'local' ? 'DO Qty' : 'Requisition Qty', isQty: true, pats: [/req(uisition)?\.?\s*(qty|quantity|qnty|yds|mtr|meter)/i, /pp\s*(qty|quantity|qnty|yds|mtr)/i, /do\s*(qty|quantity|qnty|yds|mtr)/i, /order\s*qty/i, /ord\.?\s*qty/i] },
+          { label: 'Delivered Quantity', isQty: true, pats: [/del\.?\s*qty/i, /delv\.?\s*qty/i, /dlv\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /delv\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /actual\s*del/i, /^(qty|quantity|qnty|yds|yards|mtr|meter|meters)$/i] },
+          { label: 'Last Delivery Date', pats: [/last\s*del(iv(ery)?)?\.?\s*(date|dt)?/i, /del\.?\s*(date|dt)/i, /delivery\s*(date|dt)/i, /challan\s*(date|dt)/i, /d[ei]spatch\s*(date|dt)/i, /^date$/i] },
+          { label: 'Delivery Balance', isQty: true, pats: [/del(iv(ery)?)?\.?\s*bal(ance)?/i, /delv\.?\s*bal/i, /dlv\.?\s*bal/i, /pending\s*del/i, /due\s*del/i, /undelivered/i, /^(?!.*(weav|yarn|open|clos|stock)).*\bbal(ance)?\b/i] },
+          { label: 'Weaving Balance', isQty: true, pats: [/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^w\/bal/i, /loom\s*bal/i, /prod\.?\s*bal/i] },
+          { label: 'Weaving Mill', pats: [/weaving\s*mill/i, /via\s*mill/i, /^mill$/i, /mill\s*name/i, /weaving\s*unit/i, /mill\s*unit/i, /mill/i] },
+          { label: 'Present Status', pats: [/present\s*status/i, /current\s*status/i, /order\s*status/i, /\bstatus\b/i] }
+        ];
+        const PROD_UNIFIED_COLS = [
           { label: 'GD / LGD Number', pats: [/^(rpl|l)?\.?\s*gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\b(l?gd|rpl.?gd)\b/i, /order.?no/i] },
           { label: 'Customer', pats: [/customer/i, /buyer/i, /client/i, /party/i] },
           { label: 'Color / Design', pats: [/colou?r.*design/i, /colou?r/i, /design/i, /shade/i, /yd\s*pattern/i] },
@@ -6760,7 +6777,7 @@
           { label: 'Weft Yarn Price', pats: [/weft.*(price|cost|rate|kg|yarn)/, /wft.*(price|cost|rate)/, /^weft$/] },
           { label: 'Dyeing / Twisting Price', pats: [/dye.*twist/, /dye.*(price|cost|rate)/, /twist.*(price|cost|rate)/, /^dyeing$/] }
         ];
-
+        const UNIFIED_COLS = dMode === 'delivery' ? DELIVERY_UNIFIED_COLS : PROD_UNIFIED_COLS;
         const usedHeaders = new Set();
         const activeCols = UNIFIED_COLS.map(col => {
           const matchedHeaders = effHeaders.filter(h => !usedHeaders.has(h) && col.pats.some(p => p.test(h.toLowerCase().trim())));
@@ -6798,7 +6815,7 @@
                   <td class="py-2 px-2.5 text-slate-400 font-semibold">${idx + 1}</td>
                   ${finalCols.map(c => {
                     let v = '';
-                    const isDateLikeVal = val => /^(\d{1,2}[-\/][A-Za-z]{3,9}[-\/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})$/.test(String(val || '').trim());
+                    const isDateLikeVal = val => { const sv = String(val || '').trim(); return /^(\d{1,2}[-\/\s][A-Za-z]{3,9}[-\/\s]\d{2,4}|\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})/.test(sv) || /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[-\/\s,]+\d{2,4}/i.test(sv); };
                     for (const k of c.keys) {
                       const raw = m.data[k];
                       if (raw !== undefined && String(raw).trim() !== '') {
