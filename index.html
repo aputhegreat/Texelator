@@ -5533,6 +5533,7 @@
         return {
           gd: pick([/^(rpl|l)?\.?\s*gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\b(l?gd|rpl.?gd)\b/i, /order.?no/i]),
           planningWo: pick([/planning\s*(work\s*)?order/i, /plan\.?\s*w\.?o\.?/i, /\bp\.?\s*w\.?o\.?\b/i, /work\s*order/i, /\bw\.?o\.?\s*(no|num|#|id)?\b/i, /^wo$/i, /job\s*order/i, /job\s*no/i]),
+          ppNo: pick([/marketing\s*pp/i, /mkt\.?\s*pp/i, /process(ing)?\s*pp/i, /\bpp\s*(no|num|#|number)?\b/i, /^pp$/i, /p\.p\.?\s*(no|num)?/i]),
           marketingConcern: pick([/marketing\s*concern/i, /mkt\.?\s*concern/i, /\bconcern\b/i, /marketing\s*person/i, /account\s*holder/i, /merchandiser/i]),
           process: pick([/^process$/i, /process\s*type/i, /finishing\s*process/i, /dye\s*type/i, /fabric\s*type/i, /^type$/i, /category/i]),
           customer: pick([/customer/, /buyer/, /client/, /party/, /account\s*name/, /account(?!\s*holder)/]),
@@ -5551,7 +5552,7 @@
           approvalDate: pick([/orig.*app/, /approval\s*date/, /app\.?\s*date/, /swatch\s*app/]),
           colorDesign: pick([/colou?r.*design/, /colou?r/, /design/, /shade/, /yd\s*pattern/]),
           orderQty: pick([/order\s*qty/i, /ord\.?\s*qty/i, /order\s*quantity/i, /ord\.?\s*quantity/i, /order\s*qnty/i, /order\s*yds/i, /ord\.?\s*yds/i, /order\s*mtr/i, /order\s*meter/i, /total\s*order/i, /ttl\.?\s*order/i, /gd\s*qty/i, /lgd\s*qty/i, /book(ing)?\s*qty/i, /^order$/i]),
-          delBalance: pick([/del(iv(ery)?)?\.?\s*bal(ance)?/i, /delv\.?\s*bal/i, /dlv\.?\s*bal/i, /pending\s*del(iv(ery)?)?/i, /due\s*del(iv(ery)?)?/i, /bal(ance)?\s*to\s*del/i, /undelivered/i, /un\s*deliv/i]),
+          delBalance: pick([/del(iv(ery)?)?\.?\s*bal(ance)?/i, /delv\.?\s*bal/i, /dlv\.?\s*bal/i, /pending\s*del(iv(ery)?)?/i, /due\s*del(iv(ery)?)?/i, /bal(ance)?\s*to\s*del/i, /undelivered/i, /un\s*deliv/i, /^(?!.*(weav|yarn|open|clos|stock)).*\bbal(ance)?\b/i]),
           delQty: pick([/del\.?\s*qty/i, /delv\.?\s*qty/i, /dlv\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /delv\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /deliv.*meter/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /greige\s*del/i, /grey\s*del/i, /fin(ish)?\.?\s*del/i, /actual\s*del/i, /^(?!.*(date|\bdt\b|bal|status|time|rate|price|ready|rdy|etd|last|1st|2nd|exp|plan|sched|req)).*(deliv|despatch|dispatch|issue|shipped|^delivery$|^delivered$)/i]),
           stock: pick([/^stock$/i, /greige\s*stock/i, /grey\s*stock/i, /fin.*stock/i, /in\s*stock/i, /inhand\s*stock/i, /ready\s*stock/i, /physical\s*stock/i, /avail.*stock/i, /closing\s*stock/i, /cl\.?\s*stock/i, /bal(ance)?\s*stock/i, /mill\s*stock/i, /stock\s*(qty|quantity|yds|mtr|pcs)/i, /^(?!.*(date|\bdt\b|rate|price|cost|val|open)).*stock/i]),
           weaveBalance: pick([/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^w\/bal/i, /loom\s*bal/i, /prod\.?\s*bal/i, /weav(e|ing)\s*due/i, /pending\s*qty/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*(weav.*bal|bal.*weav)/i, /^(?!.*(del|ship|yarn|dye|fin|order|ord|pay|open|clos|greige|grey|stock)).*\b(bal\.?\s*qty|balance)\b/i]),
@@ -5644,6 +5645,7 @@
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Order &amp; Fabric Details</div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">GD</span><strong class="text-slate-900 text-right">${esc(gdVal)}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Planning Work Order</span><strong class="text-indigo-700 text-right">${esc(woVal)}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">PP No</span><strong class="text-slate-900 text-right">${esc(firstVal(f => f.ppNo) || '—')}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Buyer Name</span><strong class="text-slate-900 text-right">${esc(buyerVal)}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Marketing Concern</span><strong class="text-slate-800 text-right">${esc(concernVal)}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Process</span><strong class="text-teal-800 text-right">${esc(processVal)}</strong></div>
@@ -5655,7 +5657,7 @@
                 <div class="space-y-2">
                   <div class="flex items-center justify-between">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Delivery Details</span>
-                    <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 text-[10px] font-extrabold">${delEntries.length} ${delEntries.length > 1 ? 'Entries' : 'Entry'}</span>
+                    
                   </div>
                   ${singleEntry ? `
                     <div class="flex justify-between gap-2 pt-1"><span class="text-slate-500">Delivery Date</span><strong class="text-slate-900 text-right">${esc(singleEntry.date)}</strong></div>
@@ -5793,16 +5795,15 @@
       function isValidMillName(raw) {
         const s = String(raw || '').trim();
         if (!s) return false;
-        if (/^(yds|yard|yards|mtr|meter|meters|pcs|pc|kg|kgs|lbs|gm|g|unit|uom|total|grand\s*total|sub\s*total|all|n\/?a|-|—)$/i.test(s)) return false;
+        if (/^(yds|yard|yards|mtr|meter|meters|pcs|pc|kg|kgs|lbs|gm|g|unit|uom|total|grand\s*total|sub\s*total|all|n\/?a|-|—|running|completed?|closed?|pending|hold|cancel(led|ed)?|w\/?f\s*deliv(ery)?|wait\s*for\s*deliv(ery)?|delivered|wip|in\s*progress|sheet\s*\d*|data|summary|report|stock|delivery|production|unspecified)$/i.test(s)) return false;
         if (/^\d+(\.\d+)?$/.test(s)) return false;
         return true;
       }
 
-      function resolveMillName(f, sheetName) {
+      function resolveMillName(f) {
         if (isValidMillName(f.mill)) return String(f.mill).trim();
         if (isValidMillName(f.viaMill)) return String(f.viaMill).trim();
-        const sh = String(sheetName || '').trim();
-        return isValidMillName(sh) ? sh : 'Unspecified';
+        return null;
       }
 
       function parseExcelDateInfo(val, fallbackSheetName) {
@@ -5823,10 +5824,8 @@
           }
           const s = String(raw).trim();
           if (!s) return null;
-          // YYYY-MM-DD
           let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
           if (m) return mkResult(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-          // DD-Mon-YYYY or DD-Mon-YY
           m = s.match(/^(\d{1,2})[-\/\s]([a-zA-Z]{3,9})[-\/\s,](\d{2,4})/);
           if (m) {
             const d = Number(m[1]);
@@ -5836,7 +5835,6 @@
             if (y < 100) y += 2000;
             if (mIdx >= 0) return mkResult(y, mIdx, d);
           }
-          // DD/MM/YYYY or DD-MM-YYYY
           m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})/);
           if (m) {
             const a = Number(m[1]), b = Number(m[2]);
@@ -5845,7 +5843,6 @@
             if (b >= 1 && b <= 12) return mkResult(y, b - 1, a);
             if (a >= 1 && a <= 12) return mkResult(y, a - 1, b);
           }
-          // Mon-YYYY or Mon-YY or Month YYYY
           m = s.match(/\b([a-zA-Z]{3,9})[-\/\s,]*(\d{2,4})\b/);
           if (m) {
             const mn = m[1].toLowerCase();
@@ -5855,7 +5852,6 @@
             if (y < 100) y += 2000;
             if (mIdx >= 0 && y >= 1990 && y <= 2100) return mkResult(y, mIdx, null);
           }
-          // Month name only -> default to 2026
           const low = s.toLowerCase();
           for (let i = 0; i < 12; i++) {
             if (new RegExp(`\\b(${months[i].toLowerCase()}|${fullMonths[i]})\\b`, 'i').test(low)) {
@@ -5892,25 +5888,39 @@
         balSec.classList.remove('hidden');
         sumSec.classList.remove('hidden');
 
-        // 1. Mill-wise Delivery Balance (ONLY rows with Delivery Balance > 0)
-        const balRows = [];
-        const millBalMap = new Map();
+        // 1. Mill-wise Delivery Balance (preserves original negative figures like -5,000 & includes W/F Delivery / W for Delivery)
+        const rawBalCandidates = [];
+        let hasAnyNegativeBal = false;
         matches.forEach(it => {
           const f = extractGdFields(it.data, it.headers);
           if (/^(total|grand\s*total|sub\s*total)$/i.test(String(f.gd || '').trim()) || /^(total|grand\s*total|sub\s*total)$/i.test(String(f.mill || '').trim())) return;
+          const mill = resolveMillName(f);
+          if (!mill) return;
           const hdrs = Array.isArray(it.headers) ? it.headers : Object.keys(it.data || {});
-          const hasExplicitDelBal = hdrs.some(h => /del(iv(ery)?)?\.?\s*bal|delv\.?\s*bal|dlv\.?\s*bal|pending\s*del|due\s*del|bal(ance)?\s*to\s*del|undelivered|un\s*deliv/i.test(String(h || '')));
+          const hasExplicitDelBal = hdrs.some(h => /del(iv(ery)?)?\.?\s*bal|delv\.?\s*bal|dlv\.?\s*bal|pending\s*del|due\s*del|bal(ance)?\s*to\s*del|undelivered|un\s*deliv|^(?!.*(weav|yarn|open|clos|stock)).*\bbal(ance)?\b/i.test(String(h || '')));
           const ord = toNum(f.orderQty);
           const del = getDeliveryRowQty(it.data, it.headers, f);
-          let bal = toNum(f.delBalance);
-          if (!hasExplicitDelBal && bal <= 0 && ord > 0 && ord > del) {
-            bal = ord - del;
+          const hasRawBal = f.delBalance !== null && f.delBalance !== undefined && String(f.delBalance).trim() !== '';
+          let bal = hasRawBal ? toNum(f.delBalance) : 0;
+          if (!hasExplicitDelBal && !hasRawBal && ord > 0 && del < ord) {
+            bal = del - ord;
           }
-          if (bal > 0) {
-            const mill = resolveMillName(f, it.sheet);
+          if (bal < 0) hasAnyNegativeBal = true;
+          const isWfDel = /w\.?\s*(\/|for)?\s*f?\s*del|wait.*del/i.test(String(f.status || ''));
+          rawBalCandidates.push({ it, f, mill, hasExplicitDelBal, hasRawBal, ord, del, bal, isWfDel });
+        });
+
+        const balRows = [];
+        const millBalMap = new Map();
+        rawBalCandidates.forEach(({ it, f, mill, hasExplicitDelBal, hasRawBal, ord, del, bal, isWfDel }) => {
+          const keep = hasAnyNegativeBal
+            ? (bal < 0 || isWfDel)
+            : ((hasRawBal && bal !== 0) || (!hasExplicitDelBal && bal < 0) || isWfDel);
+          if (keep) {
             balRows.push({
               flatIdx: it.flatIdx,
               gd: f.gd || '—',
+              ppNo: f.ppNo || '—',
               customer: f.customer || '—',
               construction: f.finishConst || f.greigeConst || '—',
               mill,
@@ -5919,18 +5929,16 @@
               delBalance: bal,
               status: f.status || '—'
             });
-            if (!millBalMap.has(mill)) millBalMap.set(mill, { mill, totalBal: 0, count: 0 });
-            const mEntry = millBalMap.get(mill);
-            mEntry.totalBal += bal;
-            mEntry.count += 1;
+            if (!millBalMap.has(mill)) millBalMap.set(mill, { mill, totalBal: 0 });
+            millBalMap.get(mill).totalBal += bal;
           }
         });
 
-        const millList = Array.from(millBalMap.values()).sort((a, b) => b.totalBal - a.totalBal);
+        const millList = Array.from(millBalMap.values()).sort((a, b) => a.mill.localeCompare(b.mill));
         const millSel = document.getElementById('del-bal-mill-filter');
         if (millSel) {
           const prev = window._delBalMillFilter || '__ALL__';
-          millSel.innerHTML = '<option value="__ALL__">All Mills (' + millList.length + ')</option>' +
+          millSel.innerHTML = '<option value="__ALL__">All Mills</option>' +
             millList.map(m => `<option value="${esc(m.mill)}">${esc(m.mill)} (${fmt(m.totalBal)})</option>`).join('');
           millSel.value = millList.some(m => m.mill === prev) ? prev : '__ALL__';
           window._delBalMillFilter = millSel.value;
@@ -5943,17 +5951,17 @@
         const grandDelTotal = filteredBalRows.reduce((s, r) => s + r.delQty, 0);
 
         const badge = document.getElementById('del-bal-total-badge');
-        if (badge) badge.textContent = `Total Balance: ${fmt(grandBalTotal)} (${filteredBalRows.length} items)`;
+        if (badge) badge.textContent = `Total Balance: ${fmt(grandBalTotal)}`;
 
         const cardsWrap = document.getElementById('del-bal-mill-cards');
         if (cardsWrap) {
           if (!millList.length) {
-            cardsWrap.innerHTML = '<span class="text-xs text-amber-800 font-semibold">No positive Delivery Balance rows found in current filter.</span>';
+            cardsWrap.innerHTML = '<span class="text-xs text-amber-800 font-semibold">No Delivery Balance records found in current filter.</span>';
           } else {
             cardsWrap.innerHTML = millList.map(m => {
               const isAct = activeMill === m.mill;
               return `<button type="button" data-del-mill="${esc(m.mill)}" class="px-3 py-1.5 rounded-xl border text-left transition cursor-pointer ${isAct ? 'bg-amber-600 text-white border-amber-700 shadow-sm' : 'bg-white hover:bg-amber-100/70 text-slate-800 border-amber-200'}">
-                <div class="text-[10px] font-bold uppercase opacity-80">${esc(m.mill)} • ${m.count} rows</div>
+                <div class="text-[10px] font-bold uppercase opacity-80">${esc(m.mill)}</div>
                 <div class="text-xs font-extrabold">${fmt(m.totalBal)}</div>
               </button>`;
             }).join('');
@@ -5964,13 +5972,14 @@
         window._lastDelBalExport = { rows: filteredBalRows, totalBal: grandBalTotal, totalOrd: grandOrdTotal, totalDel: grandDelTotal, millList };
         if (balTableWrap) {
           if (!filteredBalRows.length) {
-            balTableWrap.innerHTML = '<div class="p-5 text-center text-xs text-slate-500">No Delivery Balance quantities (&gt; 0) to display.</div>';
+            balTableWrap.innerHTML = '<div class="p-5 text-center text-xs text-slate-500">No Delivery Balance quantities to display.</div>';
           } else {
             balTableWrap.innerHTML = `
               <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
                   <tr>
                     <th class="py-2 px-3 font-bold whitespace-nowrap">GD No</th>
+                    <th class="py-2 px-2 font-bold whitespace-nowrap">PP No</th>
                     <th class="py-2 px-2 font-bold whitespace-nowrap">Customer</th>
                     <th class="py-2 px-2 font-bold whitespace-nowrap">Construction</th>
                     <th class="py-2 px-2 font-bold whitespace-nowrap">Mill</th>
@@ -5981,22 +5990,23 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${filteredBalRows.slice(0, 100).map(r => `
+                  ${filteredBalRows.slice(0, 150).map(r => `
                     <tr data-ex-row-ref="${r.flatIdx}" class="hover:bg-amber-50/60 cursor-pointer transition">
                       <td class="py-1.5 px-3 font-extrabold text-slate-900 whitespace-nowrap">${esc(r.gd)}</td>
+                      <td class="py-1.5 px-2 text-indigo-700 font-semibold whitespace-nowrap">${esc(r.ppNo)}</td>
                       <td class="py-1.5 px-2 text-slate-700">${esc(r.customer)}</td>
                       <td class="py-1.5 px-2 text-teal-800 font-semibold">${esc(r.construction)}</td>
                       <td class="py-1.5 px-2 font-semibold text-slate-800 whitespace-nowrap">${esc(r.mill)}</td>
                       <td class="py-1.5 px-2 text-right font-medium text-slate-600">${r.orderQty ? fmt(r.orderQty) : '—'}</td>
                       <td class="py-1.5 px-2 text-right font-medium text-teal-700">${r.delQty ? fmt(r.delQty) : '—'}</td>
                       <td class="py-1.5 px-2 text-right font-extrabold text-amber-700">${fmt(r.delBalance)}</td>
-                      <td class="py-1.5 px-3 text-slate-600">${esc(r.status)}</td>
+                      <td class="py-1.5 px-3 text-slate-700 font-semibold whitespace-nowrap">${esc(r.status)}</td>
                     </tr>
                   `).join('')}
                 </tbody>
                 <tfoot>
                   <tr class="bg-slate-900 text-white font-extrabold">
-                    <td colspan="4" class="py-2 px-3">TOTAL (${filteredBalRows.length} items)</td>
+                    <td colspan="5" class="py-2 px-3">TOTAL</td>
                     <td class="py-2 px-2 text-right text-slate-300">${fmt(grandOrdTotal)}</td>
                     <td class="py-2 px-2 text-right text-teal-300">${fmt(grandDelTotal)}</td>
                     <td class="py-2 px-2 text-right text-amber-300">${fmt(grandBalTotal)}</td>
@@ -6013,16 +6023,17 @@
         const monthsFull = ['January','February','March','April','May','June','July','August','September','October','November','December'];
         const millSet = new Set();
         const yearSet = new Set(['2026']);
-        const monthCellTotals = new Map(); // `${mill}|||${monthKey}` -> qty
-        const dayCellTotals = new Map();   // `${mill}|||${dateKey}` -> qty
-        const dayRecords = []; // { dateKey, dateLabel, mill, qty }
+        const monthCellTotals = new Map();
+        const dayCellTotals = new Map();
+        const dayRecords = [];
 
         matches.forEach(it => {
           const f = extractGdFields(it.data, it.headers);
           if (/^(total|grand\s*total|sub\s*total)$/i.test(String(f.gd || '').trim()) || /^(total|grand\s*total|sub\s*total)$/i.test(String(f.mill || '').trim())) return;
+          const mill = resolveMillName(f);
+          if (!mill) return;
           const qty = getDeliveryRowQty(it.data, it.headers, f);
           if (qty <= 0) return;
-          const mill = resolveMillName(f, it.sheet);
           const dInfo = parseExcelDateInfo(f.deliveryDate, it.sheet);
           millSet.add(mill);
           if (dInfo.year) yearSet.add(dInfo.year);
@@ -6035,7 +6046,6 @@
           }
         });
 
-        // Populate Year dropdown (default 2026)
         const yearSel = document.getElementById('del-summary-year');
         const yearsSorted = Array.from(yearSet).sort();
         if (yearSel) {
@@ -6045,7 +6055,6 @@
         }
         const activeYear = window._delSummaryYear || '2026';
 
-        // Populate Month->Day dropdown
         const monthSel = document.getElementById('del-summary-month');
         if (monthSel) {
           monthSel.innerHTML = `<option value="ALL">All Months (${activeYear})</option>` +
@@ -6057,7 +6066,6 @@
         }
         const activeMonth = window._delSummaryMonth || 'ALL';
 
-        // Last Day / Yesterday strip
         const lastModeEl = document.getElementById('del-lastday-mode');
         if (lastModeEl) lastModeEl.value = window._delLastDayMode || 'last_day';
         const lastMode = window._delLastDayMode || 'last_day';
@@ -6093,19 +6101,16 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2.5 py-1 rounded-lg bg-indigo-900 text-white text-[11px] font-extrabold">${titleTag}: ${esc(targetDateLabel)}</span>
-                <span class="text-xs font-extrabold text-indigo-950">Total: ${fmt(dayGrandTotal)} (${dayMatches.length} entries)</span>
+                <span class="text-xs font-extrabold text-indigo-950">Total: ${fmt(dayGrandTotal)}</span>
               </div>
               <div class="flex flex-wrap gap-1.5">${millChips || '<span class="text-xs text-slate-500">No dated delivery records found for this day.</span>'}</div>
             </div>
           `;
         }
 
-        // Build Matrix Columns/Rows:
-        // If activeMonth === 'ALL' -> 12 Months of activeYear side-by-side (Jan 2026 .. Dec 2026)
-        // If activeMonth !== 'ALL' -> Day 1 .. 28/29/30/31 of that Month!
         const mills = Array.from(millSet).sort();
         const isDayView = activeMonth !== 'ALL';
-        const periodList = []; // { key, label, monthPad? }
+        const periodList = [];
         let activeCellMap = monthCellTotals;
 
         if (!isDayView) {
@@ -6119,7 +6124,7 @@
           const mShort = monthsShort[Number(activeMonth) - 1] || activeMonth;
           for (let d = 1; d <= daysCount; d++) {
             const dPad = String(d).padStart(2, '0');
-            periodList.push({ key: `${activeYear}-${activeMonth}-${dPad}`, label: `${d}` , fullLabel: `${dPad}-${mShort}-${activeYear}` });
+            periodList.push({ key: `${activeYear}-${activeMonth}-${dPad}`, label: `${d}`, fullLabel: `${dPad}-${mShort}-${activeYear}` });
           }
           activeCellMap = dayCellTotals;
         }
@@ -6143,7 +6148,6 @@
           if (!mills.length) {
             matrixWrap.innerHTML = '<div class="p-5 text-center text-xs text-slate-500">No delivery quantity data found to summarize.</div>';
           } else if (!isFlipped) {
-            // Rows = Mills, Cols = 12 Months (2026) OR Days 1..30/31
             const colTotals = new Array(periodList.length).fill(0);
             let grandAll = 0;
             const bodyHtml = mills.map(m => {
@@ -6177,7 +6181,7 @@
                 <tbody class="divide-y divide-slate-100">${bodyHtml}</tbody>
                 <tfoot>
                   <tr class="bg-slate-900 text-white font-extrabold">
-                    <td class="py-2 px-3 sticky left-0 bg-slate-900 whitespace-nowrap">GRAND TOTAL (${mills.length} Mills)</td>
+                    <td class="py-2 px-3 sticky left-0 bg-slate-900 whitespace-nowrap">GRAND TOTAL</td>
                     ${colTotals.map(t => `<td class="py-2 px-2 text-right text-teal-300 whitespace-nowrap">${fmt(t)}</td>`).join('')}
                     <td class="py-2 px-3 text-right text-amber-300 whitespace-nowrap">${fmt(grandAll)}</td>
                   </tr>
@@ -6185,7 +6189,6 @@
               </table>
             `;
           } else {
-            // Rows = Months (2026) OR Days 1..30/31, Cols = Mills
             const colTotals = new Array(mills.length).fill(0);
             let grandAll = 0;
             const bodyHtml = periodList.map(p => {
@@ -6265,100 +6268,139 @@
 
       document.getElementById('btn-print-del-bal')?.addEventListener('click', () => {
         const exp = window._lastDelBalExport;
-        if (!exp || !exp.rows.length || !window.jspdf) return alert('No Delivery Balance data to print.');
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        doc.setFontSize(13);
-        doc.setFont(undefined, 'bold');
-        doc.text(`Texelator - Mill-wise Delivery Balance (${getScopeLabel(activeExcelScope)})`, 14, 15);
-        doc.setFontSize(9);
-        doc.setFont(undefined, 'normal');
-        doc.text(`Total Delivery Balance: ${fmt(exp.totalBal)} | Items: ${exp.rows.length}`, 14, 21);
-        const body = exp.rows.map(r => [r.gd, r.customer, r.construction, r.mill, r.orderQty ? fmt(r.orderQty) : '-', r.delQty ? fmt(r.delQty) : '-', fmt(r.delBalance), r.status]);
-        body.push(['TOTAL', '', '', '', fmt(exp.totalOrd), fmt(exp.totalDel), fmt(exp.totalBal), '']);
-        doc.autoTable({
-          startY: 25,
-          head: [['GD No', 'Customer', 'Construction', 'Mill', 'Order Qty', 'Delivered Qty', 'Delivery Balance', 'Status']],
-          body,
-          theme: 'grid',
-          styles: { fontSize: 7.5, cellPadding: 2 },
-          headStyles: { fillColor: [180, 83, 9], textColor: 255, fontStyle: 'bold' },
-          didParseCell: (data) => {
-            if (data.row.index === body.length - 1) {
-              data.cell.styles.fillColor = [15, 23, 42];
-              data.cell.styles.textColor = [255, 255, 255];
-              data.cell.styles.fontStyle = 'bold';
+        if (!exp || !exp.rows.length) {
+          if (typeof showToast === 'function') showToast('No Delivery Balance data to print.');
+          else alert('No Delivery Balance data to print.');
+          return;
+        }
+        if (!(window.jspdf && window.jspdf.jsPDF)) { window.print(); return; }
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+          const cleanPdf = (v) => (v === null || v === undefined || v === '—' || String(v).trim() === '') ? '-' : String(v);
+          const body = exp.rows.map(r => [cleanPdf(r.gd), cleanPdf(r.ppNo), cleanPdf(r.customer), cleanPdf(r.construction), cleanPdf(r.mill), r.orderQty ? fmt(r.orderQty) : '-', r.delQty ? fmt(r.delQty) : '-', fmt(r.delBalance), cleanPdf(r.status)]);
+          doc.autoTable({
+            startY: 68,
+            margin: { top: 68, bottom: 56, left: 36, right: 36 },
+            showHead: 'everyPage',
+            showFoot: 'lastPage',
+            rowPageBreak: 'avoid',
+            head: [['GD No', 'PP No', 'Customer', 'Construction', 'Mill', 'Order Qty', 'Delivered Qty', 'Delivery Balance', 'Status']],
+            body,
+            foot: [['TOTAL', '', '', '', '', fmt(exp.totalOrd), fmt(exp.totalDel), fmt(exp.totalBal), '']],
+            theme: 'grid',
+            styles: { halign: 'center', valign: 'middle', fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+            headStyles: { halign: 'center', valign: 'middle', fillColor: [180, 83, 9], textColor: 255, fontStyle: 'bold' },
+            footStyles: { halign: 'center', valign: 'middle', fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
+            didDrawPage: (data) => {
+              doc.setFillColor(241, 245, 249);
+              doc.rect(36, 22, 770, 32, 'F');
+              doc.setDrawColor(180, 83, 9);
+              doc.setLineWidth(1.5);
+              doc.line(36, 54, 806, 54);
+              doc.setTextColor(15, 23, 42);
+              doc.setFontSize(12);
+              doc.setFont(undefined, 'bold');
+              doc.text(`MILL-WISE DELIVERY BALANCE (${getScopeLabel(activeExcelScope).toUpperCase()})`, 46, 42);
+              doc.setFont(undefined, 'normal');
+              doc.setFontSize(8.5);
+              doc.setTextColor(100, 116, 139);
+              doc.text(`Total Balance: ${fmt(exp.totalBal)}  |  Page ${data.pageNumber}`, 796, 42, { align: 'right' });
+              drawTexelatorPdfSignature(doc, 806, 542);
             }
-          }
-        });
-        if (typeof drawTexelatorPdfSignature === 'function') drawTexelatorPdfSignature(doc);
-        try { window.open(doc.output('bloburl'), '_blank'); } catch (_) { doc.save('Texelator_Delivery_Balance.pdf'); }
+          });
+          let win = null;
+          try { win = window.open(doc.output('bloburl'), '_blank'); } catch (_) {}
+          if (!win) doc.save('Texelator_Delivery_Balance.pdf');
+        } catch (err) {
+          console.error('Delivery Balance PDF error:', err);
+          alert('PDF error: ' + (err && err.message ? err.message : err));
+        }
       });
 
       document.getElementById('btn-print-del-summary')?.addEventListener('click', () => {
         const exp = window._lastDelSummaryExport;
-        if (!exp || !exp.mills.length || !window.jspdf) return alert('No Delivery Summary data to print.');
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        doc.setFontSize(13);
-        doc.setFont(undefined, 'bold');
-        const subTitle = exp.isDayView ? `${exp.activeYear}-${exp.activeMonth} (Day-wise)` : `${exp.activeYear} Monthly`;
-        doc.text(`Texelator - Delivery Summary ${subTitle} (${getScopeLabel(activeExcelScope)})`, 14, 15);
-        doc.setFontSize(9);
-        doc.setFont(undefined, 'normal');
-        const dayChips = Array.from(exp.dayMillMap.entries()).map(([m, q]) => `${m}: ${fmt(q)}`).join(' | ');
-        doc.text(`${exp.lastDayTitle} | Total: ${fmt(exp.dayGrandTotal)}${dayChips ? ' (' + dayChips + ')' : ''}`, 14, 21);
-
-        let head = [], body = [];
-        if (!exp.isFlipped) {
-          head = [[exp.isDayView ? 'Mill \\ Day' : 'Mill \\ Month', ...exp.periodList.map(p => p.label), 'Total']];
-          const colTotals = new Array(exp.periodList.length).fill(0);
-          let grand = 0;
-          exp.mills.forEach(m => {
-            let rSum = 0;
-            const row = [m];
-            exp.periodList.forEach((p, idx) => {
-              const v = exp.activeCellMap.get(`${m}|||${p.key}`) || 0;
-              rSum += v; colTotals[idx] += v;
-              row.push(v > 0 ? fmt(v) : '-');
-            });
-            grand += rSum; row.push(fmt(rSum));
-            body.push(row);
-          });
-          body.push(['GRAND TOTAL', ...colTotals.map(t => fmt(t)), fmt(grand)]);
-        } else {
-          head = [[exp.isDayView ? 'Day \\ Mill' : 'Month \\ Mill', ...exp.mills, 'Total']];
-          const colTotals = new Array(exp.mills.length).fill(0);
-          let grand = 0;
-          exp.periodList.forEach(p => {
-            let rSum = 0;
-            const row = [p.fullLabel || p.label];
-            exp.mills.forEach((m, idx) => {
-              const v = exp.activeCellMap.get(`${m}|||${p.key}`) || 0;
-              rSum += v; colTotals[idx] += v;
-              row.push(v > 0 ? fmt(v) : '-');
-            });
-            grand += rSum; row.push(fmt(rSum));
-            body.push(row);
-          });
-          body.push(['GRAND TOTAL', ...colTotals.map(t => fmt(t)), fmt(grand)]);
+        if (!exp || !exp.mills.length) {
+          if (typeof showToast === 'function') showToast('No Delivery Summary data to print.');
+          else alert('No Delivery Summary data to print.');
+          return;
         }
-        doc.autoTable({
-          startY: 26,
-          head, body,
-          theme: 'grid',
-          styles: { fontSize: exp.isDayView && !exp.isFlipped ? 5.5 : 7.5, cellPadding: exp.isDayView && !exp.isFlipped ? 1 : 2, halign: 'center' },
-          headStyles: { fillColor: [49, 46, 129], textColor: 255, fontStyle: 'bold' },
-          didParseCell: (data) => {
-            if (data.row.index === body.length - 1) {
-              data.cell.styles.fillColor = [15, 23, 42];
-              data.cell.styles.textColor = [255, 255, 255];
-              data.cell.styles.fontStyle = 'bold';
-            }
+        if (!(window.jspdf && window.jspdf.jsPDF)) { window.print(); return; }
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+          const subTitle = exp.isDayView ? `${exp.activeYear}-${exp.activeMonth} (Day-wise)` : `${exp.activeYear} Monthly`;
+          const dayChips = Array.from(exp.dayMillMap.entries()).map(([m, q]) => `${m}: ${fmt(q)}`).join(' | ');
+          let head = [], body = [], foot = [];
+          if (!exp.isFlipped) {
+            head = [[exp.isDayView ? 'Mill / Day' : 'Mill / Month', ...exp.periodList.map(p => p.label), 'Total']];
+            const colTotals = new Array(exp.periodList.length).fill(0);
+            let grand = 0;
+            exp.mills.forEach(m => {
+              let rSum = 0;
+              const row = [m];
+              exp.periodList.forEach((p, idx) => {
+                const v = exp.activeCellMap.get(`${m}|||${p.key}`) || 0;
+                rSum += v; colTotals[idx] += v;
+                row.push(v > 0 ? fmt(v) : '-');
+              });
+              grand += rSum; row.push(fmt(rSum));
+              body.push(row);
+            });
+            foot = [['GRAND TOTAL', ...colTotals.map(t => fmt(t)), fmt(grand)]];
+          } else {
+            head = [[exp.isDayView ? 'Day / Mill' : 'Month / Mill', ...exp.mills, 'Total']];
+            const colTotals = new Array(exp.mills.length).fill(0);
+            let grand = 0;
+            exp.periodList.forEach(p => {
+              let rSum = 0;
+              const row = [p.fullLabel || p.label];
+              exp.mills.forEach((m, idx) => {
+                const v = exp.activeCellMap.get(`${m}|||${p.key}`) || 0;
+                rSum += v; colTotals[idx] += v;
+                row.push(v > 0 ? fmt(v) : '-');
+              });
+              grand += rSum; row.push(fmt(rSum));
+              body.push(row);
+            });
+            foot = [['GRAND TOTAL', ...colTotals.map(t => fmt(t)), fmt(grand)]];
           }
-        });
-        if (typeof drawTexelatorPdfSignature === 'function') drawTexelatorPdfSignature(doc);
-        try { window.open(doc.output('bloburl'), '_blank'); } catch (_) { doc.save('Texelator_Delivery_Summary.pdf'); }
+          doc.autoTable({
+            startY: 74,
+            margin: { top: 74, bottom: 56, left: 28, right: 28 },
+            showHead: 'everyPage',
+            showFoot: 'lastPage',
+            rowPageBreak: 'avoid',
+            head, body, foot,
+            theme: 'grid',
+            styles: { halign: 'center', valign: 'middle', fontSize: exp.isDayView && !exp.isFlipped ? 5.5 : 7.5, cellPadding: exp.isDayView && !exp.isFlipped ? 1.5 : 3.5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
+            headStyles: { halign: 'center', valign: 'middle', fillColor: [49, 46, 129], textColor: 255, fontStyle: 'bold' },
+            footStyles: { halign: 'center', valign: 'middle', fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
+            didDrawPage: (data) => {
+              doc.setFillColor(241, 245, 249);
+              doc.rect(28, 18, 786, 44, 'F');
+              doc.setDrawColor(49, 46, 129);
+              doc.setLineWidth(1.5);
+              doc.line(28, 62, 814, 62);
+              doc.setTextColor(15, 23, 42);
+              doc.setFontSize(12);
+              doc.setFont(undefined, 'bold');
+              doc.text(`DELIVERY SUMMARY - ${subTitle.toUpperCase()} (${getScopeLabel(activeExcelScope).toUpperCase()})`, 38, 35);
+              doc.setFont(undefined, 'normal');
+              doc.setFontSize(8);
+              doc.setTextColor(71, 85, 105);
+              doc.text(`${exp.lastDayTitle}  |  Total: ${fmt(exp.dayGrandTotal)}${dayChips ? '  (' + dayChips + ')' : ''}`, 38, 52);
+              doc.text(`Page ${data.pageNumber}`, 804, 35, { align: 'right' });
+              drawTexelatorPdfSignature(doc, 814, 542);
+            }
+          });
+          let win = null;
+          try { win = window.open(doc.output('bloburl'), '_blank'); } catch (_) {}
+          if (!win) doc.save('Texelator_Delivery_Summary.pdf');
+        } catch (err) {
+          console.error('Delivery Summary PDF error:', err);
+          alert('PDF error: ' + (err && err.message ? err.message : err));
+        }
       });
 
       window.renderExcelLookup = renderExcelLookup;
@@ -6383,7 +6425,7 @@
         cardsSec.classList.remove('hidden');
 
         const totalRows = excelData.sheets.reduce((s, sh) => s + sh.rows.length, 0);
-        document.getElementById('excel-file-meta').textContent = `[${getExcelModeKey().toUpperCase()} • ${getScopeLabel(activeExcelScope)}] ${excelData.fileName} (${excelData.sheets.length} sheets • ${fmt(totalRows)} rows)`;
+        document.getElementById('excel-file-meta').textContent = `[${getExcelModeKey().toUpperCase()} • ${getScopeLabel(activeExcelScope)}] ${excelData.fileName}`;
         document.getElementById('excel-last-updated').textContent = excelData.updatedAt ? `Last Updated: ${excelData.updatedAt}` : '';
         const sIn = document.getElementById('excel-search-input');
         if (sIn) {
@@ -6399,7 +6441,7 @@
           targetSheet = stockSh ? stockSh.name : '__ALL__';
         }
         window._preferredExcelSheet = null;
-        sel.innerHTML = '<option value="__ALL__">All Sheets</option>' + excelData.sheets.map(sh => `<option value="${sh.name}">${sh.name} (${sh.rows.length})</option>`).join('');
+        sel.innerHTML = '<option value="__ALL__">All Sheets</option>' + excelData.sheets.map(sh => `<option value="${sh.name}">${sh.name}</option>`).join('');
         if ([...sel.options].some(o => o.value === targetSheet)) sel.value = targetSheet;
 
         filterAndRenderExcelRows();
@@ -6463,7 +6505,7 @@
         const groupedSimilar = groupByGd(similar);
 
         const headers = Array.from(allHeadersSet);
-        document.getElementById('excel-match-count').textContent = `${fmt(groupedMatches.length)} GD / ${fmt(matches.length)} rows`;
+        document.getElementById('excel-match-count').textContent = `${fmt(groupedMatches.length)} GD`;
 
         // Construction -> GD & Stock Summary (with Icon-only Inline Column Dropdowns, Loom Run, Prod/Day, Total & Print)
         const constSumSec = document.getElementById('excel-const-summary');
@@ -7072,6 +7114,8 @@
         scrollToExcelResultTarget();
       });
       function drawTexelatorPdfSignature(doc, rx, sy) {
+        if (rx === undefined || rx === null || isNaN(rx)) rx = doc.internal.pageSize.getWidth() - 36;
+        if (sy === undefined || sy === null || isNaN(sy)) sy = doc.internal.pageSize.getHeight() - 52;
         doc.setFontSize(10.5);
         doc.setFont(undefined, 'bold');
         const txtW = doc.getTextWidth('Texelator');
