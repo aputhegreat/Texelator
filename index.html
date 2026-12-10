@@ -6002,9 +6002,9 @@
           } else {
             cardsWrap.innerHTML = millList.map(m => {
               const isAct = activeMill === m.mill;
-              return `<button type="button" data-del-mill="${esc(m.mill)}" class="px-3 py-1.5 rounded-xl border text-left transition cursor-pointer ${isAct ? 'bg-amber-600 text-white border-amber-700 shadow-sm' : 'bg-white hover:bg-amber-100/70 text-slate-800 border-amber-200'}">
-                <div class="text-[10px] font-bold uppercase opacity-80">${esc(m.mill)}</div>
-                <div class="text-xs font-extrabold">${fmt(m.totalBal)}</div>
+              return `<button type="button" data-del-mill="${esc(m.mill)}" class="px-3.5 py-2 rounded-xl border text-left transition cursor-pointer shrink-0 min-w-[96px] whitespace-nowrap ${isAct ? 'bg-amber-600 text-white border-amber-700 shadow-sm' : 'bg-white hover:bg-amber-100/70 text-slate-800 border-amber-200'}">
+                <div class="text-[10px] font-bold uppercase opacity-80 whitespace-nowrap">${esc(m.mill)}</div>
+                <div class="text-xs font-extrabold whitespace-nowrap mt-0.5">${fmt(m.totalBal)}</div>
               </button>`;
             }).join('');
           }
@@ -6043,7 +6043,7 @@
                       <td class="py-1.5 px-2 font-bold text-slate-800 whitespace-nowrap">${esc(r.mill)}</td>
                       <td class="py-1.5 px-2 text-right font-semibold text-indigo-800">${r.reqQty ? fmt(r.reqQty) : '—'}</td>
                       <td class="py-1.5 px-2 text-right font-semibold text-teal-700">${r.delQty ? fmt(r.delQty) : '—'}</td>
-                      <td class="py-1.5 px-2 text-right font-extrabold text-rose-700 bg-amber-50/60">${fmt(r.delBalance)}</td>
+                      <td class="py-1.5 px-2 text-right font-extrabold text-rose-700 bg-amber-50/60 whitespace-nowrap">${fmt(r.delBalance)}</td>
                       <td class="py-1.5 px-3 text-slate-700 font-semibold whitespace-nowrap">${esc(r.status)}</td>
                     </tr>
                   `).join('')}
@@ -6739,8 +6739,9 @@
           { label: 'Finish Width', pats: [/finish\s*width/i, /fin\.?\s*width/i, /f\.?\s*width/i, /^fw$/i] },
           { label: 'Composition', pats: [/\bcomp(osition)?\b/i, /blend/i, /content/i] },
           { label: 'PP Receive Date', pats: [/pp\s*rec/i, /req(uisition)?\.?\s*(date|dt)/i, /order\s*rec/i, /rec\.?\s*(date|dt)/i, /rcv\s*(date|dt)/i] },
-          { label: activeExcelScope === 'local' ? 'DO Qty' : 'Requisition Qty', isQty: true, pats: [/req(uisition)?\.?\s*(qty|quantity|qnty|yds|mtr|meter)/i, /pp\s*(qty|quantity|qnty|yds|mtr)/i, /do\s*(qty|quantity|qnty|yds|mtr)/i, /order\s*qty/i, /ord\.?\s*qty/i] },
-          { label: 'Delivered Quantity', isQty: true, pats: [/del\.?\s*qty/i, /delv\.?\s*qty/i, /dlv\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /delv\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /actual\s*del/i, /^(qty|quantity|qnty|yds|yards|mtr|meter|meters)$/i] },
+          { label: activeExcelScope === 'local' ? 'DO Qty' : 'Requisition Qty', isQty: true, computedKey: 'reqQty', pats: [/req(uisition)?\.?\s*(qty|quantity|qnty|yds|mtr|meter)/i, /pp\s*(qty|quantity|qnty|yds|mtr)/i, /do\s*(qty|quantity|qnty|yds|mtr)/i, /order\s*qty/i, /ord\.?\s*qty/i] },
+          { label: 'Total Delivered Qty', isQty: true, computedKey: 'ppTotDel', alwaysInclude: true, pats: [/total\s*del/i] },
+          { label: 'Delivered Quantity', isQty: true, computedKey: 'rowDelQty', pats: [/del\.?\s*qty/i, /delv\.?\s*qty/i, /dlv\.?\s*qty/i, /deliv.*qty/i, /deliv.*quantity/i, /del\.?\s*quantity/i, /delv\.?\s*quantity/i, /deliv.*qnty/i, /del\.?\s*yds/i, /deliv.*yds/i, /deliv.*mtr/i, /ttl\.?\s*del/i, /total\s*del/i, /challan\s*qty/i, /actual\s*del/i, /^(qty|quantity|qnty|yds|yards|mtr|meter|meters)$/i] },
           { label: 'Last Delivery Date', pats: [/last\s*del(iv(ery)?)?\.?\s*(date|dt)?/i, /del\.?\s*(date|dt)/i, /delivery\s*(date|dt)/i, /challan\s*(date|dt)/i, /d[ei]spatch\s*(date|dt)/i, /^date$/i] },
           { label: 'Delivery Balance', isQty: true, pats: [/del(iv(ery)?)?\.?\s*bal(ance)?/i, /delv\.?\s*bal/i, /dlv\.?\s*bal/i, /pending\s*del/i, /due\s*del/i, /undelivered/i, /^(?!.*(weav|yarn|open|clos|stock)).*\bbal(ance)?\b/i] },
           { label: 'Weaving Balance', isQty: true, pats: [/weav(e|ing)\s*bal/i, /^w\.?\s*bal/i, /^w\/bal/i, /loom\s*bal/i, /prod\.?\s*bal/i] },
@@ -6790,8 +6791,8 @@
           const fallbackHeaders = col.fallbackPats ? effHeaders.filter(h => col.fallbackPats.some(p => p.test(h.toLowerCase().trim()))) : [];
           matchedHeaders.forEach(h => usedHeaders.add(h));
           const allKeys = Array.from(new Set([...matchedHeaders, ...fallbackHeaders]));
-          if (allKeys.length > 0) {
-            return { label: col.label, isQty: Boolean(col.isQty), keys: allKeys };
+          if (allKeys.length > 0 || col.alwaysInclude) {
+            return { label: col.label, isQty: Boolean(col.isQty), computedKey: col.computedKey || null, keys: allKeys };
           }
           return null;
         }).filter(Boolean);
@@ -6799,6 +6800,22 @@
         const finalCols = activeCols.length >= 3
           ? activeCols
           : effHeaders.filter(h => !/^(sl|s\.?l\.?|#|no\.?)$/i.test(h.trim())).map(h => ({ label: h, keys: [h] }));
+
+        // Precompute PP-wise / DO-wise Total Delivered Qty for Delivery Data Unified View
+        const ppTotalsMap = new Map();
+        if (dMode === 'delivery') {
+          matches.forEach(m => {
+            const f = extractGdFields(m.data, m.headers);
+            const ppKey = String((activeExcelScope === 'local' ? (f.doNo || f.ppNo || f.planningWo) : (f.ppNo || f.planningWo || f.doNo)) || '').trim();
+            if (!ppKey) return;
+            const dQty = getDeliveryRowQty(m.data, m.headers, f);
+            const rQty = toNum(f.reqQty) || toNum(f.orderQty);
+            if (!ppTotalsMap.has(ppKey)) ppTotalsMap.set(ppKey, { totDel: 0, totReq: 0 });
+            const entry = ppTotalsMap.get(ppKey);
+            entry.totDel += dQty;
+            entry.totReq += rQty;
+          });
+        }
 
         const displayMatches = matches.slice(0, 200);
         wrap.innerHTML = `
@@ -6810,27 +6827,44 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              ${displayMatches.map((m, idx) => `
+              ${displayMatches.map((m, idx) => {
+                const mf = dMode === 'delivery' ? extractGdFields(m.data, m.headers) : null;
+                const mPpKey = mf ? String((activeExcelScope === 'local' ? (mf.doNo || mf.ppNo || mf.planningWo) : (mf.ppNo || mf.planningWo || mf.doNo)) || '').trim() : '';
+                return `
                 <tr data-ex-row="${idx}" class="hover:bg-teal-50/70 cursor-pointer transition">
                   <td class="py-2 px-2.5 text-slate-400 font-semibold">${idx + 1}</td>
                   ${finalCols.map(c => {
                     let v = '';
-                    const isDateLikeVal = val => { const sv = String(val || '').trim(); return /^(\d{1,2}[-\/\s][A-Za-z]{3,9}[-\/\s]\d{2,4}|\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})/.test(sv) || /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[-\/\s,]+\d{2,4}/i.test(sv); };
-                    for (const k of c.keys) {
-                      const raw = m.data[k];
-                      if (raw !== undefined && String(raw).trim() !== '') {
-                        if (c.isQty && isDateLikeVal(raw)) continue;
-                        v = raw;
-                        break;
+                    if (dMode === 'delivery' && c.computedKey && mf) {
+                      if (c.computedKey === 'reqQty') {
+                        const rq = toNum(mf.reqQty) || toNum(mf.orderQty);
+                        v = rq ? fmt(rq) : '';
+                      } else if (c.computedKey === 'ppTotDel') {
+                        const td = mPpKey && ppTotalsMap.has(mPpKey) ? ppTotalsMap.get(mPpKey).totDel : getDeliveryRowQty(m.data, m.headers, mf);
+                        v = td ? fmt(td) : '';
+                      } else if (c.computedKey === 'rowDelQty') {
+                        const dq = getDeliveryRowQty(m.data, m.headers, mf);
+                        v = dq ? fmt(dq) : '';
+                      }
+                    } else {
+                      const isDateLikeVal = val => { const sv = String(val || '').trim(); return /^(\d{1,2}[-\/\s][A-Za-z]{3,9}[-\/\s]\d{2,4}|\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})/.test(sv) || /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[-\/\s,]+\d{2,4}/i.test(sv); };
+                      for (const k of c.keys) {
+                        const raw = m.data[k];
+                        if (raw !== undefined && String(raw).trim() !== '') {
+                          if (c.isQty && isDateLikeVal(raw)) continue;
+                          v = raw;
+                          break;
+                        }
                       }
                     }
                     return `<td class="py-2 px-2.5 whitespace-nowrap text-slate-700">${v !== undefined && String(v).trim() !== '' ? esc(v) : '—'}</td>`;
                   }).join('')}
                 </tr>
-              `).join('')}
+              `;
+              }).join('')}
             </tbody>
           </table>
-          ${matches.length > 200 ? `<div class="p-2 text-center text-[11px] text-amber-700 bg-amber-50">Showing first 200 of ${fmt(matches.length)} rows. Refine your search to narrow results.</div>` : ''}
+          ${matches.length > 200 ? `<div class="p-2 text-center text-[11px] text-amber-700 bg-amber-50">Showing first 200. Refine your search to narrow results.</div>` : ''}
         `;
       }
 
