@@ -5534,6 +5534,7 @@
           gd: pick([/^(rpl|l)?\.?\s*gd\s*(no|num|#|id)?$/i, /^(?!.*(date|cost|price|rate|qty|stock|bal|status|ref|app)).*\b(l?gd|rpl.?gd)\b/i, /order.?no/i]),
           planningWo: pick([/planning\s*w\s*\/?\s*o/i, /planning\s*(work\s*)?order/i, /plan\.?\s*w\.?o\.?/i, /\bp\.?\s*w\.?o\.?\b/i, /\bw\s*\/\s*o\b/i, /work\s*order/i, /\bw\.?o\.?\s*(no|num|#|id)?\b/i, /^wo$/i, /job\s*order/i, /job\s*no/i]),
           ppNo: pick([/marketing\s*pp/i, /mkt\.?\s*pp/i, /process(ing)?\s*pp/i, /\bpp\s*(no|num|#|number)?\b/i, /^pp$/i, /p\.p\.?\s*(no|num)?/i]),
+          doNo: pick([/\bdo\s*(no|num|#|number)?\b/i, /d\.o\.?\s*(no|num|#|number)?/i, /delivery\s*order/i]),
           marketingConcern: pick([/marketing\s*concern/i, /mkt\.?\s*concern/i, /\bconcern\b/i, /marketing\s*person/i, /account\s*holder/i, /merchandiser/i]),
           process: pick([/^process$/i, /process\s*type/i, /finishing\s*process/i, /dye\s*type/i, /fabric\s*type/i, /^type$/i, /category/i]),
           customer: pick([/customer/, /buyer/, /client/, /party/, /account\s*name/, /account(?!\s*holder)/]),
@@ -5598,6 +5599,8 @@
           return null;
         };
         const gdVal = firstVal(f => f.gd) || (group.gdKey && !group.gdKey.startsWith('__ROW_') ? String(group.gdKey).split(' • ')[0] : '—');
+        const isLocalDel = activeExcelScope === 'local';
+        const doVal = firstVal(f => f.doNo) || '—';
         const woVal = firstVal(f => f.planningWo) || '—';
         const ppVal = firstVal(f => f.ppNo) || '—';
         const buyerVal = firstVal(f => f.customer) || '—';
@@ -5617,8 +5620,8 @@
           const rQty = toNum(f.reqQty);
           const bQty = toNum(f.delBalance);
           totDel += dQty;
-          if (oQty > totOrd) totOrd = oQty;
-          if (rQty > totReq) totReq = rQty;
+          totOrd += oQty;
+          totReq += rQty;
           totBal += bQty;
           const mName = resolveMillName(f) || (f.mill && String(f.mill).trim()) || '—';
           if (mName && mName !== '—') millsSet.add(mName);
@@ -5641,8 +5644,7 @@
             <div class="px-4 py-2.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-extrabold">${gdVal !== '—' ? 'GD #' + esc(gdVal) : 'Delivery Record'}</span>
-                ${woVal !== '—' ? `<span class="px-2 py-0.5 rounded-md bg-indigo-500/30 text-indigo-200 text-[10px] font-bold">WO: ${esc(woVal)}</span>` : ''}
-                ${ppVal !== '—' ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-200 text-[10px] font-bold">PP: ${esc(ppVal)}</span>` : ''}
+                ${isLocalDel ? ((doVal !== '—' ? doVal : (woVal !== '—' ? woVal : ppVal)) !== '—' ? `<span class="px-2 py-0.5 rounded-md bg-indigo-500/30 text-indigo-200 text-[10px] font-bold">DO: ${esc(doVal !== '—' ? doVal : (woVal !== '—' ? woVal : ppVal))}</span>` : '') : `${woVal !== '—' ? `<span class="px-2 py-0.5 rounded-md bg-indigo-500/30 text-indigo-200 text-[10px] font-bold">WO: ${esc(woVal)}</span>` : ''}${ppVal !== '—' ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-200 text-[10px] font-bold">PP: ${esc(ppVal)}</span>` : ''}`}
                 ${processVal !== '—' ? `<span class="px-2 py-0.5 rounded-md bg-teal-500/25 text-teal-200 text-[10px] font-bold">${esc(processVal)}</span>` : ''}
               </div>
               <div class="flex items-center gap-2">
@@ -5658,8 +5660,11 @@
               <div class="p-3.5 space-y-2 bg-slate-50/60">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Order &amp; Fabric Details</div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">GD</span><strong class="text-slate-900 text-right">${esc(gdVal)}</strong></div>
-                <div class="flex justify-between gap-2"><span class="text-slate-500">Planning Work Order</span><strong class="text-indigo-700 text-right">${esc(woVal)}</strong></div>
-                <div class="flex justify-between gap-2"><span class="text-slate-500">PP No</span><strong class="text-amber-700 text-right">${esc(ppVal)}</strong></div>
+                ${isLocalDel
+                  ? `<div class="flex justify-between gap-2"><span class="text-slate-500">DO No</span><strong class="text-indigo-700 text-right">${esc(doVal !== '—' ? doVal : (woVal !== '—' ? woVal : ppVal))}</strong></div>`
+                  : `<div class="flex justify-between gap-2"><span class="text-slate-500">Planning Work Order</span><strong class="text-indigo-700 text-right">${esc(woVal)}</strong></div>
+                     <div class="flex justify-between gap-2"><span class="text-slate-500">PP No</span><strong class="text-amber-700 text-right">${esc(ppVal)}</strong></div>`
+                }
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Buyer Name</span><strong class="text-slate-900 text-right">${esc(buyerVal)}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Marketing Concern</span><strong class="text-slate-800 text-right">${esc(concernVal)}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-slate-500">Process</span><strong class="text-teal-800 text-right">${esc(processVal)}</strong></div>
@@ -5675,12 +5680,12 @@
                     </button>
                   </div>
                   <div class="flex justify-between gap-2 pt-1"><span class="text-slate-500">Requisition Date</span><strong class="text-slate-900 text-right">${esc(reqDateVal)}</strong></div>
-                  <div class="flex justify-between gap-2"><span class="text-slate-500">Order Quantity</span><strong class="text-slate-900 text-right">${totOrd ? fmt(totOrd) : '—'}</strong></div>
-                  <div class="flex justify-between gap-2"><span class="text-slate-500">Requisition Quantity</span><strong class="text-indigo-800 text-right">${totReq ? fmt(totReq) : '—'}</strong></div>
-                  <div class="flex justify-between gap-2"><span class="text-slate-500">Total Delivery</span><strong class="text-teal-700 text-sm font-extrabold text-right">${fmt(totDel)}</strong></div>
+                  <div class="flex justify-between gap-2"><span class="text-slate-500">Total Order Qty</span><strong class="text-slate-900 text-right">${totOrd ? fmt(totOrd) : '—'}</strong></div>
+                  <div class="flex justify-between gap-2"><span class="text-slate-500">Total Requisition Qty</span><strong class="text-indigo-800 text-right">${totReq ? fmt(totReq) : '—'}</strong></div>
+                  <div class="flex justify-between gap-2"><span class="text-slate-500">Total Delivery Qty</span><strong class="text-teal-700 text-sm font-extrabold text-right">${fmt(totDel)}</strong></div>
+                  <div class="flex justify-between gap-2"><span class="text-slate-500">Delivery Balance</span><strong class="text-rose-700 font-extrabold text-right">${fmt(totBal)}</strong></div>
                   <div class="flex justify-between gap-2"><span class="text-slate-500">Weaving Mill</span><strong class="text-emerald-800 text-right">${esc(millSummary)}</strong></div>
                 </div>
-                ${totBal !== 0 ? `<div class="pt-2 border-t border-slate-100 flex justify-between gap-2"><span class="text-slate-500 font-semibold">Delivery Balance</span><strong class="text-rose-700 font-extrabold">${fmt(totBal)}</strong></div>` : ''}
               </div>
             </div>
 
@@ -5933,21 +5938,23 @@
           if (!mill) return;
           const hdrs = Array.isArray(it.headers) ? it.headers : Object.keys(it.data || {});
           const hasExplicitDelBal = hdrs.some(h => /del(iv(ery)?)?\.?\s*bal|delv\.?\s*bal|dlv\.?\s*bal|pending\s*del|due\s*del|bal(ance)?\s*to\s*del|undelivered|un\s*deliv|^(?!.*(weav|yarn|open|clos|stock)).*\bbal(ance)?\b/i.test(String(h || '')));
+          const reqQ = toNum(f.reqQty);
           const ord = toNum(f.orderQty);
+          const baseReq = reqQ > 0 ? reqQ : ord;
           const del = getDeliveryRowQty(it.data, it.headers, f);
           const hasRawBal = f.delBalance !== null && f.delBalance !== undefined && String(f.delBalance).trim() !== '';
           let bal = hasRawBal ? toNum(f.delBalance) : 0;
-          if (!hasExplicitDelBal && !hasRawBal && ord > 0 && del < ord) {
-            bal = del - ord;
+          if (!hasExplicitDelBal && !hasRawBal && baseReq > 0 && del < baseReq) {
+            bal = del - baseReq;
           }
           if (bal < 0) hasAnyNegativeBal = true;
           const isWfDel = /w\.?\s*(\/|for)?\s*f?\s*del|wait.*del/i.test(String(f.status || ''));
-          rawBalCandidates.push({ it, f, mill, hasExplicitDelBal, hasRawBal, ord, del, bal, isWfDel });
+          rawBalCandidates.push({ it, f, mill, hasExplicitDelBal, hasRawBal, reqQty: reqQ, del, bal, isWfDel });
         });
 
         const balRows = [];
         const millBalMap = new Map();
-        rawBalCandidates.forEach(({ it, f, mill, hasExplicitDelBal, hasRawBal, ord, del, bal, isWfDel }) => {
+        rawBalCandidates.forEach(({ it, f, mill, hasExplicitDelBal, hasRawBal, reqQty, del, bal, isWfDel }) => {
           const keep = hasAnyNegativeBal
             ? (bal < 0 || isWfDel)
             : ((hasRawBal && bal !== 0) || (!hasExplicitDelBal && bal < 0) || isWfDel);
@@ -5955,12 +5962,13 @@
             balRows.push({
               flatIdx: it.flatIdx,
               gd: f.gd || '—',
-              woPp: f.planningWo || f.ppNo || '—',
+              woPp: (activeExcelScope === 'local' ? (f.doNo || f.planningWo || f.ppNo) : (f.planningWo || f.ppNo)) || '—',
               customer: f.customer || '—',
               construction: f.finishConst || f.greigeConst || '—',
               colorDesign: f.colorDesign || '—',
               mill,
-              orderQty: ord,
+              reqQty,
+              delQty: del,
               delBalance: bal,
               status: f.status || '—'
             });
@@ -5982,7 +5990,7 @@
         const activeMill = window._delBalMillFilter || '__ALL__';
         const filteredBalRows = activeMill === '__ALL__' ? balRows : balRows.filter(r => r.mill === activeMill);
         const grandBalTotal = filteredBalRows.reduce((s, r) => s + r.delBalance, 0);
-        const grandOrdTotal = filteredBalRows.reduce((s, r) => s + r.orderQty, 0);
+        const grandReqTotal = filteredBalRows.reduce((s, r) => s + r.reqQty, 0);
         const grandDelTotal = filteredBalRows.reduce((s, r) => s + r.delQty, 0);
 
         const badge = document.getElementById('del-bal-total-badge');
@@ -6004,7 +6012,7 @@
         }
 
         const balTableWrap = document.getElementById('del-bal-table-wrap');
-        window._lastDelBalExport = { rows: filteredBalRows, totalBal: grandBalTotal, totalOrd: grandOrdTotal, totalDel: grandDelTotal, millList };
+        window._lastDelBalExport = { rows: filteredBalRows, totalBal: grandBalTotal, totalReq: grandReqTotal, totalDel: grandDelTotal, millList };
         if (balTableWrap) {
           if (!filteredBalRows.length) {
             balTableWrap.innerHTML = '<div class="p-5 text-center text-xs text-slate-500">No Delivery Balance quantities to display.</div>';
@@ -6014,12 +6022,13 @@
                 <thead class="bg-amber-100 text-amber-950 border-b-2 border-amber-300 sticky top-0">
                   <tr>
                     <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">GD No</th>
-                    <th class="py-2.5 px-2 font-extrabold whitespace-nowrap text-indigo-900">Work Order / PP No</th>
+                    <th class="py-2.5 px-2 font-extrabold whitespace-nowrap text-indigo-900">${activeExcelScope === 'local' ? 'DO No' : 'Work Order / PP No'}</th>
                     <th class="py-2.5 px-2 font-extrabold whitespace-nowrap">Customer</th>
                     <th class="py-2.5 px-2 font-extrabold whitespace-nowrap">Construction</th>
                     <th class="py-2.5 px-2 font-extrabold whitespace-nowrap text-purple-900">Color / Design</th>
                     <th class="py-2.5 px-2 font-extrabold whitespace-nowrap">Mill</th>
-                    <th class="py-2.5 px-2 font-extrabold text-right whitespace-nowrap">Order Qty</th>
+                    <th class="py-2.5 px-2 font-extrabold text-right whitespace-nowrap text-indigo-900">Requisition Qty</th>
+                    <th class="py-2.5 px-2 font-extrabold text-right whitespace-nowrap text-teal-900">Delivered</th>
                     <th class="py-2.5 px-2 font-extrabold text-right whitespace-nowrap bg-amber-200/80 text-amber-950">Delivery Balance</th>
                     <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">Status</th>
                   </tr>
@@ -6033,7 +6042,8 @@
                       <td class="py-1.5 px-2 text-teal-800 font-semibold">${esc(r.construction)}</td>
                       <td class="py-1.5 px-2 text-purple-800 font-semibold">${esc(r.colorDesign)}</td>
                       <td class="py-1.5 px-2 font-bold text-slate-800 whitespace-nowrap">${esc(r.mill)}</td>
-                      <td class="py-1.5 px-2 text-right font-semibold text-slate-700">${r.orderQty ? fmt(r.orderQty) : '—'}</td>
+                      <td class="py-1.5 px-2 text-right font-semibold text-indigo-800">${r.reqQty ? fmt(r.reqQty) : '—'}</td>
+                      <td class="py-1.5 px-2 text-right font-semibold text-teal-700">${r.delQty ? fmt(r.delQty) : '—'}</td>
                       <td class="py-1.5 px-2 text-right font-extrabold text-rose-700 bg-amber-50/60">${fmt(r.delBalance)}</td>
                       <td class="py-1.5 px-3 text-slate-700 font-semibold whitespace-nowrap">${esc(r.status)}</td>
                     </tr>
@@ -6042,7 +6052,8 @@
                 <tfoot>
                   <tr class="bg-slate-900 text-white font-extrabold border-t-2 border-amber-400">
                     <td colspan="6" class="py-2.5 px-3 text-amber-300">TOTAL</td>
-                    <td class="py-2.5 px-2 text-right text-sky-300">${fmt(grandOrdTotal)}</td>
+                    <td class="py-2.5 px-2 text-right text-sky-300">${fmt(grandReqTotal)}</td>
+                    <td class="py-2.5 px-2 text-right text-teal-300">${fmt(grandDelTotal)}</td>
                     <td class="py-2.5 px-2 text-right text-amber-300 bg-slate-800">${fmt(grandBalTotal)}</td>
                     <td class="py-2.5 px-3"></td>
                   </tr>
@@ -6312,16 +6323,16 @@
           const { jsPDF } = window.jspdf;
           const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
           const cleanPdf = (v) => (v === null || v === undefined || v === '—' || String(v).trim() === '') ? '-' : String(v);
-          const body = exp.rows.map(r => [cleanPdf(r.gd), cleanPdf(r.woPp), cleanPdf(r.customer), cleanPdf(r.construction), cleanPdf(r.colorDesign), cleanPdf(r.mill), r.orderQty ? fmt(r.orderQty) : '-', fmt(r.delBalance), cleanPdf(r.status)]);
+          const body = exp.rows.map(r => [cleanPdf(r.gd), cleanPdf(r.woPp), cleanPdf(r.customer), cleanPdf(r.construction), cleanPdf(r.colorDesign), cleanPdf(r.mill), r.reqQty ? fmt(r.reqQty) : '-', r.delQty ? fmt(r.delQty) : '-', fmt(r.delBalance), cleanPdf(r.status)]);
           doc.autoTable({
             startY: 68,
             margin: { top: 68, bottom: 56, left: 36, right: 36 },
             showHead: 'everyPage',
             showFoot: 'lastPage',
             rowPageBreak: 'avoid',
-            head: [['GD No', 'Work Order / PP No', 'Customer', 'Construction', 'Color / Design', 'Mill', 'Order Qty', 'Delivery Balance', 'Status']],
+            head: [['GD No', activeExcelScope === 'local' ? 'DO No' : 'Work Order / PP No', 'Customer', 'Construction', 'Color / Design', 'Mill', 'Requisition Qty', 'Delivered', 'Delivery Balance', 'Status']],
             body,
-            foot: [['TOTAL', '', '', '', '', '', fmt(exp.totalOrd), fmt(exp.totalBal), '']],
+            foot: [['TOTAL', '', '', '', '', '', fmt(exp.totalReq), fmt(exp.totalDel), fmt(exp.totalBal), '']],
             theme: 'grid',
             styles: { halign: 'center', valign: 'middle', fontSize: 7.5, cellPadding: 3.5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.5 },
             headStyles: { halign: 'center', valign: 'middle', fillColor: [254, 243, 199], textColor: [120, 53, 15], fontStyle: 'bold', lineColor: [217, 119, 6], lineWidth: 0.7 },
@@ -6550,7 +6561,7 @@
         const exactWoItems = (q.length > 0 && dMode === 'delivery')
           ? matches.filter(it => {
               const f = extractGdFields(it.data, it.headers);
-              return String(f.planningWo || '').trim().toLowerCase() === q || String(f.ppNo || '').trim().toLowerCase() === q;
+              return String(f.planningWo || '').trim().toLowerCase() === q || String(f.ppNo || '').trim().toLowerCase() === q || String(f.doNo || '').trim().toLowerCase() === q;
             })
           : [];
         const uniqueWosInMatches = (q.length > 0 && dMode === 'delivery')
@@ -6675,7 +6686,7 @@
           g.items.forEach(it => {
             const f = extractGdFields(it.data, it.headers);
             const dKey = f.colorDesign ? String(f.colorDesign).trim() : '';
-            const mKey = f.mill ? String(f.mill).trim() : (it.sheet || '');
+            const mKey = dMode === 'delivery' ? (resolveMillName(f) || '') : (f.mill ? String(f.mill).trim() : (it.sheet || ''));
             const compositeKey = `${dKey}|||${mKey}`;
             if (!cardMap.has(compositeKey)) cardMap.set(compositeKey, { dKey, mKey, items: [] });
             cardMap.get(compositeKey).items.push(it);
@@ -7042,7 +7053,8 @@
           const constStr = f.finishConst || f.greigeConst || '';
           const woMatched = f.planningWo && String(f.planningWo).toLowerCase().includes(q);
           const ppMatched = f.ppNo && String(f.ppNo).toLowerCase().includes(q);
-          const keyVal = (ppMatched ? f.ppNo : null) || (woMatched ? f.planningWo : null) || f.gd || f.planningWo || f.ppNo || f.customer || constStr || Object.values(m.data)[0] || '';
+          const doMatched = f.doNo && String(f.doNo).toLowerCase().includes(q);
+          const keyVal = (doMatched ? f.doNo : null) || (ppMatched ? f.ppNo : null) || (woMatched ? f.planningWo : null) || f.gd || f.doNo || f.planningWo || f.ppNo || f.customer || constStr || Object.values(m.data)[0] || '';
           const rightBadge = getExcelModeKey() === 'delivery'
             ? (f.delQty ? 'Del: ' + esc(f.delQty) : (f.deliveryDate ? esc(f.deliveryDate) : esc(m.sheet)))
             : (f.stock ? 'Stock: ' + esc(f.stock) : esc(m.sheet));
@@ -7052,6 +7064,7 @@
                 <span class="font-bold text-slate-900">${f.gd ? 'GD ' + esc(f.gd) : esc(constStr || keyVal)}</span>
                 ${f.planningWo ? `<span class="text-indigo-700 ml-1.5 font-bold">WO: ${esc(f.planningWo)}</span>` : ''}
                 ${f.ppNo ? `<span class="text-amber-700 ml-1.5 font-bold">PP: ${esc(f.ppNo)}</span>` : ''}
+                ${f.doNo ? `<span class="text-sky-700 ml-1.5 font-bold">DO: ${esc(f.doNo)}</span>` : ''}
                 ${f.mill ? `<span class="text-emerald-700 ml-1.5 font-semibold">[${esc(f.mill)}]</span>` : ''}
                 ${f.colorDesign ? `<span class="text-indigo-600 ml-1.5 font-semibold">${esc(f.colorDesign)}</span>` : ''}
                 ${constStr && f.gd ? `<span class="text-teal-700 ml-1.5 font-semibold">${esc(constStr)}</span>` : ''}
